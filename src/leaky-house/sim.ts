@@ -1,9 +1,12 @@
 // SceneryStack build of Leaky House. All numbers and text come from the shared model (LH-8).
 import { Property } from "scenerystack/axon";
-import { Display, FlowBox, Font, HBox, Node, Rectangle, RichText, Text, VBox } from "scenerystack/scenery";
+import { Display, FlowBox, Font, HBox, Node, Path, Rectangle, RichText, Text, VBox } from "scenerystack/scenery";
+import { Shape } from "scenerystack/kite";
+import { Vector2 } from "scenerystack/dot";
+import { ArrowNode } from "scenerystack/scenery-phet";
 import { TextPushButton, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
 import {
-  AIR_SEALING, breakdownLines, changeText, DATA_SOURCES_URL, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS,
+  AIR_SEALING, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, houseViewLabel, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS,
   levelById, NEXT_STEP_QUESTION, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS,
   type AirId, type Design, type LevelId, type WallId, type WindowId,
 } from "./model";
@@ -89,6 +92,31 @@ const targetLine = new Rectangle(0, -6, 3, BAR_H + 12, { fill: COLORS.ink });
 const barTrack = new Rectangle(0, 0, BAR_W, BAR_H, { fill: "#f5f5f4" });
 const bar = new Node({ children: [barTrack, ...segments, targetLine] });
 
+// House view (LH-17): same geometry as the prototype's SVG. Arrow length = fraction × ARROW_MAX.
+const ARROW_MAX = 85;
+const HOUSE_TOP = 95;
+const ARROWS = {
+  walls: { x: 90, y: HOUSE_TOP + 95, dx: -1, dy: 0 },
+  windows: { x: 215, y: HOUSE_TOP + 97.5, dx: 1, dy: 0 },
+  air: { x: 160, y: HOUSE_TOP, dx: 0, dy: -1 },
+} as const;
+const houseArrows = (Object.keys(ARROWS) as (keyof typeof ARROWS)[]).map((k) => {
+  const a = ARROWS[k];
+  return { k, a, node: new ArrowNode(a.x, a.y, a.x + a.dx, a.y + a.dy, { fill: COLORS[k], stroke: null, headHeight: 16, headWidth: 22, tailWidth: 9 }) };
+});
+const houseView = new Node({
+  tagName: "div",
+  positionInPDOM: true,
+  ariaRole: "img",
+  children: [
+    new Path(Shape.polygon([new Vector2(80, HOUSE_TOP + 60), new Vector2(160, HOUSE_TOP), new Vector2(240, HOUSE_TOP + 60)]), { fill: "#a8a29e" }),
+    new Rectangle(90, HOUSE_TOP + 60, 140, 110, { fill: "#e7e5e4", stroke: COLORS.ink }),
+    new Rectangle(175, HOUSE_TOP + 80, 40, 35, { fill: "#bfdbfe", stroke: COLORS.ink }),
+    new Rectangle(115, HOUSE_TOP + 120, 30, 50, { fill: "#78716c" }),
+    ...houseArrows.map((h) => h.node),
+  ],
+});
+
 const swatchKeys = ["walls", "windows", "air", null] as const;
 const breakdown = swatchKeys.map((k) => ({
   text: para(""),
@@ -165,6 +193,7 @@ const content = new VBox({
         bar,
         new VBox({ align: "left", spacing: 4, children: breakdown.map((b) => b.row) }),
         para("The black line on the bar is the target.", "14px system-ui, sans-serif", COLORS.muted),
+        houseView,
         change,
         statusNode,
         starsLine,
@@ -204,6 +233,12 @@ function render() {
     x += w;
   });
   targetLine.x = (BAR_W * level.target) / max;
+  const f = arrowFractions(r.loss, level);
+  for (const h of houseArrows) {
+    const len = ARROW_MAX * f[h.k];
+    h.node.setTailAndTip(h.a.x, h.a.y, h.a.x + h.a.dx * len, h.a.y + h.a.dy * len);
+  }
+  houseView.ariaLabel = houseViewLabel(r.loss);
   breakdownLines(r.loss).forEach((line, i) => {
     breakdown[i]!.text.string = line;
     breakdown[i]!.text.innerContent = line;

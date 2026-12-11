@@ -7,7 +7,10 @@ import {
   DEFAULT_DESIGN,
   evaluate,
   fewestUpgradesToWin,
+  arrowFractions,
   DATA_SOURCES_URL,
+  heatLoss,
+  houseViewLabel,
   GLOSSARY,
   LEVELS,
   levelById,
@@ -242,5 +245,34 @@ describe("next-step answer is unique", () => {
         if (v.length) expect(v.filter((s) => s === Math.max(...v)), `${level.id} ${JSON.stringify(x)}`).toHaveLength(1);
       }
     }
+  });
+});
+
+describe("house view (LH-17, #13)", () => {
+  it("sizes each arrow by its path relative to the existing house's largest path", () => {
+    const f = arrowFractions(heatLoss(DEFAULT_DESIGN, denver.hdd), denver);
+    expect(f.windows).toBe(1);
+    expect(f.walls).toBeCloseTo(31.5 / 42.2, 10);
+    expect(f.air).toBeCloseTo(40.5 / 42.2, 10);
+  });
+
+  it("arrows shrink with upgrades and stay within the maximum, on every design and level", () => {
+    for (const level of LEVELS) {
+      const start = arrowFractions(heatLoss(DEFAULT_DESIGN, level.hdd), level);
+      for (const x of allDesigns()) {
+        const f = arrowFractions(heatLoss(x, level.hdd), level);
+        for (const k of ["walls", "windows", "air"] as const) {
+          expect(f[k]).toBeGreaterThan(0);
+          expect(f[k]).toBeLessThanOrEqual(start[k]);
+          expect(f[k]).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+  });
+
+  it("names the drawing with the same numbers as the breakdown", () => {
+    expect(houseViewLabel(heatLoss(DEFAULT_DESIGN, denver.hdd))).toBe(
+      "House view: heat-loss arrows. Walls 31.5, windows 42.2, air leaks 40.5 MMBtu/yr.",
+    );
   });
 });
