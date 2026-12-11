@@ -93,3 +93,10 @@ export const mmbtu = (n: number) => n.toFixed(1);
 export const outcomeText = (r: Result, level: Level): string =>
   `${HEADLINE[r.outcome]} Heating load ${mmbtu(r.loss.total)} MMBtu/yr (target ${level.target}). ` +
   `Cost ${usd(r.cost)} of ${usd(level.budget)} budget.`;
+
+export const breakdownLines = (loss: HeatLoss): string[] => [
+  `Walls: ${mmbtu(loss.walls)} MMBtu/yr`,
+  `Windows: ${mmbtu(loss.windows)} MMBtu/yr`,
+  `Air leaks: ${mmbtu(loss.air)} MMBtu/yr`,
+  `Total: ${mmbtu(loss.total)} MMBtu/yr`,
+];

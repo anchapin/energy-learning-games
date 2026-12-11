@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Leaky House (prototype)</title>
+    <style>
+      body { font: 16px/1.4 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1c1917; }
+      .groups { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+      [role="radiogroup"] { display: flex; flex-direction: column; gap: 0.25rem; }
+      .group-name { font-weight: 600; }
+      label { cursor: pointer; }
+      .bars { display: flex; height: 28px; margin: 1.25rem 0 0.5rem; background: #f5f5f4; position: relative; }
+      .bars span { display: block; height: 100%; }
+      .walls { background: #b45309; } .windows { background: #2563eb; } .air { background: #15803d; }
+      .target { position: absolute; top: -6px; bottom: -6px; width: 3px; background: #1c1917; }
+      ul.breakdown { list-style: none; padding: 0; margin: 0.5rem 0; }
+      .swatch { display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.4em; vertical-align: -0.05em; }
+      [role="status"] { font-weight: 600; padding: 0.75rem 1rem; border-radius: 6px; background: #fef2f2; color: #991b1b; }
+      [role="status"][data-outcome="win"] { background: #f0fdf4; color: #166534; }
+      .note { font-size: 0.875rem; color: #57534e; }
+    </style>
+  </head>
+  <body>
+    <h1>Leaky House</h1>
+    <p>Bring the house's yearly heating load under the target without going over budget. Heat escapes through walls, windows and air leaks: look at where it goes before you spend.</p>
+    <div class="groups" id="groups"></div>
+    <div class="bars" id="bars" aria-hidden="true"></div>
+    <ul class="breakdown" id="breakdown"></ul>
+    <p class="note">The black line on the bar is the target.</p>
+    <div role="status" id="status"></div>
+    <p class="note" id="note"></p>
+    <script type="module" src="../../src/leaky-house/prototype.ts"></script>
+  </body>
+</html>

@@ -29,10 +29,10 @@ Heat leaves a house through three paths: walls, windows and air leaks. How much 
 
 ## Acceptance criteria
 
-- **LH-1 Choices.** The player chooses a level and one option for each path: walls, windows, air sealing.
-- **LH-2 Starting design.** A new level starts with the existing house (the first option for each path), and that design loses on every level.
-- **LH-3 Breakdown.** The screen shows the heat loss for each path and the total, as numbers in text, not colour alone.
-- **LH-4 Outcome.** If the cost is over budget the outcome is "Over budget"; otherwise, if the total is over the target it is "Still too leaky"; otherwise it is "Target met!". The outcome, total, target, cost and budget appear as text in a live status region.
+- **LH-1 Choices.** The player chooses a level and one option for each path, using four radio-button groups named Level, Walls, Windows and Air sealing. Each radio's accessible name is the option label from the model.
+- **LH-2 Starting design.** The game opens on Denver. Every level, including after switching levels, starts with the existing house (the first option for each path), and that design loses on every level.
+- **LH-3 Breakdown.** The screen shows the heat loss for each path and the total as text (the model's `breakdownLines`), not colour alone.
+- **LH-4 Outcome.** If the cost is over budget the outcome is "Over budget"; otherwise, if the total is over the target it is "Still too leaky"; otherwise it is "Target met!". The outcome, total, target, cost and budget appear as text (the model's `outcomeText`) in a live status region (`role="status"`).
 - **LH-5 Level design.** Every level has at least one winning design, and at least one affordable design that loses.
 - **LH-6 Input.** Every control works by keyboard and by pointer.
 - **LH-7 Honesty.** The screen says the numbers are illustrative and the model is heating only.

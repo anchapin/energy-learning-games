@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   AIR_SEALING,
   allDesigns,
+  breakdownLines,
   costOf,
   DEFAULT_DESIGN,
   evaluate,
@@ -145,5 +146,16 @@ describe("shared data is read-only (LH-8)", () => {
     expect(() => (LEVELS as unknown as unknown[]).push({})).toThrow(TypeError);
     expect(() => ((DEFAULT_DESIGN as { wall: string }).wall = "r21")).toThrow(TypeError);
     expect(evaluate(DEFAULT_DESIGN, levelById("denver")).outcome).toBe("too-leaky");
+  });
+});
+
+describe("breakdownLines (LH-3, LH-8)", () => {
+  it("gives each path and the total as text with units", () => {
+    expect(breakdownLines(heatLoss(DEFAULT_DESIGN, levelById("denver").hdd))).toEqual([
+      "Walls: 32.3 MMBtu/yr",
+      "Windows: 43.2 MMBtu/yr",
+      "Air leaks: 41.5 MMBtu/yr",
+      "Total: 116.9 MMBtu/yr",
+    ]);
   });
 });
