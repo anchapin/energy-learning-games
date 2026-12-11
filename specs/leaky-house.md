@@ -36,6 +36,7 @@ Heat leaves a house through three paths: walls, windows and air leaks. How much 
 - **LH-5 Level design.** Every level has at least one winning design, and at least one affordable design that loses.
 - **LH-6 Input.** Every control works by keyboard and by pointer.
 - **LH-7 Honesty.** The screen says the numbers are illustrative and the model is heating only.
+- **LH-9 Small screens.** On a 360 px wide screen nothing needs horizontal scrolling, and every control can still be operated by pointer.
 - **LH-8 Same model.** For the same level and design, every build shows the same numbers and outcome text.
 
 ## Acceptance scenarios

@@ -151,6 +151,15 @@ for (const driver of DRIVERS) {
       await expect(page.getByRole("status")).toHaveText(EXPECTED_STATUS.S6!);
     });
 
+    test("LH-9 fits a 360px-wide screen and still plays by pointer", async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 800 });
+      await page.waitForTimeout(300); // let the layout respond to the resize
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      const d: Design = { wall: "r13", window: "triple", air: "tight" };
+      for (const label of labelsFor("minneapolis", d)) await driver.pointerChoose(page, label);
+      await expect(page.getByRole("status")).toHaveText(EXPECTED_STATUS.S6!);
+    });
+
     test("LH-7 states the simplifications", async ({ page }) => {
       await expect(page.getByText(DISCLAIMER, { exact: true })).toHaveCount(1);
     });

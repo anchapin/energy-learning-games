@@ -1,6 +1,6 @@
 // SceneryStack build of Leaky House. All numbers and text come from the shared model (LH-8).
 import { Property } from "scenerystack/axon";
-import { Display, HBox, Node, Rectangle, Text, VBox } from "scenerystack/scenery";
+import { Display, FlowBox, HBox, Node, Rectangle, RichText, Text, VBox } from "scenerystack/scenery";
 import { VerticalAquaRadioButtonGroup } from "scenerystack/sun";
 import {
   AIR_SEALING, breakdownLines, DEFAULT_DESIGN, DISCLAIMER, evaluate, LEVELS, levelById, outcomeText,
@@ -9,11 +9,16 @@ import {
 
 const FONT = "16px system-ui, sans-serif";
 const COLORS = { walls: "#b45309", windows: "#2563eb", air: "#15803d", ink: "#1c1917", muted: "#57534e" };
-const WIDTH = 760;
+const MAX_WIDTH = 760;
+const MARGIN = 16;
 
-// Visible text that is also in the accessibility tree as the given tag.
-const para = (text: string, font = FONT, fill = COLORS.ink, tagName = "p") =>
-  new Text(text, { font, fill, maxWidth: WIDTH, tagName, innerContent: text });
+// Visible, wrapping text that is also in the accessibility tree as the given tag.
+const wrapped: RichText[] = [];
+const para = (text: string, font = FONT, fill = COLORS.ink, tagName = "p") => {
+  const t = new RichText(text, { font, fill, lineWrap: MAX_WIDTH, tagName, innerContent: text });
+  wrapped.push(t);
+  return t;
+};
 
 const levelProperty = new Property<LevelId>("denver");
 const wallProperty = new Property<WallId>(DEFAULT_DESIGN.wall);
@@ -47,9 +52,14 @@ const group = <T extends string>(name: string, property: Property<T>, options: r
   return new VBox({ align: "left", spacing: 6, children: [heading, radios] });
 };
 
-const controls = new HBox({
+// Groups wrap onto new rows on narrow screens (LH-9).
+const controls = new FlowBox({
+  orientation: "horizontal",
+  wrap: true,
   spacing: 28,
+  lineSpacing: 16,
   align: "top",
+  justify: "left",
   children: [
     group("Level", levelProperty, LEVELS.map((l) => ({ id: l.id, label: l.name }))),
     group("Walls", wallProperty, WALLS),
@@ -59,10 +69,12 @@ const controls = new HBox({
 });
 
 // Stacked heat-loss bar; the text lines below carry the same numbers (LH-3: not colour alone).
-const BAR_W = WIDTH, BAR_H = 28;
+let BAR_W = MAX_WIDTH;
+const BAR_H = 28;
 const segments = (["walls", "windows", "air"] as const).map((k) => new Rectangle(0, 0, 0, BAR_H, { fill: COLORS[k] }));
 const targetLine = new Rectangle(0, -6, 3, BAR_H + 12, { fill: COLORS.ink });
-const bar = new Node({ children: [new Rectangle(0, 0, BAR_W, BAR_H, { fill: "#f5f5f4" }), ...segments, targetLine] });
+const barTrack = new Rectangle(0, 0, BAR_W, BAR_H, { fill: "#f5f5f4" });
+const bar = new Node({ children: [barTrack, ...segments, targetLine] });
 
 const swatchKeys = ["walls", "windows", "air", null] as const;
 const breakdown = swatchKeys.map((k) => ({
@@ -72,17 +84,14 @@ const breakdown = swatchKeys.map((k) => ({
 }));
 breakdown.forEach((b) => (b.row = new HBox({ spacing: 8, children: [b.swatch, b.text] })));
 
-const statusBox = new Rectangle(0, 0, WIDTH, 44, { cornerRadius: 6 });
-const status = new Text("", { font: `bold ${FONT}`, tagName: "p", ariaRole: "status", maxWidth: WIDTH - 32 });
+const statusBox = new Rectangle(0, 0, MAX_WIDTH, 44, { cornerRadius: 6 });
+const status = new RichText("", { font: `bold ${FONT}`, tagName: "p", ariaRole: "status", lineWrap: MAX_WIDTH - 32 });
 const statusNode = new Node({ children: [statusBox, status] });
 
-const root = new Node({
-  renderer: "canvas", // no duplicate SVG text in the DOM; the accessible copy lives in the PDOM
-  children: [
-    new VBox({
+const content = new VBox({
       align: "left",
       spacing: 16,
-      x: 24,
+      x: MARGIN,
       y: 24,
       children: [
         para("Leaky House", `bold 30px system-ui, sans-serif`, COLORS.ink, "h1"),
@@ -100,8 +109,10 @@ const root = new Node({
         statusNode,
         para(DISCLAIMER, "13px system-ui, sans-serif", COLORS.muted),
       ],
-    }),
-  ],
+    });
+const root = new Node({
+  renderer: "canvas", // no duplicate SVG text in the DOM; the accessible copy lives in the PDOM
+  children: [content],
 });
 
 function render() {
@@ -126,17 +137,38 @@ function render() {
   status.innerContent = text;
   status.fill = win ? "#166534" : "#991b1b";
   statusBox.fill = win ? "#f0fdf4" : "#fef2f2";
+  statusBox.setRect(0, 0, BAR_W, status.height + 24);
   status.left = 16;
   status.centerY = statusBox.centerY;
 }
 for (const p of [levelProperty, wallProperty, windowProperty, airProperty] as Property<string>[]) p.lazyLink(render);
 render();
 
-const display = new Display(root, { width: WIDTH + 48, height: 720, backgroundColor: "#ffffff", accessibility: true });
+const display = new Display(root, { width: MAX_WIDTH + 2 * MARGIN, height: 720, backgroundColor: "#ffffff", accessibility: true });
 document.body.appendChild(display.domElement);
 display.initializeEvents();
-display.updateDisplay();
-display.updateOnRequestAnimationFrame(() => {});
+
+// Fit the layout to the window width (LH-9): wrap text and groups, resize the bar.
+function layout() {
+  const w = Math.max(240, Math.min(MAX_WIDTH, window.innerWidth - 2 * MARGIN));
+  BAR_W = w;
+  barTrack.setRect(0, 0, w, BAR_H);
+  for (const t of wrapped) t.lineWrap = w;
+  status.lineWrap = w - 32;
+  controls.preferredWidth = w;
+  render();
+  display.setWidthHeight(w + 2 * MARGIN, Math.ceil(content.bottom + 24));
+  display.updateDisplay();
+}
+let layoutPending = true;
+window.addEventListener("resize", () => (layoutPending = true));
+layout();
+display.updateOnRequestAnimationFrame(() => {
+  if (layoutPending) {
+    layoutPending = false;
+    layout();
+  }
+});
 
 // Test hook: page coordinates of a drawn option label, so a real pointer click can land on it.
 (window as unknown as Record<string, unknown>).leakyHouse = {
