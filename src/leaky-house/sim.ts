@@ -4,7 +4,7 @@ import { Display, FlowBox, Font, HBox, Node, Rectangle, RichText, Text, VBox } f
 import { TextPushButton, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
 import {
   AIR_SEALING, breakdownLines, changeText, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS,
-  levelById, outcomeText, parText, PREDICTION_QUESTION, predictionText, starsText, WALLS, WINDOWS,
+  levelById, NEXT_STEP_QUESTION, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS,
   type AirId, type Design, type LevelId, type WallId, type WindowId,
 } from "./model";
 
@@ -29,6 +29,7 @@ const airProperty = new Property<AirId>(DEFAULT_DESIGN.air);
 let previous: Design | null = null; // design before the last single change (LH-11); null at level start
 let resetting = false;
 const guessProperty = new Property<number | null>(null); // prediction (LH-13)
+const nextGuessProperty = new Property<PathKey | null>(null); // next-upgrade prediction (LH-15)
 const currentDesign = (): Design => ({ wall: wallProperty.value, window: windowProperty.value, air: airProperty.value });
 
 // LH-2: every level starts with the existing house; the change line and prediction start over too.
@@ -41,6 +42,7 @@ levelProperty.lazyLink(() => {
   previous = null;
   guessProperty.value = null;
 });
+for (const p of [levelProperty, wallProperty, windowProperty, airProperty] as Property<string>[]) p.lazyLink(() => (nextGuessProperty.value = null));
 wallProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), wall: old }));
 windowProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), window: old }));
 airProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), air: old }));
@@ -116,6 +118,17 @@ const predict = new VBox({
   spacing: 8,
   children: [para(PREDICTION_QUESTION, `bold ${FONT}`), new HBox({ spacing: 8, children: predictButtons }), predictFeedback],
 });
+const nextQuestion = para("", `bold ${FONT}`);
+const nextFeedback = para("");
+const nextButtonRow = new HBox({
+  spacing: 8,
+  children: ([["walls", "Walls"], ["windows", "Windows"], ["air", "Air leaks"]] as const).map(([key, label]) => {
+    const b = new TextPushButton(label, { font: new Font({ size: 16, family: "system-ui, sans-serif" }), accessibleName: label, listener: () => (nextGuessProperty.value = key) });
+    optionTexts.set(label, b);
+    return b;
+  }),
+});
+const nextStep = new VBox({ align: "left", spacing: 8, children: [nextQuestion, nextButtonRow, nextFeedback] });
 const par = para("", `bold ${FONT}`);
 const change = para("", `italic ${FONT}`);
 const starsLine = para("", `bold ${FONT}`, "#166534");
@@ -142,6 +155,7 @@ const content = new VBox({
         para("Terms", `bold ${FONT}`, COLORS.ink, "h2"),
         new VBox({ tagName: "ul", align: "left", spacing: 4, children: GLOSSARY.map((g) => para(g, "14px system-ui, sans-serif", COLORS.ink, "li")) }),
         predict,
+        nextStep,
         par,
         controls,
         bar,
@@ -163,6 +177,10 @@ function render() {
   const level = levelById(levelProperty.value);
   const d = currentDesign();
   const r = evaluate(d, level);
+  const anyStep = Object.keys(nextStepSavings(d, level)).length > 0;
+  setText(nextQuestion, anyStep ? NEXT_STEP_QUESTION : nextStepText(d, level, null));
+  nextButtonRow.visible = anyStep;
+  setText(nextFeedback, anyStep && nextGuessProperty.value ? nextStepText(d, level, nextGuessProperty.value) : "");
   setText(par, parText(level));
   setText(change, changeText(previous, d, level));
   setText(starsLine, starsText(r, level));
@@ -191,7 +209,7 @@ function render() {
   status.centerY = statusBox.centerY;
 }
 let layoutPending = true; // any change can rewrap the status text, so re-fit the canvas height next frame
-for (const p of [levelProperty, wallProperty, windowProperty, airProperty, guessProperty] as Property<unknown>[]) {
+for (const p of [levelProperty, wallProperty, windowProperty, airProperty, guessProperty, nextGuessProperty] as Property<unknown>[]) {
   p.lazyLink(() => {
     render();
     layoutPending = true;

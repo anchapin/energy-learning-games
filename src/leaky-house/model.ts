@@ -201,3 +201,34 @@ export const GLOSSARY: readonly string[] = Object.freeze([
   "MMBtu: one million British thermal units, a unit of heat energy.",
   "Heating degree-days: how much colder than 65 °F it is, and for how long, over a year.",
 ]);
+
+// ---- Predict the next upgrade (LH-15)
+
+export type PathKey = "walls" | "windows" | "air";
+/** Heat-loss saving of one step up on each path that is not already at its best option. */
+export function nextStepSavings(d: Design, level: Level): Partial<Record<PathKey, number>> {
+  const now = heatLoss(d, level.hdd);
+  const out: Partial<Record<PathKey, number>> = {};
+  for (const p of PATHS) {
+    const i = p.opts.findIndex((o) => o.id === d[p.key]);
+    const next = p.opts[i + 1];
+    if (next) out[p.lossKey] = Math.round((now[p.lossKey] - heatLoss({ ...d, [p.key]: next.id }, level.hdd)[p.lossKey]) * 10) / 10;
+  }
+  return out;
+}
+
+export const NEXT_STEP_QUESTION = "Predict before your next upgrade: one step up on which path shrinks its heat loss most?";
+
+/** Reveal for a guess; guess null only asks whether the question still applies. */
+export function nextStepText(d: Design, level: Level, guess: PathKey | null): string {
+  const entries = Object.entries(nextStepSavings(d, level)) as [PathKey, number][];
+  if (!entries.length) return "Every path is at its best option.";
+  const [best, saving] = entries.reduce((a, b) => (b[1] > a[1] ? b : a)); // no ties occur (unit-tested levels)
+  const others = entries.filter(([k]) => k !== best).map(([k, v]) => `${LOSS_NAMES[k]} ${mmbtu(v)}`);
+  const detail = `${mmbtu(saving)} MMBtu/yr${others.length ? ` (${others.join(", ")})` : ""}.`;
+  if (guess === best) return `Right: one step up on ${LOSS_NAMES[best]} saves the most: ${detail}`;
+  if (guess !== null && !entries.some(([k]) => k === guess)) {
+    return `Not quite: ${LOSS_NAMES[guess]} are already at their best option. One step up on ${LOSS_NAMES[best]} saves the most: ${detail}`;
+  }
+  return `Not quite: one step up on ${LOSS_NAMES[best]} saves the most: ${detail}`;
+}
