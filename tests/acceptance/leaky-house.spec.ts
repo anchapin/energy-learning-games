@@ -44,7 +44,7 @@ const keyboardChoose = async (page: Page, label: string) => {
 export const DRIVERS: Driver[] = [
   {
     name: "prototype",
-    path: "/prototype/leaky-house/",
+    path: "prototype/leaky-house/",
     keyboardChoose,
     pointerChoose: async (page, label) => {
       const box = await page.getByText(label, { exact: true }).boundingBox();
@@ -54,7 +54,7 @@ export const DRIVERS: Driver[] = [
   },
   {
     name: "scenerystack",
-    path: "/sim/leaky-house/",
+    path: "sim/leaky-house/",
     keyboardChoose,
     pointerChoose: async (page, label) => {
       // The sim draws to a canvas; it exposes where each option is drawn so a real click can land there.
