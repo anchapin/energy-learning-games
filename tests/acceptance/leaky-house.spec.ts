@@ -68,7 +68,7 @@ const clickAt = async (page: Page, role: "radio" | "button", label: string) => {
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
   const vp = page.viewportSize()!;
   // A real pointer can only click inside the viewport; an off-screen point means the overlay lost its control.
-  if (x < 0 || y < 0 || x > vp.width || y > vp.height) throw new Error(`${label} is at (${x}, ${y}), outside the viewport`);
+  if (x < 0 || y < 0 || x >= vp.width || y >= vp.height) throw new Error(`${label} is at (${x}, ${y}), outside the viewport`);
   await page.mouse.click(x, y);
 };
 
