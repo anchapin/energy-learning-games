@@ -61,7 +61,7 @@ const keyboardChoose = async (page: Page, label: string) => {
  * Real pointer click at the centre of the accessible element. In the SceneryStack build that element is
  * positioned over the drawn control (positionInPDOM) and ignores the pointer, so the click lands on the canvas.
  */
-const clickAt = async (page: Page, role: "radio" | "button", label: string) => {
+const clickAt = async (page: Page, role: "radio" | "button" | "checkbox", label: string) => {
   const el = page.getByRole(role, { name: label, exact: true });
   await el.scrollIntoViewIfNeeded();
   const box = await el.boundingBox();
@@ -149,6 +149,15 @@ const EXPECTED_STATUS: Record<string, string> = {
 for (const driver of DRIVERS) {
   test.describe(driver.name, () => {
     test.beforeEach(async ({ page }) => {
+      await page.addInitScript(() => {
+        const w = window as unknown as { __osc: number };
+        w.__osc = 0;
+        const create = AudioContext.prototype.createOscillator;
+        AudioContext.prototype.createOscillator = function (this: AudioContext) {
+          w.__osc++;
+          return create.call(this);
+        };
+      });
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.goto(driver.path);
@@ -285,6 +294,47 @@ for (const driver of DRIVERS) {
       await expect(house).toHaveAccessibleName("House view: heat-loss arrows. Walls 31.5, windows 42.2, air leaks 40.5 MMBtu/yr.");
       await driver.keyboardChoose(page, "Double pane");
       await expect(house).toHaveAccessibleName("House view: heat-loss arrows. Walls 31.5, windows 21.1, air leaks 40.5 MMBtu/yr.");
+    });
+
+    test("LH-18 every changing line is a polite live region", async ({ page }) => {
+      const live = async (text: string | RegExp) => {
+        const el = page.getByText(text, typeof text === "string" ? { exact: true } : undefined);
+        await expect(el).toHaveCount(1);
+        await expect(el).toHaveAttribute("aria-live", "polite");
+      };
+      await live("Change one option to see what it costs per MMBtu/yr saved.");
+      await keyboardPress(page, "2 upgrades");
+      await live(/^Right: 2 upgrades/);
+      await keyboardPress(page, "Windows");
+      await live(/^Right: one step up on windows/);
+      for (const label of ["R-13", "Double pane", "Sealed, 0.5 ACH"]) await driver.keyboardChoose(page, label);
+      await live("3 of 3 stars: you matched par.");
+      await live(/^Debrief:/);
+      await expect(page.getByRole("status")).toHaveCount(1);
+    });
+
+    test("LH-19 sound cues can be turned off by keyboard and pointer", async ({ page }) => {
+      const oscillators = () => page.evaluate(() => (window as unknown as { __osc: number }).__osc);
+      const sound = page.getByRole("checkbox", { name: "Sound", exact: true });
+      await expect(sound).toBeChecked();
+      await driver.keyboardChoose(page, "R-13");
+      await expect.poll(oscillators).toBe(1); // one-note change cue
+      await sound.focus();
+      await page.keyboard.press("Space");
+      await expect(sound).not.toBeChecked();
+      await driver.keyboardChoose(page, "R-21");
+      await page.waitForTimeout(200);
+      expect(await oscillators()).toBe(1);
+      await clickAt(page, "checkbox", "Sound");
+      await expect(sound).toBeChecked();
+      for (const label of ["Double pane", "Sealed, 0.5 ACH"]) await driver.keyboardChoose(page, label); // R-21/double/sealed: $14,500, 52.2: a win
+      await expect.poll(oscillators).toBe(1 + 1 + 3); // change cue, then the three-note win cue
+    });
+
+    test("LH-19 sound starts off when the system asks for reduced motion", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.reload();
+      await expect(page.getByRole("checkbox", { name: "Sound", exact: true })).not.toBeChecked();
     });
 
     test("LH-7 states the simplifications", async ({ page }) => {

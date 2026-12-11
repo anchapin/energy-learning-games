@@ -33,6 +33,7 @@
   <body>
     <h1>Leaky House</h1>
     <p>Bring the house's yearly heating load under the target without going over budget. Heat escapes through walls, windows and air leaks: look at where it goes before you spend.</p>
+    <p><label><input type="checkbox" id="sound" /> Sound</label></p>
     <h2 class="terms-title">Terms</h2>
     <ul class="terms" id="terms"></ul>
     <section class="predict" role="group" aria-labelledby="predict-q">
@@ -61,7 +62,7 @@
     </svg>
     <p class="change" id="change" aria-live="polite"></p>
     <div role="status" id="status"></div>
-    <div class="feedback" aria-live="polite"><p id="stars"></p><p id="debrief"></p></div>
+    <div class="feedback"><p id="stars" aria-live="polite"></p><p id="debrief" aria-live="polite"></p></div>
     <p class="note" id="note"></p>
     <p class="note"><a id="sources">Data sources</a></p>
     <script type="module" src="../../src/leaky-house/prototype.ts"></script>
