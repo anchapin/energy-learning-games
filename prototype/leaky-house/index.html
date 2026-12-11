@@ -25,7 +25,8 @@
       .predict button { font: inherit; padding: 0.35rem 0.8rem; border-radius: 6px; border: 1px solid #a8a29e; background: #fff; cursor: pointer; }
       .question, .par { font-weight: 600; }
       .change { font-style: italic; }
-      .feedback p:empty, #predict-feedback:empty, #next-feedback:empty { display: none; }
+      /* Empty live regions stay in the accessibility tree so their first text is announced (LH-18). */
+      .feedback p:empty, #predict-feedback:empty, #next-feedback:empty { margin: 0; }
       .terms-title { font-size: 1rem; margin-bottom: 0.25rem; }
       .terms { font-size: 0.875rem; color: #44403c; padding-left: 1.2rem; }
     </style>
@@ -42,7 +43,7 @@
       <p id="predict-feedback" aria-live="polite"></p>
     </section>
     <section class="predict" role="group" aria-labelledby="next-q">
-      <p id="next-q" class="question"></p>
+      <p id="next-q" class="question" aria-live="polite"></p>
       <div class="predict-buttons" id="next-buttons"></div>
       <p id="next-feedback" aria-live="polite"></p>
     </section>

@@ -148,10 +148,12 @@ const breakdown = swatchKeys.map((k) => ({
 }));
 breakdown.forEach((b) => (b.row = new HBox({ spacing: 8, children: [b.swatch, b.text] })));
 
+const liveLines = new Set<RichText>();
 const setText = (t: RichText, text: string) => {
   t.string = text;
   t.innerContent = text;
-  t.visible = text !== ""; // hidden nodes leave the layout and the accessibility tree
+  // Hidden nodes leave the layout and the accessibility tree; live regions must stay so their first text is announced.
+  if (!liveLines.has(t)) t.visible = text !== "";
 };
 
 // LH-13: predict before playing; never required.
@@ -189,7 +191,10 @@ const change = para("", `italic ${FONT}`);
 const starsLine = para("", `bold ${FONT}`, "#166534");
 const debrief = para("");
 // LH-18: lines that change after a choice are announced without moving focus.
-for (const t of [change, starsLine, debrief, predictFeedback, nextFeedback]) t.setPDOMAttribute("aria-live", "polite");
+for (const t of [change, starsLine, debrief, predictFeedback, nextFeedback, nextQuestion]) {
+  t.setPDOMAttribute("aria-live", "polite");
+  liveLines.add(t);
+}
 
 const statusBox = new Rectangle(0, 0, MAX_WIDTH, 44, { cornerRadius: 6 });
 const status = new RichText("", { font: `bold ${FONT}`, tagName: "p", ariaRole: "status", lineWrap: MAX_WIDTH - 32 });
