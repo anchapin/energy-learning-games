@@ -20,3 +20,11 @@ describe("sound (LH-19)", () => {
     expect(CUES.change).toHaveLength(1);
   });
 });
+
+describe("playCue never breaks play (LH-19)", () => {
+  it("does nothing when audio is unavailable", async () => {
+    const { playCue } = await import("./sound");
+    expect(typeof (globalThis as { AudioContext?: unknown }).AudioContext).toBe("undefined"); // node has no WebAudio
+    expect(() => playCue("win")).not.toThrow();
+  });
+});

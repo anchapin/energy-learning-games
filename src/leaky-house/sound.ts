@@ -8,7 +8,16 @@ export const soundOnByDefault = (prefersReducedMotion: boolean): boolean => !pre
 export const cueFor = (before: Outcome, after: Outcome): Cue => (after === "win" && before !== "win" ? "win" : "change");
 
 let ctx: AudioContext | undefined;
+/** Plays a cue; any audio failure (no WebAudio, blocked context) is ignored so play and rendering continue. */
 export function playCue(cue: Cue): void {
+  try {
+    scheduleCue(cue);
+  } catch {
+    // Cues only repeat the outcome text, so losing one loses no information.
+  }
+}
+
+function scheduleCue(cue: Cue): void {
   ctx ??= new AudioContext();
   const start = ctx.currentTime;
   CUES[cue].forEach((freq, i) => {

@@ -150,13 +150,20 @@ for (const driver of DRIVERS) {
   test.describe(driver.name, () => {
     test.beforeEach(async ({ page }) => {
       await page.addInitScript(() => {
-        const w = window as unknown as { __osc: number };
-        w.__osc = 0;
-        const create = AudioContext.prototype.createOscillator;
-        AudioContext.prototype.createOscillator = function (this: AudioContext) {
-          w.__osc++;
-          return create.call(this);
+        // Count cue notes that actually play: oscillator starts, and gains connected to the speakers.
+        const w = window as unknown as { __started: number; __toSpeakers: number };
+        w.__started = 0;
+        w.__toSpeakers = 0;
+        const start = OscillatorNode.prototype.start;
+        OscillatorNode.prototype.start = function (this: OscillatorNode, when?: number) {
+          w.__started++;
+          return start.call(this, when);
         };
+        const connect = AudioNode.prototype.connect as (this: AudioNode, ...a: unknown[]) => unknown;
+        AudioNode.prototype.connect = function (this: AudioNode, ...args: unknown[]) {
+          if (args[0] === this.context.destination) w.__toSpeakers++;
+          return connect.apply(this, args);
+        } as typeof AudioNode.prototype.connect;
       });
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
@@ -297,6 +304,10 @@ for (const driver of DRIVERS) {
     });
 
     test("LH-18 every changing line is a polite live region", async ({ page }) => {
+      // Regions exist (and are in the accessibility tree) before any text arrives, so the first text is announced.
+      const regions = page.locator('[aria-live="polite"]');
+      expect(await regions.count()).toBeGreaterThanOrEqual(6);
+      for (const r of await regions.all()) expect(await r.evaluate((e) => e.checkVisibility())).toBe(true);
       const live = async (text: string | RegExp) => {
         const el = page.getByText(text, typeof text === "string" ? { exact: true } : undefined);
         await expect(el).toHaveCount(1);
@@ -310,11 +321,18 @@ for (const driver of DRIVERS) {
       for (const label of ["R-13", "Double pane", "Sealed, 0.5 ACH"]) await driver.keyboardChoose(page, label);
       await live("3 of 3 stars: you matched par.");
       await live(/^Debrief:/);
+      for (const label of ["R-21", "Triple pane", "Tight, 0.25 ACH"]) await driver.keyboardChoose(page, label);
+      await live("Every path is at its best option.");
       await expect(page.getByRole("status")).toHaveCount(1);
     });
 
     test("LH-19 sound cues can be turned off by keyboard and pointer", async ({ page }) => {
-      const oscillators = () => page.evaluate(() => (window as unknown as { __osc: number }).__osc);
+      // Notes played: every started oscillator must also reach the speakers.
+      const oscillators = () =>
+        page.evaluate(() => {
+          const w = window as unknown as { __started: number; __toSpeakers: number };
+          return w.__started === w.__toSpeakers ? w.__started : -1;
+        });
       const sound = page.getByRole("checkbox", { name: "Sound", exact: true });
       await expect(sound).toBeChecked();
       await driver.keyboardChoose(page, "R-13");
