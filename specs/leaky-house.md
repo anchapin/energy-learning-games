@@ -1,0 +1,49 @@
+# Leaky House: spec
+
+## Learning goal
+
+Heat leaves a house through three paths: walls, windows and air leaks. How much leaves each year depends on how leaky each path is and how cold the climate is. The cheapest way to hit a target depends on the climate and the budget, so the player has to look at where the heat is going before spending.
+
+## Model
+
+- Heat-loss coefficient: `UA = Σ(U × A) + 0.018 × V × ACH` in Btu/h·°F, where 0.018 Btu/ft³·°F is the heat capacity of air.
+  - Wall area 1,600 ft², window area 300 ft², volume 16,000 ft³.
+- Annual heating load: `UA × HDD × 24 / 1,000,000` in MMBtu/yr (degree-day method).
+- **Simplifications, stated on screen:** heating only (no cooling, solar gains or internal gains). Heating degree-days and costs are rounded, illustrative teaching values, not measured data.
+
+## Options
+
+| Path | Options (cost) |
+|---|---|
+| Walls | R-7 existing, U-0.14 ($0) · R-13, U-0.077 ($4,000) · R-21, U-0.048 ($7,000) |
+| Windows | Single pane, U-1.0 ($0) · Double pane, U-0.5 ($6,000) · Triple pane, U-0.25 ($11,000) |
+| Air sealing | Leaky, 1.0 ACH ($0) · Sealed, 0.5 ACH ($1,500) · Tight, 0.25 ACH ($4,000) |
+
+## Levels
+
+| Level | HDD (illustrative) | Budget | Target |
+|---|---|---|---|
+| Atlanta | 2,700 | $6,000 | 38 MMBtu/yr |
+| Denver | 6,000 | $15,000 | 60 MMBtu/yr |
+| Minneapolis | 7,600 | $20,000 | 60 MMBtu/yr |
+
+## Acceptance criteria
+
+- **LH-1 Choices.** The player chooses a level and one option for each path: walls, windows, air sealing.
+- **LH-2 Starting design.** A new level starts with the existing house (the first option for each path), and that design loses on every level.
+- **LH-3 Breakdown.** The screen shows the heat loss for each path and the total, as numbers in text, not colour alone.
+- **LH-4 Outcome.** If the cost is over budget the outcome is "Over budget"; otherwise, if the total is over the target it is "Still too leaky"; otherwise it is "Target met!". The outcome, total, target, cost and budget appear as text in a live status region.
+- **LH-5 Level design.** Every level has at least one winning design, and at least one affordable design that loses.
+- **LH-6 Input.** Every control works by keyboard and by pointer.
+- **LH-7 Honesty.** The screen says the numbers are illustrative and the model is heating only.
+- **LH-8 Same model.** For the same level and design, every build shows the same numbers and outcome text.
+
+## Acceptance scenarios
+
+| ID | Level | Walls | Windows | Air | Expected |
+|---|---|---|---|---|---|
+| S1 | Denver | R-7 | Single | Leaky | Still too leaky, total 116.9 |
+| S2 | Denver | R-13 | Double | Tight | Target met!, total 49.7, cost $14,000 |
+| S3 | Denver | R-21 | Triple | Sealed | Over budget, cost $19,500 |
+| S4 | Minneapolis | R-13 | Double | Tight | Still too leaky, total 63.0 (S2's winning design loses in a colder climate) |
+| S5 | Atlanta | R-13 | Single | Sealed | Target met!, total 36.8 |

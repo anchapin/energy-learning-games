@@ -1,0 +1,149 @@
+import { describe, expect, it } from "vitest";
+import {
+  AIR_SEALING,
+  allDesigns,
+  costOf,
+  DEFAULT_DESIGN,
+  evaluate,
+  heatLoss,
+  LEVELS,
+  levelById,
+  outcomeText,
+  WALLS,
+  WINDOWS,
+  type Design,
+} from "./model";
+
+const design = (wall: Design["wall"], window: Design["window"], air: Design["air"]): Design => ({ wall, window, air });
+const denver = levelById("denver");
+
+describe("options (spec: Options table)", () => {
+  it("has three options per path, cheapest first", () => {
+    for (const path of [WALLS, WINDOWS, AIR_SEALING]) {
+      expect(path).toHaveLength(3);
+      expect(path[0]!.cost).toBe(0);
+      expect(path.map((o) => o.cost)).toEqual([...path.map((o) => o.cost)].sort((a, b) => a - b));
+    }
+  });
+});
+
+describe("heatLoss (spec: Model)", () => {
+  it("computes UA × HDD × 24 / 1e6 per path for the existing house in Denver", () => {
+    const loss = heatLoss(DEFAULT_DESIGN, denver.hdd);
+    // UA: walls 1600×0.14=224, windows 300×1.0=300, air 0.018×16000×1.0=288
+    expect(loss.walls).toBeCloseTo((224 * 6000 * 24) / 1e6, 6);
+    expect(loss.windows).toBeCloseTo((300 * 6000 * 24) / 1e6, 6);
+    expect(loss.air).toBeCloseTo((288 * 6000 * 24) / 1e6, 6);
+    expect(loss.total).toBeCloseTo(loss.walls + loss.windows + loss.air, 9);
+    expect(loss.total).toBeCloseTo(116.928, 3);
+  });
+
+  it("scales linearly with degree-days", () => {
+    const d = design("r13", "double", "tight");
+    expect(heatLoss(d, 2 * denver.hdd).total).toBeCloseTo(2 * heatLoss(d, denver.hdd).total, 9);
+  });
+
+  it("never increases when any single path is upgraded", () => {
+    for (const d of allDesigns()) {
+      const base = heatLoss(d, denver.hdd).total;
+      for (const [key, opts] of [["wall", WALLS], ["window", WINDOWS], ["air", AIR_SEALING]] as const) {
+        const i = opts.findIndex((o) => o.id === d[key]);
+        if (i < opts.length - 1) {
+          expect(heatLoss({ ...d, [key]: opts[i + 1]!.id }, denver.hdd).total).toBeLessThan(base);
+        }
+      }
+    }
+  });
+});
+
+describe("costOf", () => {
+  it("sums option costs", () => {
+    expect(costOf(design("r21", "triple", "sealed"))).toBe(19500);
+    expect(costOf(DEFAULT_DESIGN)).toBe(0);
+  });
+
+  it("rejects unknown option ids", () => {
+    // @ts-expect-error: invalid ids are a type error; runtime still guards untyped callers
+    expect(() => costOf(design("r99", "single", "leaky"))).toThrow(/unknown wall option/i);
+  });
+});
+
+describe("evaluate (LH-4)", () => {
+  it("is over budget before anything else, even when the target is met", () => {
+    const r = evaluate(design("r21", "triple", "tight"), denver);
+    expect(r.loss.total).toBeLessThanOrEqual(denver.target);
+    expect(r.outcome).toBe("over-budget");
+  });
+
+  it("is too leaky when affordable but above target", () => {
+    expect(evaluate(DEFAULT_DESIGN, denver).outcome).toBe("too-leaky");
+  });
+
+  it("wins when affordable and at or below target", () => {
+    expect(evaluate(design("r13", "double", "tight"), denver).outcome).toBe("win");
+  });
+});
+
+describe("acceptance scenarios (spec: S1–S5)", () => {
+  const cases: [string, Design, string, string, number?][] = [
+    ["S1", DEFAULT_DESIGN, "denver", "too-leaky", undefined],
+    ["S2", design("r13", "double", "tight"), "denver", "win", 14000],
+    ["S3", design("r21", "triple", "sealed"), "denver", "over-budget", 19500],
+    ["S4", design("r13", "double", "tight"), "minneapolis", "too-leaky", undefined],
+    ["S5", design("r13", "single", "sealed"), "atlanta", "win", 5500],
+  ];
+  const totals: Record<string, string> = { S1: "116.9", S2: "49.7", S4: "63.0", S5: "36.8" };
+  it.each(cases)("%s", (id, d, levelId, outcome, cost) => {
+    const r = evaluate(d, levelById(levelId));
+    expect(r.outcome).toBe(outcome);
+    if (cost !== undefined) expect(r.cost).toBe(cost);
+    if (totals[id]) expect(r.loss.total.toFixed(1)).toBe(totals[id]);
+  });
+});
+
+describe("level design (LH-2, LH-5)", () => {
+  it.each(LEVELS.map((l) => [l.name, l] as const))("%s: starting design loses", (_n, level) => {
+    expect(evaluate(DEFAULT_DESIGN, level).outcome).not.toBe("win");
+  });
+
+  it.each(LEVELS.map((l) => [l.name, l] as const))("%s: has a winning design", (_n, level) => {
+    expect(allDesigns().some((d) => evaluate(d, level).outcome === "win")).toBe(true);
+  });
+
+  it.each(LEVELS.map((l) => [l.name, l] as const))("%s: an affordable design still loses", (_n, level) => {
+    expect(allDesigns().some((d) => evaluate(d, level).outcome === "too-leaky")).toBe(true);
+  });
+
+  it("allDesigns enumerates every combination once", () => {
+    const keys = allDesigns().map((d) => `${d.wall}/${d.window}/${d.air}`);
+    expect(new Set(keys).size).toBe(27);
+  });
+});
+
+describe("outcomeText (LH-4, LH-8)", () => {
+  it("states outcome, total, target, cost and budget in one sentence", () => {
+    const text = outcomeText(evaluate(design("r13", "double", "tight"), denver), denver);
+    expect(text).toBe("Target met! Heating load 49.7 MMBtu/yr (target 60). Cost $14,000 of $15,000 budget.");
+  });
+
+  it("names the failure", () => {
+    expect(outcomeText(evaluate(DEFAULT_DESIGN, denver), denver)).toMatch(/^Still too leaky\. Heating load 116\.9/);
+    expect(outcomeText(evaluate(design("r21", "triple", "sealed"), denver), denver)).toMatch(/^Over budget\./);
+  });
+});
+
+describe("levelById", () => {
+  it("throws on an unknown level", () => {
+    expect(() => levelById("mars")).toThrow(/unknown level/i);
+  });
+});
+
+describe("shared data is read-only (LH-8)", () => {
+  it("rejects changes to levels, options and the default design", () => {
+    expect(() => ((levelById("denver") as { target: number }).target = 999)).toThrow(TypeError);
+    expect(() => ((WALLS[0] as { cost: number }).cost = 1)).toThrow(TypeError);
+    expect(() => (LEVELS as unknown as unknown[]).push({})).toThrow(TypeError);
+    expect(() => ((DEFAULT_DESIGN as { wall: string }).wall = "r21")).toThrow(TypeError);
+    expect(evaluate(DEFAULT_DESIGN, levelById("denver")).outcome).toBe("too-leaky");
+  });
+});

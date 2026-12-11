@@ -8,7 +8,15 @@ The first game is **Leaky House**: choose wall insulation, windows and air seali
 >
 > This is a personal project. It is not a product of, or endorsed by, any national laboratory or the U.S. Department of Energy.
 
-See [PLAN.md](PLAN.md) for the roadmap once it lands.
+See [PLAN.md](PLAN.md) for the roadmap and [specs/](specs/) for each game's spec.
+
+## Develop
+
+```sh
+npm ci
+npm test           # model unit tests
+npm run typecheck
+```
 
 ## License
 
