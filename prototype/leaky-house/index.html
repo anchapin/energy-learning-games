@@ -19,16 +19,34 @@
       [role="status"] { font-weight: 600; padding: 0.75rem 1rem; border-radius: 6px; background: #fef2f2; color: #991b1b; }
       [role="status"][data-outcome="win"] { background: #f0fdf4; color: #166534; }
       .note { font-size: 0.875rem; color: #57534e; }
+      .predict { border: 1px solid #e7e5e4; border-radius: 6px; padding: 0.5rem 1rem; margin-bottom: 1rem; }
+      .predict-buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+      .predict button { font: inherit; padding: 0.35rem 0.8rem; border-radius: 6px; border: 1px solid #a8a29e; background: #fff; cursor: pointer; }
+      .question, .par { font-weight: 600; }
+      .change { font-style: italic; }
+      .feedback p:empty, #predict-feedback:empty { display: none; }
+      .terms-title { font-size: 1rem; margin-bottom: 0.25rem; }
+      .terms { font-size: 0.875rem; color: #44403c; padding-left: 1.2rem; }
     </style>
   </head>
   <body>
     <h1>Leaky House</h1>
     <p>Bring the house's yearly heating load under the target without going over budget. Heat escapes through walls, windows and air leaks: look at where it goes before you spend.</p>
+    <h2 class="terms-title">Terms</h2>
+    <ul class="terms" id="terms"></ul>
+    <section class="predict" role="group" aria-labelledby="predict-q">
+      <p id="predict-q" class="question"></p>
+      <div class="predict-buttons" id="predict-buttons"></div>
+      <p id="predict-feedback" aria-live="polite"></p>
+    </section>
+    <p class="par" id="par"></p>
     <div class="groups" id="groups"></div>
     <div class="bars" id="bars" aria-hidden="true"></div>
     <ul class="breakdown" id="breakdown"></ul>
     <p class="note">The black line on the bar is the target.</p>
+    <p class="change" id="change" aria-live="polite"></p>
     <div role="status" id="status"></div>
+    <div class="feedback" aria-live="polite"><p id="stars"></p><p id="debrief"></p></div>
     <p class="note" id="note"></p>
     <script type="module" src="../../src/leaky-house/prototype.ts"></script>
   </body>

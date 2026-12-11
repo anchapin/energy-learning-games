@@ -1,11 +1,13 @@
 // Plain-DOM prototype of Leaky House. All numbers and text come from the shared model (LH-8).
 import {
-  AIR_SEALING, breakdownLines, DEFAULT_DESIGN, DISCLAIMER, evaluate, LEVELS, levelById, outcomeText,
-  WALLS, WINDOWS, type Design, type LevelId,
+  AIR_SEALING, breakdownLines, changeText, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS, levelById,
+  outcomeText, parText, PREDICTION_QUESTION, predictionText, starsText, WALLS, WINDOWS, type Design, type LevelId,
 } from "./model";
 
 let levelId: LevelId = "denver";
 let design: Design = { ...DEFAULT_DESIGN };
+let previous: Design | null = null; // design before the last single change (LH-11); null at level start
+let guess: number | null = null; // prediction (LH-13); cleared on level switch
 
 const $ = (id: string) => document.getElementById(id)!;
 
@@ -29,7 +31,10 @@ for (const g of GROUPS) {
       if (g.key === "level") {
         levelId = o.id as LevelId;
         design = { ...DEFAULT_DESIGN }; // LH-2: every level starts with the existing house
+        previous = null;
+        guess = null;
       } else {
+        previous = design;
         design = { ...design, [g.key]: o.id };
       }
       render();
@@ -41,6 +46,16 @@ for (const g of GROUPS) {
   $("groups").append(box);
 }
 $("note").textContent = DISCLAIMER;
+$("predict-q").textContent = PREDICTION_QUESTION;
+for (const n of [1, 2, 3]) {
+  const b = Object.assign(document.createElement("button"), { type: "button", textContent: `${n} upgrade${n === 1 ? "" : "s"}` });
+  b.addEventListener("click", () => {
+    guess = n;
+    render();
+  });
+  $("predict-buttons").append(b);
+}
+$("terms").replaceChildren(...GLOSSARY.map((line) => Object.assign(document.createElement("li"), { textContent: line })));
 
 function render() {
   const level = levelById(levelId);
@@ -64,6 +79,11 @@ function render() {
       return li;
     }),
   );
+  $("par").textContent = parText(level);
+  $("change").textContent = changeText(previous, design, level);
+  $("stars").textContent = starsText(r, level);
+  $("debrief").textContent = debriefText(design, level);
+  $("predict-feedback").textContent = guess === null ? "" : predictionText(level, guess);
   $("status").textContent = outcomeText(r, level);
   $("status").dataset.outcome = r.outcome;
 }

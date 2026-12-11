@@ -2,6 +2,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   AIR_SEALING,
+  GLOSSARY,
+  PREDICTION_QUESTION,
   breakdownLines,
   DEFAULT_DESIGN,
   DISCLAIMER,
@@ -23,6 +25,18 @@ type Driver = {
   keyboardChoose(page: Page, label: string): Promise<void>;
   /** Select a radio by accessible name with a real pointer click where it is drawn. */
   pointerChoose(page: Page, label: string): Promise<void>;
+  /** Press a button by accessible name with a real pointer click where it is drawn. */
+  pointerPress(page: Page, label: string): Promise<void>;
+};
+
+/** Real keyboard: Tab until the button has focus, then Enter. */
+const keyboardPress = async (page: Page, label: string) => {
+  const button = page.getByRole("button", { name: label, exact: true });
+  for (let i = 0; !(await button.evaluate((b) => b === document.activeElement)); i++) {
+    if (i > 40) throw new Error(`Tab never reached the button "${label}"`);
+    await page.keyboard.press("Tab");
+  }
+  await page.keyboard.press("Enter");
 };
 
 const radio = (page: Page, name: string) => page.getByRole("radio", { name, exact: true });
@@ -41,14 +55,35 @@ const keyboardChoose = async (page: Page, label: string) => {
   }
 };
 
+/** Viewport point where the SceneryStack build draws `label`, scrolled into view first. */
+const drawnPoint = async (page: Page, label: string): Promise<[number, number]> => {
+  const p = await page.evaluate((l) => {
+    const hook = (window as unknown as { leakyHouse: { centerOf(l: string): { x: number; y: number } } }).leakyHouse;
+    let c = hook.centerOf(l);
+    if (c.y < 0 || c.y > window.innerHeight) {
+      window.scrollBy(0, c.y - window.innerHeight / 2);
+      c = hook.centerOf(l);
+    }
+    return c;
+  }, label);
+  return [p.x, p.y];
+};
+
 export const DRIVERS: Driver[] = [
   {
     name: "prototype",
     path: "prototype/leaky-house/",
     keyboardChoose,
     pointerChoose: async (page, label) => {
+      await page.getByText(label, { exact: true }).scrollIntoViewIfNeeded();
       const box = await page.getByText(label, { exact: true }).boundingBox();
       if (!box) throw new Error(`no visible label: ${label}`);
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    },
+    pointerPress: async (page, label) => {
+      await page.getByRole("button", { name: label, exact: true }).scrollIntoViewIfNeeded();
+      const box = await page.getByRole("button", { name: label, exact: true }).boundingBox();
+      if (!box) throw new Error(`no visible button: ${label}`);
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     },
   },
@@ -58,8 +93,10 @@ export const DRIVERS: Driver[] = [
     keyboardChoose,
     pointerChoose: async (page, label) => {
       // The sim draws to a canvas; it exposes where each option is drawn so a real click can land there.
-      const p = await page.evaluate((l) => (window as unknown as { leakyHouse: { centerOf(l: string): { x: number; y: number } } }).leakyHouse.centerOf(l), label);
-      await page.mouse.click(p.x, p.y);
+      await page.mouse.click(...(await drawnPoint(page, label)));
+    },
+    pointerPress: async (page, label) => {
+      await page.mouse.click(...(await drawnPoint(page, label)));
     },
   },
 ];
@@ -158,6 +195,58 @@ for (const driver of DRIVERS) {
       const d: Design = { wall: "r13", window: "triple", air: "tight" };
       for (const label of labelsFor("minneapolis", d)) await driver.pointerChoose(page, label);
       await expect(page.getByRole("status")).toHaveText(EXPECTED_STATUS.S6!);
+    });
+
+    test("LH-10 shows par and awards stars by tier (F1-F3)", async ({ page }) => {
+      await expect(page.getByText("Par for this level: $11,500", { exact: true })).toHaveCount(1);
+      const tiers: [string[], string][] = [
+        [["R-13", "Double pane", "Sealed, 0.5 ACH"], "3 of 3 stars: you matched par."],
+        [["Tight, 0.25 ACH"], "2 of 3 stars: within 25% of par. Can you match par?"],
+        [["R-21", "Sealed, 0.5 ACH"], "1 of 3 stars: par is $11,500. Can you win for less?"],
+      ];
+      for (const [labels, text] of tiers) {
+        for (const label of labels) await driver.keyboardChoose(page, label);
+        await expect(page.getByText(text, { exact: true })).toHaveCount(1);
+      }
+      await driver.keyboardChoose(page, "Atlanta");
+      await expect(page.getByText("Par for this level: $10,000", { exact: true })).toHaveCount(1);
+      await expect(page.getByText(/of 3 stars/)).toHaveCount(0);
+    });
+
+    test("LH-11 explains the cost per MMBtu/yr of each change (F4)", async ({ page }) => {
+      const start = "Change one option to see what it costs per MMBtu/yr saved.";
+      await expect(page.getByText(start, { exact: true })).toHaveCount(1);
+      await driver.keyboardChoose(page, "R-13");
+      await expect(page.getByText("R-13 walls: $4,000 more, saves 14.2 MMBtu/yr: $282 per MMBtu/yr saved.", { exact: true })).toHaveCount(1);
+      await page.keyboard.press("ArrowUp"); // focus is on R-13; one step back is R-7
+      await expect(page.getByText("R-7 (existing) walls: saves $4,000, adds 14.2 MMBtu/yr.", { exact: true })).toHaveCount(1);
+      await driver.keyboardChoose(page, "Seattle");
+      await expect(page.getByText(start, { exact: true })).toHaveCount(1);
+    });
+
+    test("LH-12 debrief appears only after a win (F1)", async ({ page }) => {
+      await expect(page.getByText(/^Debrief:/)).toHaveCount(0);
+      for (const label of ["R-13", "Double pane", "Sealed, 0.5 ACH"]) await driver.keyboardChoose(page, label);
+      await expect(
+        page.getByText(
+          "Debrief: your biggest remaining heat loss is windows (21.1 MMBtu/yr). The cheapest winning design here is R-13 walls, double pane windows and sealed, 0.5 ACH air sealing, for $11,500. You found it.",
+          { exact: true },
+        ),
+      ).toHaveCount(1);
+    });
+
+    test("LH-13 predict first, by keyboard and pointer, cleared on level switch", async ({ page }) => {
+      await expect(page.getByText(PREDICTION_QUESTION, { exact: true })).toHaveCount(1);
+      await keyboardPress(page, "2 upgrades");
+      await expect(page.getByText("Right: 2 upgrades is the fewest that can win in Denver.", { exact: true })).toHaveCount(1);
+      await driver.keyboardChoose(page, "Minneapolis");
+      await expect(page.getByText(/^(Right|Not quite):/)).toHaveCount(0);
+      await driver.pointerPress(page, "2 upgrades");
+      await expect(page.getByText("Not quite: the fewest that can win in Minneapolis is 3 upgrades.", { exact: true })).toHaveCount(1);
+    });
+
+    test("LH-14 explains the terms", async ({ page }) => {
+      for (const line of GLOSSARY) await expect(page.getByText(line, { exact: true })).toHaveCount(1);
     });
 
     test("LH-7 states the simplifications", async ({ page }) => {
