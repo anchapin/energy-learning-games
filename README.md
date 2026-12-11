@@ -8,6 +8,8 @@ The first game is **Leaky House**: choose wall insulation, windows and air seali
 >
 > This is a personal project. It is not a product of, or endorsed by, any national laboratory or the U.S. Department of Energy.
 
+**Play:** https://anchapin.github.io/energy-learning-games/ (deployed from `main` after CI passes).
+
 See [PLAN.md](PLAN.md) for the roadmap and [specs/](specs/) for each game's spec.
 
 ## Develop
@@ -19,6 +21,8 @@ npm run typecheck
 npm run test:acceptance   # builds, serves, and runs the spec suite in headless Chromium
 npm run dev               # local server; open /sim/leaky-house/ or /prototype/leaky-house/
 ```
+
+To run the same suite against the deployed site: `PW_BASE_URL=https://anchapin.github.io/energy-learning-games/ npm run test:acceptance`.
 
 If Playwright cannot download its browser (for example behind a TLS-inspecting proxy), set `PW_CHROMIUM_PATH` to an installed Chromium or headless shell.
 
