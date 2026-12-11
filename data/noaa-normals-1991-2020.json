@@ -1,0 +1,43 @@
+{
+  "source": "NOAA NCEI U.S. Climate Normals 1991-2020, annual/seasonal normals, field ANN-HTDD-NORMAL (heating degree-days, base 65 F) and ANN-CLDD-NORMAL (cooling degree-days, base 65 F)",
+  "url_pattern": "https://www.ncei.noaa.gov/data/normals-annualseasonal/1991-2020/access/<STATION>.csv",
+  "retrieved": "2026-12-11",
+  "license": "U.S. federal government data, public domain",
+  "stations": [
+    {
+      "level": "atlanta",
+      "station": "USW00013874",
+      "name": "ATLANTA HARTSFIELD INTL AP, GA US",
+      "hdd65": 2530.9,
+      "cdd65": 2051.0
+    },
+    {
+      "level": "seattle",
+      "station": "USW00024233",
+      "name": "SEATTLE TACOMA INTL AP, WA US",
+      "hdd65": 4375.8,
+      "cdd65": 265.0
+    },
+    {
+      "level": "denver",
+      "station": "USW00003017",
+      "name": "DENVER INTL AP, CO US",
+      "hdd65": 5862.0,
+      "cdd65": 849.5
+    },
+    {
+      "level": "minneapolis",
+      "station": "USW00014922",
+      "name": "MINNEAPOLIS/ST PAUL AP, MN US",
+      "hdd65": 7399.0,
+      "cdd65": 830.0
+    },
+    {
+      "level": "fairbanks",
+      "station": "USW00026411",
+      "name": "FAIRBANKS INTL AP, AK US",
+      "hdd65": 13419.8,
+      "cdd65": 68.2
+    }
+  ]
+}
