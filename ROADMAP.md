@@ -6,7 +6,7 @@ This file records a brainstorm on improving Leaky House and on new game types, s
 
 Leaky House works, but it is shallow:
 
-- **Trial and error wins.** Each level has 27 possible designs, of which 1 (Atlanta), 4 (Denver) and 3 (Minneapolis) win. A player can click through them without understanding anything.
+- **Trial and error wins.** Each level has 27 possible designs, of which 1 (Atlanta), 4 (Denver) and 3 (Minneapolis) win. A player can click through them without understanding anything. (These counts and the cheapest wins are pinned by a unit test.)
 - **Every win counts the same.** Denver's cheapest win costs $11,500, while the $14,000 design in our test scenarios also wins. The game doesn't reward finding the better answer, which is the real lesson (cost-effectiveness).
 - **Nothing makes the player think first.** The player never predicts before acting, so the "aha" isn't set up.
 - **One mechanic, three parameters.** There is no progression: no new paths, no cooling, no time.
@@ -20,7 +20,7 @@ The ideas below come from six viewpoints: learner, teacher, game designer, build
 | # | Idea | Lens | Value | Effort |
 |---|---|---|---|---|
 | L1 | **Predict first.** Before each upgrade is applied, ask "Which path will this shrink most?" and reveal the answer. | Learner, designer | H | L |
-| L2 | **Par score and stars.** The model already knows the cheapest win. Award stars for winning, for beating par, and for matching it. | Designer | H | L |
+| L2 | **Par score and stars.** The model already knows the cheapest win (par). 1 star for any win, 2 stars within 25% of par, 3 stars at par. | Designer | H | L |
 | L3 | **Bang for the buck.** After each choice, show "$ per MMBtu saved" and how much each path shrank. | Expert | H | L |
 | L4 | **Why you won.** A short debrief: which path dominated in this climate, and what the cheapest win did differently. | Teacher | H | L |
 | L5 | **House view.** Draw a house with heat-loss arrows sized by path, where SceneryStack shines. Arrows shrink as upgrades land. | Designer | M | M |
@@ -31,7 +31,7 @@ The ideas below come from six viewpoints: learner, teacher, game designer, build
 | L10 | **Interactive description and sound.** PhET-style screen-reader descriptions of what changed, plus audio cues (SceneryStack includes both). | Accessibility | H | M |
 | L11 | **Teacher pack.** Learning goals, a worksheet, a one-file offline export, and an embed snippet. | Teacher | M | L |
 | L12 | **Opt-in learning analytics.** Record choices and the order of attempts, with no personal data, to measure learning. | Funder | M | M |
-| L13 | **Remove the test hook from production.** Ship `window.leakyHouse` only in test builds. | Hygiene | L | L |
+| L13 | **Remove the test hook from production.** Replace `window.leakyHouse` with something the deployed-site tests can still use, for example accessibility-tree elements positioned over the drawn options, so pointer tests find targets without a hook. | Hygiene | L | M |
 
 ### New game types
 
@@ -64,13 +64,16 @@ Each phase is a set of pull requests, built test-first for the models and spec-f
 
 ### Phase 1: Leaky House v2, making it a real game
 
-**Scope:** L1 (predict first), L2 (par and stars), L3 (bang for the buck), L4 (debrief), L9 (cited climates), L13 (remove the test hook).
+**Scope:** L1 (predict first), L2 (par and stars), L3 (bang for the buck), L4 (debrief), L9 (cited climates, depending on open decision 1), L13 (remove the test hook).
 
 **Acceptance:**
 - Each level shows its par cost, computed by the model and tested.
-- The cheapest win earns 3 stars, and any other win earns at most 2.
+- Stars follow L2: 3 at par, 2 within 25% of par, 1 for any other win; scenario tests cover each tier.
 - At least one prediction prompt per level is answerable by keyboard and screen reader.
-- Every degree-day value has a cited public source in the spec.
+- After each choice, the screen shows the dollars per MMBtu saved by that change, as text from the model; the scenario oracle checks the values.
+- After a win, a debrief names the path that lost the most heat in that climate and the par design; its text comes from the model and is checked per level.
+- Degree-days: if open decision 1 allows public agency data, each value cites its source in the spec. Otherwise the values stay labelled illustrative.
+- The production build has no test hook, and the acceptance suite still passes against the deployed site, by pointer and by keyboard.
 
 **Anti-criteria:**
 - Existing scenario results change without the spec being updated first.
@@ -96,7 +99,9 @@ Before building, extract a small shared kit: the option-group and status compone
 **Acceptance:**
 - The game has its own spec and model with unit tests.
 - A prototype and a SceneryStack build both pass one acceptance suite.
-- The surrogate's error grows outside its training range, and a model test checks that.
+- Inside its training range the surrogate is useful: a model test bounds its error (for example CVRMSE under 10%).
+- Outside the range its error grows, and a model test checks that.
+- A confident wrong answer costs more than an unsure one; a scenario test checks the scoring, so trusting the surrogate in range pays off and outside the range it doesn't.
 
 **Anti-criteria:**
 - The surrogate is presented as a real research model.
@@ -131,7 +136,7 @@ This is the phase that makes a funding case credible.
 
 ## Open decisions (the owner's to make)
 
-1. **Public datasets.** PLAN.md rules out laboratory or agency data. Are published, openly licensed datasets (for example national building-stock data on open data portals) allowed if cited? G7 and L9 depend on the answer.
+1. **Public datasets.** PLAN.md rules out laboratory or agency data. Are published, openly licensed datasets allowed if cited? Examples: federal climate normals for degree-days, national building-stock data on open data portals. L9 in Phase 1 and G7 in Phase 5 depend on the answer, and PLAN.md's anti-criterion should be updated to match whichever way it goes.
 2. **Commit history.** Two early commits on `main` carry a work email. Keep them, or rewrite and force-push?
 3. **Audience first:** students, building owners, or energy professionals? It changes the tone, the difficulty curve and which game comes after G1.
 4. **Policy-themed games.** G2 and G5 are inspired by real programs. Keep them clearly generic and illustrative?
