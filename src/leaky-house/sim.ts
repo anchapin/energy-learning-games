@@ -4,12 +4,13 @@ import { Display, FlowBox, Font, HBox, Node, Path, Rectangle, RichText, Text, VB
 import { Shape } from "scenerystack/kite";
 import { Vector2 } from "scenerystack/dot";
 import { ArrowNode } from "scenerystack/scenery-phet";
-import { TextPushButton, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
+import { Checkbox, TextPushButton, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
 import {
   AIR_SEALING, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, houseViewLabel, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS,
   levelById, NEXT_STEP_QUESTION, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS,
   type AirId, type Design, type LevelId, type WallId, type WindowId,
 } from "./model";
+import { cueFor, playCue, soundOnByDefault } from "./sound";
 
 const FONT = "16px system-ui, sans-serif";
 const COLORS = { walls: "#b45309", windows: "#2563eb", air: "#15803d", ink: "#1c1917", muted: "#57534e" };
@@ -67,6 +68,28 @@ const group = <T extends string>(name: string, property: Property<T>, options: r
   radios.ariaLabel = name; // the group's accessibleName option does not label the role=radiogroup element (LH-1)
   return new VBox({ align: "left", spacing: 6, children: [heading, radios] });
 };
+
+// Sound (LH-19): one cue per choice; a level switch sets several properties, so batch them in a microtask.
+const soundProperty = new Property(soundOnByDefault(matchMedia("(prefers-reduced-motion: reduce)").matches));
+const outcomeNow = () => evaluate(currentDesign(), levelById(levelProperty.value)).outcome;
+let cuedOutcome = outcomeNow();
+let cuePending = false;
+for (const p of [levelProperty, wallProperty, windowProperty, airProperty] as Property<string>[]) {
+  p.lazyLink(() => {
+    if (cuePending) return;
+    cuePending = true;
+    queueMicrotask(() => {
+      cuePending = false;
+      const now = outcomeNow();
+      if (soundProperty.value) playCue(cueFor(cuedOutcome, now));
+      cuedOutcome = now;
+    });
+  });
+}
+const soundToggle = new Checkbox(soundProperty, new Text("Sound", { font: FONT, fill: COLORS.ink }), {
+  accessibleName: "Sound",
+  positionInPDOM: true,
+});
 
 // Groups wrap onto new rows on narrow screens (LH-9).
 const controls = new FlowBox({
@@ -165,6 +188,8 @@ const par = para("", `bold ${FONT}`);
 const change = para("", `italic ${FONT}`);
 const starsLine = para("", `bold ${FONT}`, "#166534");
 const debrief = para("");
+// LH-18: lines that change after a choice are announced without moving focus.
+for (const t of [change, starsLine, debrief, predictFeedback, nextFeedback]) t.setPDOMAttribute("aria-live", "polite");
 
 const statusBox = new Rectangle(0, 0, MAX_WIDTH, 44, { cornerRadius: 6 });
 const status = new RichText("", { font: `bold ${FONT}`, tagName: "p", ariaRole: "status", lineWrap: MAX_WIDTH - 32 });
@@ -184,6 +209,7 @@ const content = new VBox({
             para("Heat escapes through walls, windows and air leaks: look at where it goes before you spend."),
           ],
         }),
+        soundToggle,
         para("Terms", `bold ${FONT}`, COLORS.ink, "h2"),
         new VBox({ tagName: "ul", align: "left", spacing: 4, children: GLOSSARY.map((g) => para(g, "14px system-ui, sans-serif", COLORS.ink, "li")) }),
         predict,

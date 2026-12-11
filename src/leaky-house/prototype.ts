@@ -3,6 +3,7 @@ import {
   AIR_SEALING, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, houseViewLabel, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS, levelById,
   NEXT_STEP_QUESTION, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS, type Design, type LevelId,
 } from "./model";
+import { cueFor, playCue, soundOnByDefault } from "./sound";
 
 // House view (LH-17): same geometry as the SceneryStack build.
 const ARROW_MAX = 85;
@@ -19,6 +20,9 @@ function arrowPoints(x: number, y: number, dx: number, dy: number, len: number):
   const at = (along: number, across: number) => `${x + dx * along + px * across},${y + dy * along + py * across}`;
   return [at(0, -4.5), at(len - head, -4.5), at(len - head, -11), at(len, 0), at(len - head, 11), at(len - head, 4.5), at(0, 4.5)].join(" ");
 }
+
+const soundBox = document.getElementById("sound") as HTMLInputElement;
+soundBox.checked = soundOnByDefault(matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 let levelId: LevelId = "denver";
 let design: Design = { ...DEFAULT_DESIGN };
@@ -45,6 +49,7 @@ for (const g of GROUPS) {
   for (const o of g.options) {
     const input = Object.assign(document.createElement("input"), { type: "radio", name: g.key, value: o.id });
     input.addEventListener("change", () => {
+      const before = evaluate(design, levelById(levelId)).outcome;
       if (g.key === "level") {
         levelId = o.id as LevelId;
         design = { ...DEFAULT_DESIGN }; // LH-2: every level starts with the existing house
@@ -56,6 +61,8 @@ for (const g of GROUPS) {
         design = { ...design, [g.key]: o.id };
         nextGuess = null;
       }
+      const after = evaluate(design, levelById(levelId)).outcome;
+      if (soundBox.checked) playCue(cueFor(before, after));
       render();
     });
     const label = document.createElement("label");
