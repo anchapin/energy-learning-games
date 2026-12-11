@@ -2,6 +2,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   AIR_SEALING,
+  DATA_SOURCES_URL,
   GLOSSARY,
   NEXT_STEP_QUESTION,
   PREDICTION_QUESTION,
@@ -232,7 +233,7 @@ for (const driver of DRIVERS) {
       for (const label of ["R-13", "Double pane", "Sealed, 0.5 ACH"]) await driver.keyboardChoose(page, label);
       await expect(
         page.getByText(
-          "Debrief: your biggest remaining heat loss is windows (21.1 MMBtu/yr). The cheapest winning design here is R-13 walls, double pane windows and sealed, 0.5 ACH air sealing, for $11,500. You found it.",
+          "Debrief: the existing house in Denver loses the most heat through windows (42.2 of 114.2 MMBtu/yr). Your biggest remaining heat loss is windows (21.1 MMBtu/yr). The cheapest winning design here is R-13 walls, double pane windows and sealed, 0.5 ACH air sealing, for $11,500. You found it.",
           { exact: true },
         ),
       ).toHaveCount(1);
@@ -267,6 +268,15 @@ for (const driver of DRIVERS) {
 
     test("ships no test hook (L13)", async ({ page }) => {
       expect(await page.evaluate(() => "leakyHouse" in window)).toBe(false);
+    });
+
+    test("LH-16 links to the data sources", async ({ page }) => {
+      const link = page.getByRole("link", { name: "Data sources", exact: true });
+      await expect(link).toHaveAttribute("href", DATA_SOURCES_URL);
+      for (let i = 0; !(await link.evaluate((l) => l === document.activeElement)); i++) {
+        if (i > 60) throw new Error("Tab never reached the Data sources link");
+        await page.keyboard.press("Tab");
+      }
     });
 
     test("LH-7 states the simplifications", async ({ page }) => {

@@ -3,7 +3,7 @@ import { Property } from "scenerystack/axon";
 import { Display, FlowBox, Font, HBox, Node, Rectangle, RichText, Text, VBox } from "scenerystack/scenery";
 import { TextPushButton, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
 import {
-  AIR_SEALING, breakdownLines, changeText, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS,
+  AIR_SEALING, breakdownLines, changeText, DATA_SOURCES_URL, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS,
   levelById, NEXT_STEP_QUESTION, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS,
   type AirId, type Design, type LevelId, type WallId, type WindowId,
 } from "./model";
@@ -170,6 +170,12 @@ const content = new VBox({
         starsLine,
         debrief,
         para(DISCLAIMER, "13px system-ui, sans-serif", COLORS.muted),
+        new RichText('<a href="{{sources}}">Data sources</a>', {
+          font: "13px system-ui, sans-serif",
+          links: { sources: DATA_SOURCES_URL },
+          linkFill: "#1d4ed8",
+          tagName: "p",
+        }),
       ],
     });
 const root = new Node({

@@ -170,13 +170,18 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 export function debriefText(d: Design, level: Level): string {
   const r = evaluate(d, level);
   if (r.outcome !== "win") return "";
-  const biggest = (["walls", "windows", "air"] as const).reduce((a, b) => (r.loss[b] > r.loss[a] ? b : a));
+  const largest = (loss: HeatLoss) => (["walls", "windows", "air"] as const).reduce((a, b) => (loss[b] > loss[a] ? b : a));
+  const biggest = largest(r.loss);
+  const start = heatLoss(DEFAULT_DESIGN, level.hdd);
+  const startBiggest = largest(start);
   const par = parDesign(level);
   const parWords =
     `${optionLabel("wall", par.wall)} walls, ${lower(optionLabel("window", par.window))} windows and ` +
     `${lower(optionLabel("air", par.air))} air sealing`;
   return (
-    `Debrief: your biggest remaining heat loss is ${LOSS_NAMES[biggest]} (${mmbtu(r.loss[biggest])} MMBtu/yr). ` +
+    `Debrief: the existing house in ${level.name} loses the most heat through ${LOSS_NAMES[startBiggest]} ` +
+    `(${mmbtu(start[startBiggest])} of ${mmbtu(start.total)} MMBtu/yr). ` +
+    `Your biggest remaining heat loss is ${LOSS_NAMES[biggest]} (${mmbtu(r.loss[biggest])} MMBtu/yr). ` +
     `The cheapest winning design here is ${parWords}, for ${usd(costOf(par))}.` +
     (r.cost === costOf(par) ? " You found it." : "")
   );
@@ -232,3 +237,6 @@ export function nextStepText(d: Design, level: Level, guess: PathKey | null): st
   }
   return `Not quite: one step up on ${LOSS_NAMES[best]} saves the most: ${detail}`;
 }
+
+/** Where the climate data is cited (LH-16). */
+export const DATA_SOURCES_URL = "https://github.com/anchapin/energy-learning-games/blob/main/specs/leaky-house.md#levels";
