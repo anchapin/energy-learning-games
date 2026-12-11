@@ -7,6 +7,7 @@ import {
   DEFAULT_DESIGN,
   evaluate,
   fewestUpgradesToWin,
+  AIR_SEALING,
   arrowFractions,
   DATA_SOURCES_URL,
   heatLoss,
@@ -24,6 +25,8 @@ import {
   NEXT_STEP_QUESTION,
   nextStepSavings,
   nextStepText,
+  WALLS,
+  WINDOWS,
   type Design,
 } from "./model";
 
@@ -265,6 +268,20 @@ describe("house view (LH-17, #13)", () => {
           expect(f[k]).toBeGreaterThan(0);
           expect(f[k]).toBeLessThanOrEqual(start[k]);
           expect(f[k]).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+  });
+
+  it("upgrading a path strictly shortens that path's arrow, on every design and level", () => {
+    const paths = [["wall", WALLS, "walls"], ["window", WINDOWS, "windows"], ["air", AIR_SEALING, "air"]] as const;
+    for (const level of LEVELS) {
+      for (const x of allDesigns()) {
+        for (const [key, opts, lossKey] of paths) {
+          const i = opts.findIndex((o) => o.id === x[key]);
+          if (i === opts.length - 1) continue;
+          const up = { ...x, [key]: opts[i + 1]!.id } as Design;
+          expect(arrowFractions(heatLoss(up, level.hdd), level)[lossKey]).toBeLessThan(arrowFractions(heatLoss(x, level.hdd), level)[lossKey]);
         }
       }
     }
