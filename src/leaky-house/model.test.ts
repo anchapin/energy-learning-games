@@ -170,3 +170,16 @@ describe("displayed numbers add up (LH-3)", () => {
     }
   });
 });
+
+describe("puzzle depth (ROADMAP.md baseline)", () => {
+  it.each([
+    ["atlanta", 1, 5500],
+    ["denver", 4, 11500],
+    ["minneapolis", 3, 17000],
+  ] as const)("%s has %i winning designs; the cheapest costs $%i", (id, wins, cheapest) => {
+    const level = levelById(id);
+    const winning = allDesigns().filter((d) => evaluate(d, level).outcome === "win");
+    expect(winning).toHaveLength(wins);
+    expect(Math.min(...winning.map(costOf))).toBe(cheapest);
+  });
+});
