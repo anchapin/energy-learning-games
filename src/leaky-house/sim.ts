@@ -47,7 +47,6 @@ wallProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(
 windowProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), window: old }));
 airProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), air: old }));
 
-const optionTexts = new Map<string, Node>(); // label -> drawn control, for the pointer test hook
 const group = <T extends string>(name: string, property: Property<T>, options: readonly { id: T; label: string }[]) => {
   const heading = new Text(name, { font: `bold ${FONT}`, fill: COLORS.ink });
   const radios = new VerticalAquaRadioButtonGroup(
@@ -55,11 +54,10 @@ const group = <T extends string>(name: string, property: Property<T>, options: r
     options.map((o) => ({
       value: o.id,
       createNode: () => {
-        const t = new Text(o.label, { font: FONT, fill: COLORS.ink });
-        optionTexts.set(o.label, t);
-        return t;
+        return new Text(o.label, { font: FONT, fill: COLORS.ink });
       },
-      options: { accessibleName: o.label },
+      // Accessible element sits over the drawn control, so tests and assistive tech find it where it is drawn (L13).
+      options: { accessibleName: o.label, positionInPDOM: true },
     })),
     { spacing: 6 },
   );
@@ -108,9 +106,12 @@ const setText = (t: RichText, text: string) => {
 // LH-13: predict before playing; never required.
 const predictButtons = [1, 2, 3].map((n) => {
   const label = `${n} upgrade${n === 1 ? "" : "s"}`;
-  const b = new TextPushButton(label, { font: new Font({ size: 16, family: "system-ui, sans-serif" }), accessibleName: label, listener: () => (guessProperty.value = n) });
-  optionTexts.set(label, b);
-  return b;
+  return new TextPushButton(label, {
+    font: new Font({ size: 16, family: "system-ui, sans-serif" }),
+    accessibleName: label,
+    positionInPDOM: true,
+    listener: () => (guessProperty.value = n),
+  });
 });
 const predictFeedback = para("");
 const predict = new VBox({
@@ -123,9 +124,12 @@ const nextFeedback = para("");
 const nextButtonRow = new HBox({
   spacing: 8,
   children: ([["walls", "Walls"], ["windows", "Windows"], ["air", "Air leaks"]] as const).map(([key, label]) => {
-    const b = new TextPushButton(label, { font: new Font({ size: 16, family: "system-ui, sans-serif" }), accessibleName: label, listener: () => (nextGuessProperty.value = key) });
-    optionTexts.set(label, b);
-    return b;
+    return new TextPushButton(label, {
+      font: new Font({ size: 16, family: "system-ui, sans-serif" }),
+      accessibleName: label,
+      positionInPDOM: true,
+      listener: () => (nextGuessProperty.value = key),
+    });
   }),
 });
 const nextStep = new VBox({ align: "left", spacing: 8, children: [nextQuestion, nextButtonRow, nextFeedback] });
@@ -241,14 +245,3 @@ display.updateOnRequestAnimationFrame(() => {
     layout();
   }
 });
-
-// Test hook: page coordinates of a drawn option label, so a real pointer click can land on it.
-(window as unknown as Record<string, unknown>).leakyHouse = {
-  centerOf(label: string) {
-    const node = optionTexts.get(label);
-    if (!node) throw new Error(`No drawn option: ${label}`);
-    const c = node.localToGlobalPoint(node.localBounds.center);
-    const rect = display.domElement.getBoundingClientRect();
-    return { x: rect.left + c.x, y: rect.top + c.y };
-  },
-};

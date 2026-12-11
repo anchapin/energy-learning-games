@@ -56,18 +56,16 @@ const keyboardChoose = async (page: Page, label: string) => {
   }
 };
 
-/** Viewport point where the SceneryStack build draws `label`, scrolled into view first. */
-const drawnPoint = async (page: Page, label: string): Promise<[number, number]> => {
-  const p = await page.evaluate((l) => {
-    const hook = (window as unknown as { leakyHouse: { centerOf(l: string): { x: number; y: number } } }).leakyHouse;
-    let c = hook.centerOf(l);
-    if (c.y < 0 || c.y > window.innerHeight) {
-      window.scrollBy(0, c.y - window.innerHeight / 2);
-      c = hook.centerOf(l);
-    }
-    return c;
-  }, label);
-  return [p.x, p.y];
+/**
+ * Real pointer click at the centre of the accessible element. In the SceneryStack build that element is
+ * positioned over the drawn control (positionInPDOM) and ignores the pointer, so the click lands on the canvas.
+ */
+const clickAt = async (page: Page, role: "radio" | "button", label: string) => {
+  const el = page.getByRole(role, { name: label, exact: true });
+  await el.scrollIntoViewIfNeeded();
+  const box = await el.boundingBox();
+  if (!box) throw new Error(`no visible ${role}: ${label}`);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 };
 
 export const DRIVERS: Driver[] = [
@@ -94,10 +92,10 @@ export const DRIVERS: Driver[] = [
     keyboardChoose,
     pointerChoose: async (page, label) => {
       // The sim draws to a canvas; it exposes where each option is drawn so a real click can land there.
-      await page.mouse.click(...(await drawnPoint(page, label)));
+      await clickAt(page, "radio", label);
     },
     pointerPress: async (page, label) => {
-      await page.mouse.click(...(await drawnPoint(page, label)));
+      await clickAt(page, "button", label);
     },
   },
 ];
@@ -261,6 +259,10 @@ for (const driver of DRIVERS) {
 
     test("LH-14 explains the terms", async ({ page }) => {
       for (const line of GLOSSARY) await expect(page.getByText(line, { exact: true })).toHaveCount(1);
+    });
+
+    test("ships no test hook (L13)", async ({ page }) => {
+      expect(await page.evaluate(() => "leakyHouse" in window)).toBe(false);
     });
 
     test("LH-7 states the simplifications", async ({ page }) => {
