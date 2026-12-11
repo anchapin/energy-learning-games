@@ -52,6 +52,16 @@ export const DRIVERS: Driver[] = [
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     },
   },
+  {
+    name: "scenerystack",
+    path: "/sim/leaky-house/",
+    keyboardChoose,
+    pointerChoose: async (page, label) => {
+      // The sim draws to a canvas; it exposes where each option is drawn so a real click can land there.
+      const p = await page.evaluate((l) => (window as unknown as { leakyHouse: { centerOf(l: string): { x: number; y: number } } }).leakyHouse.centerOf(l), label);
+      await page.mouse.click(p.x, p.y);
+    },
+  },
 ];
 
 const GROUPS = [

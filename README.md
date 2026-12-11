@@ -17,10 +17,17 @@ npm ci
 npm test           # model unit tests
 npm run typecheck
 npm run test:acceptance   # builds, serves, and runs the spec suite in headless Chromium
-npm run dev               # local server; open /prototype/leaky-house/
+npm run dev               # local server; open /sim/leaky-house/ or /prototype/leaky-house/
 ```
 
 If Playwright cannot download its browser (for example behind a TLS-inspecting proxy), set `PW_CHROMIUM_PATH` to an installed Chromium or headless shell.
+
+## Builds
+
+- `prototype/`: quick plain-HTML version for trying a game idea.
+- `sim/`: the final version on [SceneryStack](https://scenerystack.org), the open-source framework behind PhET simulations, for accessibility and polish.
+
+Both import the same model (`src/<game>/model.ts`) and must pass the same acceptance suite (`tests/acceptance/`).
 
 ## License
 
