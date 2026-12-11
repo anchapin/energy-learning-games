@@ -7,6 +7,7 @@ import {
   DEFAULT_DESIGN,
   evaluate,
   fewestUpgradesToWin,
+  DATA_SOURCES_URL,
   GLOSSARY,
   LEVELS,
   levelById,
@@ -108,6 +109,15 @@ describe("change text (LH-11)", () => {
   });
 });
 
+// Existing house, per level: largest path (value of total), from the raw formula.
+const START = {
+  atlanta: "windows (18.2 of 49.3",
+  seattle: "windows (31.5 of 85.2",
+  denver: "windows (42.2 of 114.2",
+  minneapolis: "windows (53.3 of 144.2",
+  fairbanks: "windows (96.6 of 261.5",
+} as const;
+
 const PAR_WORDS = {
   atlanta: "R-7 (existing) walls, double pane windows and tight, 0.25 ACH air sealing",
   seattle: "R-7 (existing) walls, double pane windows and sealed, 0.5 ACH air sealing",
@@ -123,7 +133,7 @@ describe("debrief (LH-12)", () => {
 
   it("F1 at par names the largest remaining path and says the player found par", () => {
     expect(debriefText(d("r13", "double", "sealed"), denver)).toBe(
-      "Debrief: your biggest remaining heat loss is windows (21.1 MMBtu/yr). The cheapest winning design here is R-13 walls, double pane windows and sealed, 0.5 ACH air sealing, for $11,500. You found it.",
+      "Debrief: the existing house in Denver loses the most heat through windows (42.2 of 114.2 MMBtu/yr). Your biggest remaining heat loss is windows (21.1 MMBtu/yr). The cheapest winning design here is R-13 walls, double pane windows and sealed, 0.5 ACH air sealing, for $11,500. You found it.",
     );
   });
 
@@ -136,14 +146,15 @@ describe("debrief (LH-12)", () => {
   ] as const)("%s: at par, the debrief names %s and par %s", (id, biggest, cost) => {
     const level = levelById(id);
     const text = debriefText(parDesign(level), level);
-    expect(text).toContain(`your biggest remaining heat loss is ${biggest}.`);
+    expect(text).toContain(`Your biggest remaining heat loss is ${biggest}.`);
+    expect(text).toContain(`the existing house in ${level.name} loses the most heat through ${START[id]} MMBtu/yr).`);
     expect(text).toContain(`The cheapest winning design here is ${PAR_WORDS[id]}, for ${cost}. You found it.`);
     for (const d of allDesigns().filter((x) => evaluate(x, level).outcome !== "win")) expect(debriefText(d, level)).toBe("");
   });
 
   it("F2 above par points to the cheaper design", () => {
     expect(debriefText(d("r13", "double", "tight"), denver)).toBe(
-      "Debrief: your biggest remaining heat loss is windows (21.1 MMBtu/yr). The cheapest winning design here is R-13 walls, double pane windows and sealed, 0.5 ACH air sealing, for $11,500.",
+      "Debrief: the existing house in Denver loses the most heat through windows (42.2 of 114.2 MMBtu/yr). Your biggest remaining heat loss is windows (21.1 MMBtu/yr). The cheapest winning design here is R-13 walls, double pane windows and sealed, 0.5 ACH air sealing, for $11,500.",
     );
   });
 });
@@ -167,6 +178,12 @@ describe("predict first (LH-13)", () => {
     expect(PREDICTION_QUESTION).toBe("Predict: what is the fewest upgrades that can hit the target here?");
     expect(predictionText(denver, 2)).toBe("Right: 2 upgrades is the fewest that can win in Denver.");
     expect(predictionText(denver, 1)).toBe("Not quite: the fewest that can win in Denver is 2 upgrades.");
+  });
+});
+
+describe("data sources (LH-16)", () => {
+  it("links to the cited climate data in the spec", () => {
+    expect(DATA_SOURCES_URL).toBe("https://github.com/anchapin/energy-learning-games/blob/main/specs/leaky-house.md#levels");
   });
 });
 

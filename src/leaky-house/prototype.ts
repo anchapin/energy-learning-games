@@ -1,6 +1,6 @@
 // Plain-DOM prototype of Leaky House. All numbers and text come from the shared model (LH-8).
 import {
-  AIR_SEALING, breakdownLines, changeText, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS, levelById,
+  AIR_SEALING, breakdownLines, changeText, DATA_SOURCES_URL, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS, levelById,
   NEXT_STEP_QUESTION, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS, type Design, type LevelId,
 } from "./model";
 
@@ -49,6 +49,7 @@ for (const g of GROUPS) {
   $("groups").append(box);
 }
 $("note").textContent = DISCLAIMER;
+($("sources") as HTMLAnchorElement).href = DATA_SOURCES_URL;
 $("predict-q").textContent = PREDICTION_QUESTION;
 for (const n of [1, 2, 3]) {
   const b = Object.assign(document.createElement("button"), { type: "button", textContent: `${n} upgrade${n === 1 ? "" : "s"}` });
