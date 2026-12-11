@@ -43,7 +43,7 @@ Each is scored 1 to 5 on four criteria: **Fit** (how close it is to building-ene
 | G2 | **Portfolio Standard** | Manage 5 to 10 buildings over 10 years as energy-use targets tighten each period. Fines versus retrofits, tariffs by state, sequencing. | 5 | 5 | 4 | 3 | **17** |
 | G3 | **Peak Shaver** | Shift loads, schedule EV charging and run a battery under a time-of-use tariff with demand charges. | 4 | 5 | 3 | 4 | **16** |
 | G4 | **Fault Finder** | Read trend plots and find the fault (simultaneous heating and cooling, a stuck damper, bad schedules). It's a diagnosis puzzle. | 4 | 4 | 4 | 4 | **16** |
-| G5 | **Baseline or Proposed?** | Sort measures into the reference model or the proposed model, then see the percent savings and the incentive tier you reach. Illustrative, not actual tax rules. | 5 | 4 | 5 | 3 | **17** |
+| G5 | **Rated Performance** (merges the earlier *Baseline or Proposed?* idea with a green-building energy-credit theme) | Build the baseline model and the proposed model by the rules of a performance-rating method in the style of ASHRAE 90.1 Appendix G, then earn points tiers for percent improvement, as green-building rating systems do for energy credits. Teaches what goes in each model, why the baseline is fixed, and how unregulated loads affect the percentage. Generic: no rating-system names or logos. | 5 | 5 | 5 | 3 | **18** |
 | G6 | **Air Loop Builder** | Connect fans, coils, terminals and setpoint managers into a system that keeps every zone comfortable. | 4 | 4 | 4 | 2 | **14** |
 | G7 | **Stock Detective** | Guess which upgrade saves most across a whole building stock, then see the real spread. Built on public aggregate data. | 5 | 4 | 4 | 2 | **15** |
 | G8 | **Balance Point** | Size a heat pump for a cold climate: capacity versus outdoor temperature, backup heat, comfort hours. | 4 | 5 | 3 | 4 | **16** |
@@ -57,6 +57,7 @@ Each is scored 1 to 5 on four criteria: **Fit** (how close it is to building-ene
   3. A trade-off that changes with context (climate, tariff, time).
 - **Leaky House can grow into the engine for G2 and G8.** It already holds the envelope, climate and cost model.
 - **G1 is the most distinctive.** It is close to current research, no good teaching game exists for it, and it needs no outside data.
+- **G5 is the owner's requested follow-on.** It covers green-building energy credits and percent-savings incentive tiers in one generic game.
 
 ## Phases
 
@@ -123,20 +124,29 @@ This is the phase that makes a funding case credible.
 
 ### Phase 5: Depth and data
 
-**Scope:** L6 (progression), L7 (money over time), and Game 3, either Portfolio Standard (G2) or Balance Point (G8), chosen using what Phase 4 shows.
+**Scope:** L6 (progression), L7 (money over time), and Game 3, Rated Performance (G5), which the owner asked for. Its reference and proposed models reuse the Leaky House envelope model; its spec keeps it generic and illustrative.
+
+**Next candidates after G5:** Portfolio Standard (G2) or Balance Point (G8), chosen using what Phase 4 shows.
 
 **Possible add-on:** Stock Detective (G7), if the data question below is settled.
 
 ### Backlog
 
 - L8 (staged retrofit).
-- G3 to G6 and G9.
+- G3, G4, G6 and G9.
 - Localization.
 - Outreach to PhET (CU Boulder) and the Institute for Future Intelligence (Aladdin) about partnership.
 
-## Open decisions (the owner's to make)
+## Decisions
 
-1. **Public datasets.** PLAN.md rules out laboratory or agency data. Are published, openly licensed datasets allowed if cited? Examples: federal climate normals for degree-days, national building-stock data on open data portals. L9 in Phase 1 and G7 in Phase 5 depend on the answer, and PLAN.md's anti-criterion should be updated to match whichever way it goes.
-2. **Commit history.** Two early commits on `main` carry a work email. Keep them, or rewrite and force-push?
-3. **Audience first:** students, building owners, or energy professionals? It changes the tone, the difficulty curve and which game comes after G1.
-4. **Policy-themed games.** G2 and G5 are inspired by real programs. Keep them clearly generic and illustrative?
+Decided by the owner on 2026-12-11:
+
+1. **Public datasets are allowed** if published, openly licensed and cited in the game's spec. This includes public-agency data such as federal climate normals and national building-stock data on open data portals. PLAN.md's anti-criteria now say so. L9 (Phase 1) and G7 can go ahead.
+2. **Commit history stays as is.** No rewrite of `main`.
+3. **Primary audience: early-career energy modelers and building-science students** (upper undergraduate to the first years on the job). Recommended by Claude and used as the default until the owner says otherwise. It means:
+   - assume basic physics but not modeling experience;
+   - explain each term the first time it appears;
+   - keep each level to about five minutes;
+   - recruit pilot learners from building-science courses and early-career staff.
+   Building owners are a later audience (Portfolio Standard suits them).
+4. **Policy-themed games stay generic and illustrative.** No program names or trademarks appear in the games; specs may describe the real-world idea they are modeled on. The owner wants a green-building energy-model game, now G5 *Rated Performance*, planned for Phase 5.
