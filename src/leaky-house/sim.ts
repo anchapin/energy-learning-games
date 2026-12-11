@@ -223,6 +223,8 @@ render();
 
 const display = new Display(root, { width: MAX_WIDTH + 2 * MARGIN, height: 720, backgroundColor: "#ffffff", accessibility: true });
 document.body.appendChild(display.domElement);
+// The positioned PDOM is position:fixed; a no-op transform makes the display its containing block, so it scrolls with the page.
+display.domElement.style.transform = "translateZ(0)";
 display.initializeEvents();
 
 // Fit the layout to the window width (LH-9): wrap text and groups, resize the bar.
