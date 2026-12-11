@@ -1,13 +1,20 @@
 // Leaky House model: see specs/leaky-house.md. Pure and shared by every build (LH-8).
 
-export type Option = { id: string; label: string; cost: number };
-export type EnvelopeOption = Option & { u: number }; // Btu/h·ft²·°F
-export type AirOption = Option & { ach: number }; // air changes per hour
-export type Design = { wall: string; window: string; air: string };
-export type Level = { id: string; name: string; hdd: number; budget: number; target: number };
+export type Option = { readonly id: string; readonly label: string; readonly cost: number };
+export type EnvelopeOption = Option & { readonly u: number }; // Btu/h·ft²·°F
+export type AirOption = Option & { readonly ach: number }; // air changes per hour
+export type Level = { readonly id: string; readonly name: string; readonly hdd: number; readonly budget: number; readonly target: number };
 export type HeatLoss = { walls: number; windows: number; air: number; total: number }; // MMBtu/yr
 export type Outcome = "win" | "too-leaky" | "over-budget";
 export type Result = { loss: HeatLoss; cost: number; outcome: Outcome };
+
+function deepFreeze<T>(value: T): T {
+  if (value && typeof value === "object") {
+    for (const v of Object.values(value)) deepFreeze(v);
+    Object.freeze(value);
+  }
+  return value;
+}
 
 export const WALL_AREA = 1600; // ft²
 export const WINDOW_AREA = 300; // ft²
@@ -15,38 +22,44 @@ export const VOLUME = 16000; // ft³
 const AIR_HEAT_CAPACITY = 0.018; // Btu/ft³·°F
 
 // Illustrative teaching values, not measured data (LH-7).
-export const WALLS: EnvelopeOption[] = [
+export const WALLS = deepFreeze([
   { id: "r7", label: "R-7 (existing)", u: 0.14, cost: 0 },
   { id: "r13", label: "R-13", u: 0.077, cost: 4000 },
   { id: "r21", label: "R-21", u: 0.048, cost: 7000 },
-];
-export const WINDOWS: EnvelopeOption[] = [
+] as const satisfies readonly EnvelopeOption[]);
+export const WINDOWS = deepFreeze([
   { id: "single", label: "Single pane (existing)", u: 1.0, cost: 0 },
   { id: "double", label: "Double pane", u: 0.5, cost: 6000 },
   { id: "triple", label: "Triple pane", u: 0.25, cost: 11000 },
-];
-export const AIR_SEALING: AirOption[] = [
+] as const satisfies readonly EnvelopeOption[]);
+export const AIR_SEALING = deepFreeze([
   { id: "leaky", label: "Leaky, 1.0 ACH (existing)", ach: 1.0, cost: 0 },
   { id: "sealed", label: "Sealed, 0.5 ACH", ach: 0.5, cost: 1500 },
   { id: "tight", label: "Tight, 0.25 ACH", ach: 0.25, cost: 4000 },
-];
-export const LEVELS: Level[] = [
+] as const satisfies readonly AirOption[]);
+export const LEVELS = deepFreeze([
   { id: "atlanta", name: "Atlanta", hdd: 2700, budget: 6000, target: 38 },
   { id: "denver", name: "Denver", hdd: 6000, budget: 15000, target: 60 },
   { id: "minneapolis", name: "Minneapolis", hdd: 7600, budget: 20000, target: 60 },
-];
+] as const satisfies readonly Level[]);
 
-export const DEFAULT_DESIGN: Design = { wall: WALLS[0]!.id, window: WINDOWS[0]!.id, air: AIR_SEALING[0]!.id };
+export type WallId = (typeof WALLS)[number]["id"];
+export type WindowId = (typeof WINDOWS)[number]["id"];
+export type AirId = (typeof AIR_SEALING)[number]["id"];
+export type LevelId = (typeof LEVELS)[number]["id"];
+export type Design = { readonly wall: WallId; readonly window: WindowId; readonly air: AirId };
+
+export const DEFAULT_DESIGN: Design = deepFreeze({ wall: WALLS[0].id, window: WINDOWS[0].id, air: AIR_SEALING[0].id });
 export const DISCLAIMER =
   "Simplified model: heating only (no cooling, sun or internal gains). Degree-days and costs are rounded, illustrative values, not measured data.";
 
-const find = <T extends Option>(opts: T[], id: string, kind: string): T => {
+const find = <T extends Option>(opts: readonly T[], id: string, kind: string): T => {
   const o = opts.find((x) => x.id === id);
   if (!o) throw new Error(`Unknown ${kind} option: ${id}`);
   return o;
 };
 
-export const levelById = (id: string): Level => {
+export const levelById = (id: LevelId | (string & {})): Level => {
   const l = LEVELS.find((x) => x.id === id);
   if (!l) throw new Error(`Unknown level: ${id}`);
   return l;

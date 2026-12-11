@@ -34,6 +34,6 @@ Each increment is one pull request, merged when CI is green.
 
 - The two builds show different numbers or outcome text for the same design.
 - Any illustrative number is presented as measured or official data.
-- Any laboratory or agency data, name or branding appears in the repository.
+- Any laboratory or agency data or branding appears in the repository, or any wording suggests endorsement. (The README's non-endorsement disclaimer is the only allowed mention.)
 - A build that only works by mouse, or only by keyboard.
 - A machine-specific path or credential in config or tests.

@@ -14,7 +14,7 @@ import {
   type Design,
 } from "./model";
 
-const design = (wall: string, window: string, air: string): Design => ({ wall, window, air });
+const design = (wall: Design["wall"], window: Design["window"], air: Design["air"]): Design => ({ wall, window, air });
 const denver = levelById("denver");
 
 describe("options (spec: Options table)", () => {
@@ -63,6 +63,7 @@ describe("costOf", () => {
   });
 
   it("rejects unknown option ids", () => {
+    // @ts-expect-error: invalid ids are a type error; runtime still guards untyped callers
     expect(() => costOf(design("r99", "single", "leaky"))).toThrow(/unknown wall option/i);
   });
 });
@@ -134,5 +135,15 @@ describe("outcomeText (LH-4, LH-8)", () => {
 describe("levelById", () => {
   it("throws on an unknown level", () => {
     expect(() => levelById("mars")).toThrow(/unknown level/i);
+  });
+});
+
+describe("shared data is read-only (LH-8)", () => {
+  it("rejects changes to levels, options and the default design", () => {
+    expect(() => ((levelById("denver") as { target: number }).target = 999)).toThrow(TypeError);
+    expect(() => ((WALLS[0] as { cost: number }).cost = 1)).toThrow(TypeError);
+    expect(() => (LEVELS as unknown as unknown[]).push({})).toThrow(TypeError);
+    expect(() => ((DEFAULT_DESIGN as { wall: string }).wall = "r21")).toThrow(TypeError);
+    expect(evaluate(DEFAULT_DESIGN, levelById("denver")).outcome).toBe("too-leaky");
   });
 });
