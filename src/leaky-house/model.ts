@@ -111,3 +111,93 @@ export const breakdownLines = (loss: HeatLoss): string[] => [
   `Air leaks: ${mmbtu(loss.air)} MMBtu/yr`,
   `Total: ${mmbtu(loss.total)} MMBtu/yr`,
 ];
+
+// ---- Feedback: par and stars (LH-10), change text (LH-11), debrief (LH-12), prediction (LH-13), glossary (LH-14)
+
+const PATHS = [
+  { key: "wall", opts: WALLS, noun: "walls", lossKey: "walls" },
+  { key: "window", opts: WINDOWS, noun: "windows", lossKey: "windows" },
+  { key: "air", opts: AIR_SEALING, noun: "air sealing", lossKey: "air" },
+] as const;
+const LOSS_NAMES = { walls: "walls", windows: "windows", air: "air leaks" } as const;
+
+const winningDesigns = (level: Level) => allDesigns().filter((d) => evaluate(d, level).outcome === "win");
+
+/** Cheapest winning design; ties keep the first in allDesigns order. */
+export function parDesign(level: Level): Design {
+  const wins = winningDesigns(level);
+  if (!wins.length) throw new Error(`Level ${level.id} has no winning design`);
+  return wins.reduce((best, d) => (costOf(d) < costOf(best) ? d : best));
+}
+export const parCost = (level: Level): number => costOf(parDesign(level));
+export const parText = (level: Level): string => `Par for this level: ${usd(parCost(level))}`;
+
+export type Stars = 0 | 1 | 2 | 3;
+export function stars(r: Result, level: Level): Stars {
+  if (r.outcome !== "win") return 0;
+  const par = parCost(level);
+  return r.cost === par ? 3 : r.cost <= 1.25 * par ? 2 : 1;
+}
+export function starsText(r: Result, level: Level): string {
+  switch (stars(r, level)) {
+    case 3: return "3 of 3 stars: you matched par.";
+    case 2: return "2 of 3 stars: within 25% of par. Can you match par?";
+    case 1: return `1 of 3 stars: par is ${usd(parCost(level))}. Can you win for less?`;
+    default: return "";
+  }
+}
+
+const optionLabel = (key: "wall" | "window" | "air", id: string) =>
+  PATHS.find((p) => p.key === key)!.opts.find((o) => o.id === id)!.label;
+
+export function changeText(prev: Design | null, next: Design, level: Level): string {
+  if (!prev) return "Change one option to see what it costs per MMBtu/yr saved.";
+  const path = PATHS.find((p) => prev[p.key] !== next[p.key]) ?? PATHS[0];
+  const label = optionLabel(path.key, next[path.key]);
+  const name = `${label} ${path.noun}`;
+  const dCost = costOf(next) - costOf(prev);
+  // Difference of the shown totals, so it matches the numbers on screen.
+  const dLoad = Math.round((heatLoss(prev, level.hdd).total - heatLoss(next, level.hdd).total) * 10) / 10;
+  if (dLoad === 0) return `${name}: no change in heating load.`;
+  if (dLoad > 0) {
+    return `${name}: ${usd(dCost)} more, saves ${mmbtu(dLoad)} MMBtu/yr: ${usd(Math.round(dCost / dLoad))} per MMBtu/yr saved.`;
+  }
+  return `${name}: saves ${usd(-dCost)}, adds ${mmbtu(-dLoad)} MMBtu/yr.`;
+}
+
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+export function debriefText(d: Design, level: Level): string {
+  const r = evaluate(d, level);
+  if (r.outcome !== "win") return "";
+  const biggest = (["walls", "windows", "air"] as const).reduce((a, b) => (r.loss[b] > r.loss[a] ? b : a));
+  const par = parDesign(level);
+  const parWords =
+    `${optionLabel("wall", par.wall)} walls, ${lower(optionLabel("window", par.window))} windows and ` +
+    `${lower(optionLabel("air", par.air))} air sealing`;
+  return (
+    `Debrief: your biggest remaining heat loss is ${LOSS_NAMES[biggest]} (${mmbtu(r.loss[biggest])} MMBtu/yr). ` +
+    `The cheapest winning design here is ${parWords}, for ${usd(costOf(par))}.` +
+    (r.cost === costOf(par) ? " You found it." : "")
+  );
+}
+
+const upgradesIn = (d: Design) => PATHS.filter((p) => d[p.key] !== DEFAULT_DESIGN[p.key]).length;
+export const fewestUpgradesToWin = (level: Level): number => Math.min(...winningDesigns(level).map(upgradesIn));
+
+export const PREDICTION_QUESTION = "Predict: what is the fewest upgrades that can hit the target here?";
+const upgrades = (n: number) => `${n} upgrade${n === 1 ? "" : "s"}`;
+export function predictionText(level: Level, guess: number): string {
+  const n = fewestUpgradesToWin(level);
+  return guess === n
+    ? `Right: ${upgrades(n)} is the fewest that can win in ${level.name}.`
+    : `Not quite: the fewest that can win in ${level.name} is ${upgrades(n)}.`;
+}
+
+export const GLOSSARY: readonly string[] = Object.freeze([
+  "R-value: resistance to heat flow through insulation; higher insulates better.",
+  "U-value: heat flow through a surface, in Btu per hour per square foot per °F; lower is better.",
+  "ACH: air changes per hour, how often the house's air leaks out and is replaced.",
+  "MMBtu: one million British thermal units, a unit of heat energy.",
+  "Heating degree-days: how much colder than 65 °F it is, and for how long, over a year.",
+]);

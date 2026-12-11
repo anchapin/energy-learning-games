@@ -42,6 +42,16 @@ Budgets and targets are game design, chosen so that each level's rules hold (LH-
 - **LH-5 Level design.** Every level has at least one winning design, and at least one affordable design that loses.
 - **LH-6 Input.** Every control works by keyboard and by pointer.
 - **LH-7 Honesty.** The screen says the numbers are illustrative and the model is heating only.
+- **LH-10 Par and stars (#8).** Each level always shows "Par for this level: $X", where par is the cost of the cheapest winning design. The par *design* is shown only after a win (LH-12). On a win the feedback line awards stars: 3 at par, 2 when cost is within 25% of par, 1 for any other win, as "N of 3 stars: …". No stars line shows while not winning. Every level has at least one winning design in each tier. Par per level: Atlanta $10,000, Seattle $7,500, Denver $11,500, Minneapolis $17,000, Fairbanks $14,000.
+- **LH-11 Cost per MMBtu saved (#9).** A change line explains the last single choice:
+  - at the start of a level (including after switching levels): "Change one option to see what it costs per MMBtu/yr saved.";
+  - an upgrade: "<option> <path>: $<Δcost> more, saves <Δload> MMBtu/yr: $<Δcost ÷ Δload, rounded to the dollar> per MMBtu/yr saved.";
+  - a downgrade: "<option> <path>: saves $<Δcost>, adds <Δload> MMBtu/yr.";
+  - a change with no load difference: "<option> <path>: no change in heating load.";
+  - Δload is the difference of the shown totals, so it matches the numbers on screen.
+- **LH-12 Debrief (#10).** After a win, a debrief names the largest remaining heat-loss path in the player's design with its value, and the cheapest winning design for the level with its cost. If the player is at par it says so. Nothing shows before a win.
+- **LH-13 Predict first (#7).** Each level asks "Predict: what is the fewest upgrades that can hit the target here?" with buttons for 1, 2 and 3. Answering shows whether the guess is right and the answer; play never waits for it, and switching levels clears it. The answer comes from the model and differs between levels (2 in Atlanta, Seattle and Denver; 3 in Minneapolis and Fairbanks).
+- **LH-14 Terms.** A short glossary right after the introduction, before the controls that use the terms, explains R-value, U-value, ACH, MMBtu and heating degree-days.
 - **LH-9 Small screens.** On a 360 px wide screen nothing needs horizontal scrolling, and every control can still be operated by pointer.
 - **LH-8 Same model.** For the same level and design, every build shows the same numbers and outcome text.
 
@@ -55,3 +65,13 @@ Budgets and targets are game design, chosen so that each level's rules hold (LH-
 | S4 | Minneapolis | R-13 | Double | Tight | Still too leaky, total 61.3 (S2's winning design loses in a colder climate) |
 | S5 | Atlanta | R-7 | Double | Tight | Target met!, total 27.1, cost $10,000 |
 | S6 | Minneapolis | R-13 | Triple | Tight | Target met!, total 48.0, cost $19,000 |
+
+Feedback scenarios (Denver, par $11,500):
+
+| ID | Design | Stars | Notes |
+|---|---|---|---|
+| F1 | R-13, double, sealed ($11,500, total 58.7) | 3 of 3 | at par; debrief: largest remaining loss is windows, 21.1 MMBtu/yr |
+| F2 | R-13, double, tight ($14,000) | 2 of 3 | within 25% of par ($14,375) |
+| F3 | R-21, double, sealed ($14,500) | 1 of 3 | win above 125% of par |
+| F4 | From the start, choose R-13 walls | — | "R-13 walls: $4,000 more, saves 14.2 MMBtu/yr: $282 per MMBtu/yr saved." |
+

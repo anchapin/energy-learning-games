@@ -1,10 +1,11 @@
 // SceneryStack build of Leaky House. All numbers and text come from the shared model (LH-8).
 import { Property } from "scenerystack/axon";
-import { Display, FlowBox, HBox, Node, Rectangle, RichText, Text, VBox } from "scenerystack/scenery";
-import { VerticalAquaRadioButtonGroup } from "scenerystack/sun";
+import { Display, FlowBox, Font, HBox, Node, Rectangle, RichText, Text, VBox } from "scenerystack/scenery";
+import { TextPushButton, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
 import {
-  AIR_SEALING, breakdownLines, DEFAULT_DESIGN, DISCLAIMER, evaluate, LEVELS, levelById, outcomeText,
-  WALLS, WINDOWS, type AirId, type Design, type LevelId, type WallId, type WindowId,
+  AIR_SEALING, breakdownLines, changeText, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS,
+  levelById, outcomeText, parText, PREDICTION_QUESTION, predictionText, starsText, WALLS, WINDOWS,
+  type AirId, type Design, type LevelId, type WallId, type WindowId,
 } from "./model";
 
 const FONT = "16px system-ui, sans-serif";
@@ -25,14 +26,26 @@ const wallProperty = new Property<WallId>(DEFAULT_DESIGN.wall);
 const windowProperty = new Property<WindowId>(DEFAULT_DESIGN.window);
 const airProperty = new Property<AirId>(DEFAULT_DESIGN.air);
 
-// LH-2: every level starts with the existing house.
+let previous: Design | null = null; // design before the last single change (LH-11); null at level start
+let resetting = false;
+const guessProperty = new Property<number | null>(null); // prediction (LH-13)
+const currentDesign = (): Design => ({ wall: wallProperty.value, window: windowProperty.value, air: airProperty.value });
+
+// LH-2: every level starts with the existing house; the change line and prediction start over too.
 levelProperty.lazyLink(() => {
+  resetting = true;
   wallProperty.value = DEFAULT_DESIGN.wall;
   windowProperty.value = DEFAULT_DESIGN.window;
   airProperty.value = DEFAULT_DESIGN.air;
+  resetting = false;
+  previous = null;
+  guessProperty.value = null;
 });
+wallProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), wall: old }));
+windowProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), window: old }));
+airProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), air: old }));
 
-const optionTexts = new Map<string, Node>(); // label -> drawn label, for the pointer test hook
+const optionTexts = new Map<string, Node>(); // label -> drawn control, for the pointer test hook
 const group = <T extends string>(name: string, property: Property<T>, options: readonly { id: T; label: string }[]) => {
   const heading = new Text(name, { font: `bold ${FONT}`, fill: COLORS.ink });
   const radios = new VerticalAquaRadioButtonGroup(
@@ -84,6 +97,30 @@ const breakdown = swatchKeys.map((k) => ({
 }));
 breakdown.forEach((b) => (b.row = new HBox({ spacing: 8, children: [b.swatch, b.text] })));
 
+const setText = (t: RichText, text: string) => {
+  t.string = text;
+  t.innerContent = text;
+  t.visible = text !== ""; // hidden nodes leave the layout and the accessibility tree
+};
+
+// LH-13: predict before playing; never required.
+const predictButtons = [1, 2, 3].map((n) => {
+  const label = `${n} upgrade${n === 1 ? "" : "s"}`;
+  const b = new TextPushButton(label, { font: new Font({ size: 16, family: "system-ui, sans-serif" }), accessibleName: label, listener: () => (guessProperty.value = n) });
+  optionTexts.set(label, b);
+  return b;
+});
+const predictFeedback = para("");
+const predict = new VBox({
+  align: "left",
+  spacing: 8,
+  children: [para(PREDICTION_QUESTION, `bold ${FONT}`), new HBox({ spacing: 8, children: predictButtons }), predictFeedback],
+});
+const par = para("", `bold ${FONT}`);
+const change = para("", `italic ${FONT}`);
+const starsLine = para("", `bold ${FONT}`, "#166534");
+const debrief = para("");
+
 const statusBox = new Rectangle(0, 0, MAX_WIDTH, 44, { cornerRadius: 6 });
 const status = new RichText("", { font: `bold ${FONT}`, tagName: "p", ariaRole: "status", lineWrap: MAX_WIDTH - 32 });
 const statusNode = new Node({ children: [statusBox, status] });
@@ -102,11 +139,18 @@ const content = new VBox({
             para("Heat escapes through walls, windows and air leaks: look at where it goes before you spend."),
           ],
         }),
+        para("Terms", `bold ${FONT}`, COLORS.ink, "h2"),
+        new VBox({ tagName: "ul", align: "left", spacing: 4, children: GLOSSARY.map((g) => para(g, "14px system-ui, sans-serif", COLORS.ink, "li")) }),
+        predict,
+        par,
         controls,
         bar,
         new VBox({ align: "left", spacing: 4, children: breakdown.map((b) => b.row) }),
         para("The black line on the bar is the target.", "14px system-ui, sans-serif", COLORS.muted),
+        change,
         statusNode,
+        starsLine,
+        debrief,
         para(DISCLAIMER, "13px system-ui, sans-serif", COLORS.muted),
       ],
     });
@@ -117,8 +161,13 @@ const root = new Node({
 
 function render() {
   const level = levelById(levelProperty.value);
-  const d: Design = { wall: wallProperty.value, window: windowProperty.value, air: airProperty.value };
+  const d = currentDesign();
   const r = evaluate(d, level);
+  setText(par, parText(level));
+  setText(change, changeText(previous, d, level));
+  setText(starsLine, starsText(r, level));
+  setText(debrief, debriefText(d, level));
+  setText(predictFeedback, guessProperty.value === null ? "" : predictionText(level, guessProperty.value));
   const max = evaluate(DEFAULT_DESIGN, level).loss.total; // fixed scale per level so the target line stays put
   let x = 0;
   (["walls", "windows", "air"] as const).forEach((k, i) => {
@@ -142,7 +191,7 @@ function render() {
   status.centerY = statusBox.centerY;
 }
 let layoutPending = true; // any change can rewrap the status text, so re-fit the canvas height next frame
-for (const p of [levelProperty, wallProperty, windowProperty, airProperty] as Property<string>[]) {
+for (const p of [levelProperty, wallProperty, windowProperty, airProperty, guessProperty] as Property<unknown>[]) {
   p.lazyLink(() => {
     render();
     layoutPending = true;
