@@ -65,7 +65,7 @@ Each phase is a set of pull requests, built test-first for the models and spec-f
 
 ### Phase 1: Leaky House v2, making it a real game
 
-**Scope:** L1 (predict first), L2 (par and stars), L3 (bang for the buck), L4 (debrief), L9 (cited climates, depending on open decision 1), L13 (remove the test hook).
+**Scope:** L1 (predict first), L2 (par and stars), L3 (bang for the buck), L4 (debrief), L9 (cited climates: published, openly licensed data, cited in the spec), L13 (remove the test hook).
 
 **Acceptance:**
 - Each level shows its par cost, computed by the model and tested.
@@ -73,7 +73,7 @@ Each phase is a set of pull requests, built test-first for the models and spec-f
 - At least one prediction prompt per level is answerable by keyboard and screen reader.
 - After each choice, the screen shows the dollars per MMBtu saved by that change, as text from the model; the scenario oracle checks the values.
 - After a win, a debrief names the path that lost the most heat in that climate and the par design; its text comes from the model and is checked per level.
-- Degree-days: if open decision 1 allows public agency data, each value cites its source in the spec. Otherwise the values stay labelled illustrative.
+- Every degree-day value comes from a published, openly licensed source (public-agency data allowed) cited in the spec, and the on-screen disclaimer is updated to say which values are real and which stay illustrative.
 - The production build has no test hook, and the acceptance suite still passes against the deployed site, by pointer and by keyboard.
 
 **Anti-criteria:**
@@ -124,11 +124,11 @@ This is the phase that makes a funding case credible.
 
 ### Phase 5: Depth and data
 
-**Scope:** L6 (progression), L7 (money over time), and Game 3, Rated Performance (G5), which the owner asked for. Its reference and proposed models reuse the Leaky House envelope model; its spec keeps it generic and illustrative.
+**Scope:** L6 (progression), L7 (money over time), and Game 3, Rated Performance (G5), which the owner asked for. Its reference and proposed models reuse the Leaky House envelope model and add a simple annual load model for lighting, HVAC efficiency and unregulated plug and process loads; model tests check that the same unregulated load is in both models and lowers the percentage improvement. Its spec keeps it generic and illustrative.
 
 **Next candidates after G5:** Portfolio Standard (G2) or Balance Point (G8), chosen using what Phase 4 shows.
 
-**Possible add-on:** Stock Detective (G7), if the data question below is settled.
+**Possible add-on:** Stock Detective (G7), using published, openly licensed building-stock aggregates cited in its spec (allowed under decision 1).
 
 ### Backlog
 
@@ -143,7 +143,7 @@ Decided by the owner on 2026-12-11:
 
 1. **Public datasets are allowed** if published, openly licensed and cited in the game's spec. This includes public-agency data such as federal climate normals and national building-stock data on open data portals. PLAN.md's anti-criteria now say so. L9 (Phase 1) and G7 can go ahead.
 2. **Commit history stays as is.** No rewrite of `main`.
-3. **Primary audience: early-career energy modelers and building-science students** (upper undergraduate to the first years on the job). Recommended by Claude and used as the default until the owner says otherwise. It means:
+3. **Primary audience: early-career energy modelers and building-science students** (upper undergraduate to the first years on the job). Recommended by Claude and accepted by the owner. It means:
    - assume basic physics but not modeling experience;
    - explain each term the first time it appears;
    - keep each level to about five minutes;
