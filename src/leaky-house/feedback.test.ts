@@ -17,6 +17,9 @@ import {
   predictionText,
   stars,
   starsText,
+  NEXT_STEP_QUESTION,
+  nextStepSavings,
+  nextStepText,
   type Design,
 } from "./model";
 
@@ -105,6 +108,14 @@ describe("change text (LH-11)", () => {
   });
 });
 
+const PAR_WORDS = {
+  atlanta: "R-7 (existing) walls, double pane windows and tight, 0.25 ACH air sealing",
+  seattle: "R-7 (existing) walls, double pane windows and sealed, 0.5 ACH air sealing",
+  denver: "R-13 walls, double pane windows and sealed, 0.5 ACH air sealing",
+  minneapolis: "R-21 walls, double pane windows and tight, 0.25 ACH air sealing",
+  fairbanks: "R-13 walls, double pane windows and tight, 0.25 ACH air sealing",
+} as const;
+
 describe("debrief (LH-12)", () => {
   it("is empty before a win", () => {
     expect(debriefText(DEFAULT_DESIGN, denver)).toBe("");
@@ -126,7 +137,7 @@ describe("debrief (LH-12)", () => {
     const level = levelById(id);
     const text = debriefText(parDesign(level), level);
     expect(text).toContain(`your biggest remaining heat loss is ${biggest}.`);
-    expect(text).toContain(`for ${cost}. You found it.`);
+    expect(text).toContain(`The cheapest winning design here is ${PAR_WORDS[id]}, for ${cost}. You found it.`);
     for (const d of allDesigns().filter((x) => evaluate(x, level).outcome !== "win")) expect(debriefText(d, level)).toBe("");
   });
 
@@ -163,6 +174,56 @@ describe("glossary (LH-14)", () => {
   it("explains each term used on screen", () => {
     for (const term of ["R-value", "U-value", "ACH", "MMBtu", "Heating degree-days"]) {
       expect(GLOSSARY.some((g) => g.startsWith(`${term}:`)), term).toBe(true);
+    }
+  });
+});
+
+describe("predict the next upgrade (LH-15, #7)", () => {
+  it("gives each path's one-step saving from the current design", () => {
+    expect(nextStepSavings(DEFAULT_DESIGN, denver)).toEqual({ walls: 14.2, windows: 21.1, air: 20.2 });
+    expect(nextStepSavings(d("r21", "double", "tight"), denver)).toEqual({ windows: 10.5 });
+    expect(nextStepSavings(d("r21", "triple", "tight"), denver)).toEqual({});
+  });
+
+  it.each([
+    ["atlanta", "windows"],
+    ["seattle", "windows"],
+    ["denver", "windows"],
+    ["minneapolis", "windows"],
+    ["fairbanks", "windows"],
+  ] as const)("%s: from the start, one step on %s saves most", (id, path) => {
+    const s = nextStepSavings(DEFAULT_DESIGN, levelById(id));
+    expect(Object.entries(s).sort((a, b) => b[1] - a[1])[0]![0]).toBe(path);
+  });
+
+  it("the answer changes as the player upgrades", () => {
+    expect(nextStepText(d("r7", "double", "leaky"), denver, "air")).toBe(
+      "Right: one step up on air leaks saves the most: 20.2 MMBtu/yr (walls 14.2, windows 10.5).",
+    );
+  });
+
+  it("reveals right and wrong answers with every saving", () => {
+    expect(NEXT_STEP_QUESTION).toBe("Predict before your next upgrade: one step up on which path shrinks its heat loss most?");
+    expect(nextStepText(DEFAULT_DESIGN, denver, "windows")).toBe(
+      "Right: one step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2, air leaks 20.2).",
+    );
+    expect(nextStepText(DEFAULT_DESIGN, denver, "walls")).toBe(
+      "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2, air leaks 20.2).",
+    );
+    expect(nextStepText(d("r21", "double", "tight"), denver, "walls")).toBe(
+      "Not quite: walls are already at their best option. One step up on windows saves the most: 10.5 MMBtu/yr.",
+    );
+    expect(nextStepText(d("r21", "triple", "tight"), denver, null)).toBe("Every path is at its best option.");
+  });
+});
+
+describe("next-step answer is unique", () => {
+  it("no two paths tie for the largest one-step saving, on any design and level", () => {
+    for (const level of LEVELS) {
+      for (const x of allDesigns()) {
+        const v = Object.values(nextStepSavings(x, level));
+        if (v.length) expect(v.filter((s) => s === Math.max(...v)), `${level.id} ${JSON.stringify(x)}`).toHaveLength(1);
+      }
     }
   });
 });

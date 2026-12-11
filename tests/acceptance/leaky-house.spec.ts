@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   AIR_SEALING,
   GLOSSARY,
+  NEXT_STEP_QUESTION,
   PREDICTION_QUESTION,
   breakdownLines,
   DEFAULT_DESIGN,
@@ -243,6 +244,19 @@ for (const driver of DRIVERS) {
       await expect(page.getByText(/^(Right|Not quite):/)).toHaveCount(0);
       await driver.pointerPress(page, "2 upgrades");
       await expect(page.getByText("Not quite: the fewest that can win in Minneapolis is 3 upgrades.", { exact: true })).toHaveCount(1);
+    });
+
+    test("LH-15 predict the next upgrade, re-asked after each change, by keyboard and pointer", async ({ page }) => {
+      await expect(page.getByText(NEXT_STEP_QUESTION, { exact: true })).toHaveCount(1);
+      await keyboardPress(page, "Walls");
+      await expect(page.getByText("Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2, air leaks 20.2).", { exact: true })).toHaveCount(1);
+      await driver.keyboardChoose(page, "Double pane");
+      await expect(page.getByText(/^(Right|Not quite): one step/)).toHaveCount(0);
+      await driver.pointerPress(page, "Air leaks");
+      await expect(page.getByText("Right: one step up on air leaks saves the most: 20.2 MMBtu/yr (walls 14.2, windows 10.5).", { exact: true })).toHaveCount(1);
+      for (const label of ["R-21", "Triple pane", "Tight, 0.25 ACH"]) await driver.keyboardChoose(page, label);
+      await expect(page.getByText("Every path is at its best option.", { exact: true })).toHaveCount(1);
+      await expect(page.getByRole("button", { name: "Walls", exact: true })).toHaveCount(0);
     });
 
     test("LH-14 explains the terms", async ({ page }) => {

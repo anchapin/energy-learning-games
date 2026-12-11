@@ -1,13 +1,14 @@
 // Plain-DOM prototype of Leaky House. All numbers and text come from the shared model (LH-8).
 import {
   AIR_SEALING, breakdownLines, changeText, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS, levelById,
-  outcomeText, parText, PREDICTION_QUESTION, predictionText, starsText, WALLS, WINDOWS, type Design, type LevelId,
+  NEXT_STEP_QUESTION, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS, type Design, type LevelId,
 } from "./model";
 
 let levelId: LevelId = "denver";
 let design: Design = { ...DEFAULT_DESIGN };
 let previous: Design | null = null; // design before the last single change (LH-11); null at level start
 let guess: number | null = null; // prediction (LH-13); cleared on level switch
+let nextGuess: PathKey | null = null; // next-upgrade prediction (LH-15); cleared on any change
 
 const $ = (id: string) => document.getElementById(id)!;
 
@@ -33,9 +34,11 @@ for (const g of GROUPS) {
         design = { ...DEFAULT_DESIGN }; // LH-2: every level starts with the existing house
         previous = null;
         guess = null;
+        nextGuess = null;
       } else {
         previous = design;
         design = { ...design, [g.key]: o.id };
+        nextGuess = null;
       }
       render();
     });
@@ -54,6 +57,15 @@ for (const n of [1, 2, 3]) {
     render();
   });
   $("predict-buttons").append(b);
+}
+$("next-q").textContent = NEXT_STEP_QUESTION;
+for (const [key, label] of [["walls", "Walls"], ["windows", "Windows"], ["air", "Air leaks"]] as const) {
+  const b = Object.assign(document.createElement("button"), { type: "button", textContent: label, id: `next-${key}` });
+  b.addEventListener("click", () => {
+    nextGuess = key;
+    render();
+  });
+  $("next-buttons").append(b);
 }
 $("terms").replaceChildren(...GLOSSARY.map((line) => Object.assign(document.createElement("li"), { textContent: line })));
 
@@ -79,6 +91,10 @@ function render() {
       return li;
     }),
   );
+  const anyStep = Object.keys(nextStepSavings(design, level)).length > 0;
+  $("next-q").textContent = anyStep ? NEXT_STEP_QUESTION : nextStepText(design, level, null);
+  $("next-buttons").hidden = !anyStep;
+  $("next-feedback").textContent = anyStep && nextGuess ? nextStepText(design, level, nextGuess) : "";
   $("par").textContent = parText(level);
   $("change").textContent = changeText(previous, design, level);
   $("stars").textContent = starsText(r, level);
