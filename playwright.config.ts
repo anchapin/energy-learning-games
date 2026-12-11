@@ -14,7 +14,7 @@ export default defineConfig({
   webServer: {
     command: "npm run build && npm run preview",
     url: "http://localhost:4173",
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false, // always test the current checkout
     timeout: 120_000,
   },
 });

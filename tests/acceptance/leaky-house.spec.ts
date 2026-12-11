@@ -27,9 +27,18 @@ type Driver = {
 
 const radio = (page: Page, name: string) => page.getByRole("radio", { name, exact: true });
 
+/** Real keyboard navigation: Tab until focus is inside the option's group, then arrow keys until it is checked. */
 const keyboardChoose = async (page: Page, label: string) => {
-  await radio(page, label).focus();
-  await page.keyboard.press("Space");
+  const target = radio(page, label);
+  const group = page.getByRole("radiogroup").filter({ has: target });
+  for (let i = 0; !(await group.evaluate((g) => g.contains(document.activeElement))); i++) {
+    if (i > 30) throw new Error(`Tab never reached the group holding "${label}"`);
+    await page.keyboard.press("Tab");
+  }
+  for (let i = 0; !(await target.isChecked()); i++) {
+    if (i > 5) throw new Error(`Arrow keys never checked "${label}"`);
+    await page.keyboard.press("ArrowDown");
+  }
 };
 
 export const DRIVERS: Driver[] = [
@@ -73,7 +82,18 @@ const SCENARIOS: [string, LevelId, Design][] = [
   ["S3", "denver", { wall: "r21", window: "triple", air: "sealed" }],
   ["S4", "minneapolis", { wall: "r13", window: "double", air: "tight" }],
   ["S5", "atlanta", { wall: "r13", window: "single", air: "sealed" }],
+  ["S6", "minneapolis", { wall: "r13", window: "triple", air: "tight" }],
 ];
+
+// Independent oracle: the status text the spec expects, written out rather than computed.
+const EXPECTED_STATUS: Record<string, string> = {
+  S1: "Still too leaky. Heating load 117.0 MMBtu/yr (target 60). Cost $0 of $15,000 budget.",
+  S2: "Target met! Heating load 49.7 MMBtu/yr (target 60). Cost $14,000 of $15,000 budget.",
+  S3: "Over budget. Heating load 42.6 MMBtu/yr (target 60). Cost $19,500 of $15,000 budget.",
+  S4: "Still too leaky. Heating load 63.0 MMBtu/yr (target 60). Cost $14,000 of $20,000 budget.",
+  S5: "Target met! Heating load 36.7 MMBtu/yr (target 38). Cost $5,500 of $6,000 budget.",
+  S6: "Target met! Heating load 49.3 MMBtu/yr (target 60). Cost $19,000 of $20,000 budget.",
+};
 
 for (const driver of DRIVERS) {
   test.describe(driver.name, () => {
@@ -110,14 +130,15 @@ for (const driver of DRIVERS) {
       test(`LH-3 LH-4 LH-6 ${id} by keyboard`, async ({ page }) => {
         for (const label of labelsFor(levelId, d)) await driver.keyboardChoose(page, label);
         await expectShows(page, levelId, d);
+        await expect(page.getByRole("status")).toHaveText(EXPECTED_STATUS[id]!);
       });
     }
 
-    test("LH-6 S2 by pointer", async ({ page }) => {
-      const d: Design = { wall: "r13", window: "double", air: "tight" };
-      for (const label of labelsFor("denver", d).slice(1)) await driver.pointerChoose(page, label);
-      await expectShows(page, "denver", d);
-      await expect(page.getByRole("status")).toContainText("Target met!");
+    test("LH-6 S6 by pointer, including the level", async ({ page }) => {
+      const d: Design = { wall: "r13", window: "triple", air: "tight" };
+      for (const label of labelsFor("minneapolis", d)) await driver.pointerChoose(page, label);
+      await expectShows(page, "minneapolis", d);
+      await expect(page.getByRole("status")).toHaveText(EXPECTED_STATUS.S6!);
     });
 
     test("LH-7 states the simplifications", async ({ page }) => {

@@ -8,7 +8,7 @@ Heat leaves a house through three paths: walls, windows and air leaks. How much 
 
 - Heat-loss coefficient: `UA = Σ(U × A) + 0.018 × V × ACH` in Btu/h·°F, where 0.018 Btu/ft³·°F is the heat capacity of air.
   - Wall area 1,600 ft², window area 300 ft², volume 16,000 ft³.
-- Annual heating load: `UA × HDD × 24 / 1,000,000` in MMBtu/yr (degree-day method).
+- Annual heating load: `UA × HDD × 24 / 1,000,000` in MMBtu/yr (degree-day method), computed per path. Each path is rounded to 0.1 MMBtu/yr and the total is the sum of the rounded paths, so the numbers on screen always add up; outcomes use that total.
 - **Simplifications, stated on screen:** heating only (no cooling, solar gains or internal gains). Heating degree-days and costs are rounded, illustrative teaching values, not measured data.
 
 ## Options
@@ -42,8 +42,9 @@ Heat leaves a house through three paths: walls, windows and air leaks. How much 
 
 | ID | Level | Walls | Windows | Air | Expected |
 |---|---|---|---|---|---|
-| S1 | Denver | R-7 | Single | Leaky | Still too leaky, total 116.9 |
+| S1 | Denver | R-7 | Single | Leaky | Still too leaky, total 117.0 |
 | S2 | Denver | R-13 | Double | Tight | Target met!, total 49.7, cost $14,000 |
 | S3 | Denver | R-21 | Triple | Sealed | Over budget, cost $19,500 |
 | S4 | Minneapolis | R-13 | Double | Tight | Still too leaky, total 63.0 (S2's winning design loses in a colder climate) |
-| S5 | Atlanta | R-13 | Single | Sealed | Target met!, total 36.8 |
+| S5 | Atlanta | R-13 | Single | Sealed | Target met!, total 36.7 |
+| S6 | Minneapolis | R-13 | Triple | Tight | Target met!, total 49.3, cost $19,000 |
