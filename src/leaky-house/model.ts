@@ -240,3 +240,15 @@ export function nextStepText(d: Design, level: Level, guess: PathKey | null): st
 
 /** Where the climate data is cited (LH-16). */
 export const DATA_SOURCES_URL = "https://github.com/anchapin/energy-learning-games/blob/main/specs/leaky-house.md#levels";
+
+// ---- House view (LH-17)
+
+/** Arrow length per path as a fraction of the existing house's largest path on this level (0..1). */
+export function arrowFractions(loss: HeatLoss, level: Level): Record<PathKey, number> {
+  const start = heatLoss(DEFAULT_DESIGN, level.hdd);
+  const max = Math.max(start.walls, start.windows, start.air);
+  return { walls: loss.walls / max, windows: loss.windows / max, air: loss.air / max };
+}
+
+export const houseViewLabel = (loss: HeatLoss): string =>
+  `House view: heat-loss arrows. Walls ${mmbtu(loss.walls)}, windows ${mmbtu(loss.windows)}, air leaks ${mmbtu(loss.air)} MMBtu/yr.`;

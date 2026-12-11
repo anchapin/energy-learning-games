@@ -280,6 +280,13 @@ for (const driver of DRIVERS) {
       }
     });
 
+    test("LH-17 house view names the arrows' numbers and updates with upgrades", async ({ page }) => {
+      const house = page.getByRole("img", { name: /^House view:/ });
+      await expect(house).toHaveAccessibleName("House view: heat-loss arrows. Walls 31.5, windows 42.2, air leaks 40.5 MMBtu/yr.");
+      await driver.keyboardChoose(page, "Double pane");
+      await expect(house).toHaveAccessibleName("House view: heat-loss arrows. Walls 31.5, windows 21.1, air leaks 40.5 MMBtu/yr.");
+    });
+
     test("LH-7 states the simplifications", async ({ page }) => {
       await expect(page.getByText(DISCLAIMER, { exact: true })).toHaveCount(1);
     });

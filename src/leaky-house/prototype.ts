@@ -1,8 +1,24 @@
 // Plain-DOM prototype of Leaky House. All numbers and text come from the shared model (LH-8).
 import {
-  AIR_SEALING, breakdownLines, changeText, DATA_SOURCES_URL, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS, levelById,
+  AIR_SEALING, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, houseViewLabel, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS, levelById,
   NEXT_STEP_QUESTION, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS, type Design, type LevelId,
 } from "./model";
+
+// House view (LH-17): same geometry as the SceneryStack build.
+const ARROW_MAX = 85;
+const HOUSE_TOP = 95;
+const ARROWS = {
+  walls: { x: 90, y: HOUSE_TOP + 95, dx: -1, dy: 0 },
+  windows: { x: 215, y: HOUSE_TOP + 97.5, dx: 1, dy: 0 },
+  air: { x: 160, y: HOUSE_TOP, dx: 0, dy: -1 },
+} as const;
+/** Arrow polygon from tail along (dx, dy): shaft 9 wide, head 22 wide and 16 long. */
+function arrowPoints(x: number, y: number, dx: number, dy: number, len: number): string {
+  const head = Math.min(16, len);
+  const [px, py] = [-dy, dx]; // perpendicular
+  const at = (along: number, across: number) => `${x + dx * along + px * across},${y + dy * along + py * across}`;
+  return [at(0, -4.5), at(len - head, -4.5), at(len - head, -11), at(len, 0), at(len - head, 11), at(len - head, 4.5), at(0, 4.5)].join(" ");
+}
 
 let levelId: LevelId = "denver";
 let design: Design = { ...DEFAULT_DESIGN };
@@ -101,6 +117,11 @@ function render() {
   $("stars").textContent = starsText(r, level);
   $("debrief").textContent = debriefText(design, level);
   $("predict-feedback").textContent = guess === null ? "" : predictionText(level, guess);
+  const f = arrowFractions(r.loss, level);
+  for (const [k, a] of Object.entries(ARROWS) as [keyof typeof ARROWS, (typeof ARROWS)[keyof typeof ARROWS]][]) {
+    $(`arrow-${k}`).setAttribute("points", arrowPoints(a.x, a.y, a.dx, a.dy, ARROW_MAX * f[k]));
+  }
+  $("house").setAttribute("aria-label", houseViewLabel(r.loss));
   $("status").textContent = outcomeText(r, level);
   $("status").dataset.outcome = r.outcome;
 }
