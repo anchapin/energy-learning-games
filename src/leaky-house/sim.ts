@@ -141,7 +141,13 @@ function render() {
   status.left = 16;
   status.centerY = statusBox.centerY;
 }
-for (const p of [levelProperty, wallProperty, windowProperty, airProperty] as Property<string>[]) p.lazyLink(render);
+let layoutPending = true; // any change can rewrap the status text, so re-fit the canvas height next frame
+for (const p of [levelProperty, wallProperty, windowProperty, airProperty] as Property<string>[]) {
+  p.lazyLink(() => {
+    render();
+    layoutPending = true;
+  });
+}
 render();
 
 const display = new Display(root, { width: MAX_WIDTH + 2 * MARGIN, height: 720, backgroundColor: "#ffffff", accessibility: true });
@@ -160,7 +166,6 @@ function layout() {
   display.setWidthHeight(w + 2 * MARGIN, Math.ceil(content.bottom + 24));
   display.updateDisplay();
 }
-let layoutPending = true;
 window.addEventListener("resize", () => (layoutPending = true));
 layout();
 display.updateOnRequestAnimationFrame(() => {
