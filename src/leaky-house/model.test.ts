@@ -5,6 +5,7 @@ import {
   allDesigns,
   breakdownLines,
   costOf,
+  DISCLAIMER,
   DEFAULT_DESIGN,
   evaluate,
   heatLoss,
@@ -197,5 +198,11 @@ describe("climate data (spec: Levels, L9)", () => {
       expect(level.hdd).toBe(byLevel[level.id]!.hdd65);
       expect(level.station).toBe(byLevel[level.id]!.station);
     }
+  });
+});
+
+describe("no organization names on screen (PLAN.md anti-criteria)", () => {
+  it("the disclaimer names no organization", () => {
+    expect(DISCLAIMER).not.toMatch(/NOAA|NCEI|ASHRAE|USGBC|LEED|DOE/);
   });
 });

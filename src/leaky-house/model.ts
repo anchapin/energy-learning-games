@@ -61,7 +61,7 @@ export type Design = { readonly wall: WallId; readonly window: WindowId; readonl
 
 export const DEFAULT_DESIGN: Design = deepFreeze({ wall: WALLS[0].id, window: WINDOWS[0].id, air: AIR_SEALING[0].id });
 export const DISCLAIMER =
-  "Simplified model: heating only (no cooling, sun or internal gains). Heating degree-days are NOAA 1991–2020 climate normals; insulation values, air leakage and costs are illustrative, not measured data.";
+  "Simplified model: heating only (no cooling, sun or internal gains). Heating degree-days are real 1991–2020 climate normals (sources in the project's spec); insulation values, air leakage and costs are illustrative, not measured data.";
 
 const find = <T extends Option>(opts: readonly T[], id: string, kind: string): T => {
   const o = opts.find((x) => x.id === id);
