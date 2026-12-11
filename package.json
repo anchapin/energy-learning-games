@@ -18,5 +18,8 @@
     "typescript": "5.7.3",
     "vite": "6.3.5",
     "vitest": "3.2.4"
+  },
+  "dependencies": {
+    "scenerystack": "3.0.0"
   }
 }
