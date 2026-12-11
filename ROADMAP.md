@@ -6,7 +6,7 @@ This file records a brainstorm on improving Leaky House and on new game types, s
 
 Leaky House works, but it is shallow:
 
-- **Trial and error wins.** Each level has 27 possible designs, of which 1 (Atlanta), 4 (Denver) and 3 (Minneapolis) win. A player can click through them without understanding anything. (These counts and the cheapest wins are pinned by a unit test.)
+- **Trial and error wins.** Each level has 27 possible designs, of which 1 (Atlanta), 4 (Denver) and 3 (Minneapolis) win. A player can click through them without understanding anything. (Counts at the time of the brainstorm, with the old illustrative climates. A unit test now pins the counts and cheapest wins for the real-climate levels.)
 - **Every win counts the same.** Denver's cheapest win costs $11,500, while the $14,000 design in our test scenarios also wins. The game doesn't reward finding the better answer, which is the real lesson (cost-effectiveness).
 - **Nothing makes the player think first.** The player never predicts before acting, so the "aha" isn't set up.
 - **One mechanic, three parameters.** There is no progression: no new paths, no cooling, no time.

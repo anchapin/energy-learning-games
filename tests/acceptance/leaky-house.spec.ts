@@ -91,18 +91,18 @@ const SCENARIOS: [string, LevelId, Design][] = [
   ["S2", "denver", { wall: "r13", window: "double", air: "tight" }],
   ["S3", "denver", { wall: "r21", window: "triple", air: "sealed" }],
   ["S4", "minneapolis", { wall: "r13", window: "double", air: "tight" }],
-  ["S5", "atlanta", { wall: "r13", window: "single", air: "sealed" }],
+  ["S5", "atlanta", { wall: "r7", window: "double", air: "tight" }],
   ["S6", "minneapolis", { wall: "r13", window: "triple", air: "tight" }],
 ];
 
 // Independent oracle: the status text the spec expects, written out rather than computed.
 const EXPECTED_STATUS: Record<string, string> = {
-  S1: "Still too leaky. Heating load 117.0 MMBtu/yr (target 60). Cost $0 of $15,000 budget.",
-  S2: "Target met! Heating load 49.7 MMBtu/yr (target 60). Cost $14,000 of $15,000 budget.",
-  S3: "Over budget. Heating load 42.6 MMBtu/yr (target 60). Cost $19,500 of $15,000 budget.",
-  S4: "Still too leaky. Heating load 63.0 MMBtu/yr (target 60). Cost $14,000 of $20,000 budget.",
-  S5: "Target met! Heating load 36.7 MMBtu/yr (target 38). Cost $5,500 of $6,000 budget.",
-  S6: "Target met! Heating load 49.3 MMBtu/yr (target 60). Cost $19,000 of $20,000 budget.",
+  S1: "Still too leaky. Heating load 114.2 MMBtu/yr (target 60). Cost $0 of $15,000 budget.",
+  S2: "Target met! Heating load 48.5 MMBtu/yr (target 60). Cost $14,000 of $15,000 budget.",
+  S3: "Over budget. Heating load 41.7 MMBtu/yr (target 60). Cost $19,500 of $15,000 budget.",
+  S4: "Still too leaky. Heating load 61.3 MMBtu/yr (target 60). Cost $14,000 of $22,000 budget.",
+  S5: "Target met! Heating load 27.1 MMBtu/yr (target 30). Cost $10,000 of $14,000 budget.",
+  S6: "Target met! Heating load 48.0 MMBtu/yr (target 60). Cost $19,000 of $22,000 budget.",
 };
 
 for (const driver of DRIVERS) {

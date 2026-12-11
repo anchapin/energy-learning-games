@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import normals from "../../data/noaa-normals-1991-2020.json";
 import {
   AIR_SEALING,
   allDesigns,
@@ -32,10 +33,11 @@ describe("heatLoss (spec: Model)", () => {
   it("computes UA × HDD × 24 / 1e6 per path, rounded to 0.1, for the existing house in Denver", () => {
     const loss = heatLoss(DEFAULT_DESIGN, denver.hdd);
     // UA: walls 1600×0.14=224, windows 300×1.0=300, air 0.018×16000×1.0=288
-    expect(loss.walls).toBe(32.3); // 32.256
-    expect(loss.windows).toBe(43.2);
-    expect(loss.air).toBe(41.5); // 41.472
-    expect(loss.total).toBe(117.0); // sum of shown parts; unrounded physics gives 116.928
+    expect(denver.hdd).toBe(5862.0);
+    expect(loss.walls).toBe(31.5); // 224 × 5862 × 24 / 1e6 = 31.51
+    expect(loss.windows).toBe(42.2); // 42.21
+    expect(loss.air).toBe(40.5); // 40.52
+    expect(loss.total).toBe(114.2); // sum of shown parts
   });
 
   it("scales linearly with degree-days", () => {
@@ -90,10 +92,10 @@ describe("acceptance scenarios (spec: S1–S6)", () => {
     ["S2", design("r13", "double", "tight"), "denver", "win", 14000],
     ["S3", design("r21", "triple", "sealed"), "denver", "over-budget", 19500],
     ["S4", design("r13", "double", "tight"), "minneapolis", "too-leaky", undefined],
-    ["S5", design("r13", "single", "sealed"), "atlanta", "win", 5500],
+    ["S5", design("r7", "double", "tight"), "atlanta", "win", 10000],
     ["S6", design("r13", "triple", "tight"), "minneapolis", "win", 19000],
   ];
-  const totals: Record<string, string> = { S1: "117.0", S2: "49.7", S4: "63.0", S5: "36.7", S6: "49.3" };
+  const totals: Record<string, string> = { S1: "114.2", S2: "48.5", S4: "61.3", S5: "27.1", S6: "48.0" };
   it.each(cases)("%s", (id, d, levelId, outcome, cost) => {
     const r = evaluate(d, levelById(levelId));
     expect(r.outcome).toBe(outcome);
@@ -124,11 +126,11 @@ describe("level design (LH-2, LH-5)", () => {
 describe("outcomeText (LH-4, LH-8)", () => {
   it("states outcome, total, target, cost and budget in one sentence", () => {
     const text = outcomeText(evaluate(design("r13", "double", "tight"), denver), denver);
-    expect(text).toBe("Target met! Heating load 49.7 MMBtu/yr (target 60). Cost $14,000 of $15,000 budget.");
+    expect(text).toBe("Target met! Heating load 48.5 MMBtu/yr (target 60). Cost $14,000 of $15,000 budget.");
   });
 
   it("names the failure", () => {
-    expect(outcomeText(evaluate(DEFAULT_DESIGN, denver), denver)).toMatch(/^Still too leaky\. Heating load 117\.0/);
+    expect(outcomeText(evaluate(DEFAULT_DESIGN, denver), denver)).toMatch(/^Still too leaky\. Heating load 114\.2/);
     expect(outcomeText(evaluate(design("r21", "triple", "sealed"), denver), denver)).toMatch(/^Over budget\./);
   });
 });
@@ -152,10 +154,10 @@ describe("shared data is read-only (LH-8)", () => {
 describe("breakdownLines (LH-3, LH-8)", () => {
   it("gives each path and the total as text with units", () => {
     expect(breakdownLines(heatLoss(DEFAULT_DESIGN, levelById("denver").hdd))).toEqual([
-      "Walls: 32.3 MMBtu/yr",
-      "Windows: 43.2 MMBtu/yr",
-      "Air leaks: 41.5 MMBtu/yr",
-      "Total: 117.0 MMBtu/yr",
+      "Walls: 31.5 MMBtu/yr",
+      "Windows: 42.2 MMBtu/yr",
+      "Air leaks: 40.5 MMBtu/yr",
+      "Total: 114.2 MMBtu/yr",
     ]);
   });
 });
@@ -173,13 +175,27 @@ describe("displayed numbers add up (LH-3)", () => {
 
 describe("puzzle depth (ROADMAP.md baseline)", () => {
   it.each([
-    ["atlanta", 1, 5500],
+    ["atlanta", 5, 10000],
+    ["seattle", 4, 7500],
     ["denver", 4, 11500],
-    ["minneapolis", 3, 17000],
+    ["minneapolis", 4, 17000],
+    ["fairbanks", 4, 14000],
   ] as const)("%s has %i winning designs; the cheapest costs $%i", (id, wins, cheapest) => {
     const level = levelById(id);
     const winning = allDesigns().filter((d) => evaluate(d, level).outcome === "win");
     expect(winning).toHaveLength(wins);
     expect(Math.min(...winning.map(costOf))).toBe(cheapest);
+  });
+});
+
+describe("climate data (spec: Levels, L9)", () => {
+  it("uses the NOAA 1991-2020 heating degree-day normal for every level, from the committed data file", () => {
+    const byLevel = Object.fromEntries(normals.stations.map((st) => [st.level, st]));
+    expect(LEVELS.map((l) => l.id)).toEqual(["atlanta", "seattle", "denver", "minneapolis", "fairbanks"]);
+    for (const level of LEVELS) {
+      expect(byLevel[level.id], level.id).toBeDefined();
+      expect(level.hdd).toBe(byLevel[level.id]!.hdd65);
+      expect(level.station).toBe(byLevel[level.id]!.station);
+    }
   });
 });
