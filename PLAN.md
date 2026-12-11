@@ -34,6 +34,7 @@ See [ROADMAP.md](ROADMAP.md) for the brainstorm, scored ideas and phases.
 
 - The two builds show different numbers or outcome text for the same design.
 - Any illustrative number is presented as measured or official data.
-- Any laboratory or agency data or branding appears in the repository, or any wording suggests endorsement. (The README's non-endorsement disclaimer is the only allowed mention.)
+- Non-public data of any kind appears in the repository. Published, openly licensed datasets (including from public agencies) are allowed only with a citation in the game's spec.
+- Any organization's branding or trademarks appear in the games, or any wording suggests endorsement. (The README's non-endorsement disclaimer is the only allowed mention.)
 - A build that only works by mouse, or only by keyboard.
 - A machine-specific path or credential in config or tests.
