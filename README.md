@@ -4,7 +4,7 @@ Small browser games that teach building-energy concepts by making the concept th
 
 The first game is **Leaky House**: choose wall insulation, windows and air sealing on a budget to bring a house's annual heating load under a target.
 
-> **Status:** early prototype. The numbers are illustrative teaching values, not measured data.
+> **Status:** Leaky House has a plain-HTML prototype and a SceneryStack build, both passing the same spec suite. It is still an experiment: the numbers are illustrative teaching values, not measured data, and it has not been tested with learners.
 >
 > This is a personal project. It is not a product of, or endorsed by, any national laboratory or the U.S. Department of Energy.
 
@@ -28,6 +28,10 @@ If Playwright cannot download its browser (for example behind a TLS-inspecting p
 - `sim/`: the final version on [SceneryStack](https://scenerystack.org), the open-source framework behind PhET simulations, for accessibility and polish.
 
 Both import the same model (`src/<game>/model.ts`) and must pass the same acceptance suite (`tests/acceptance/`).
+
+## Dependencies
+
+`npm audit` reports `three@0.104` as vulnerable. It comes from SceneryStack 3.0.0 and is not included in the built games. `lodash` is forced to a patched version through `overrides` in `package.json`.
 
 ## License
 
