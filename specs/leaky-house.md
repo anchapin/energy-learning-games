@@ -8,7 +8,7 @@ Heat leaves a house through three paths: walls, windows and air leaks. How much 
 
 - Heat-loss coefficient: `UA = Σ(U × A) + 0.018 × V × ACH` in Btu/h·°F, where 0.018 Btu/ft³·°F is the heat capacity of air.
   - Wall area 1,600 ft², window area 300 ft², volume 16,000 ft³.
-- Annual heating load: `UA × HDD × 24 / 1,000,000` in MMBtu/yr (degree-day method).
+- Annual heating load: `UA × HDD × 24 / 1,000,000` in MMBtu/yr (degree-day method), computed per path. Each path is rounded to 0.1 MMBtu/yr and the total is the sum of the rounded paths, so the numbers on screen always add up; outcomes use that total.
 - **Simplifications, stated on screen:** heating only (no cooling, solar gains or internal gains). Heating degree-days and costs are rounded, illustrative teaching values, not measured data.
 
 ## Options
@@ -29,10 +29,10 @@ Heat leaves a house through three paths: walls, windows and air leaks. How much 
 
 ## Acceptance criteria
 
-- **LH-1 Choices.** The player chooses a level and one option for each path: walls, windows, air sealing.
-- **LH-2 Starting design.** A new level starts with the existing house (the first option for each path), and that design loses on every level.
-- **LH-3 Breakdown.** The screen shows the heat loss for each path and the total, as numbers in text, not colour alone.
-- **LH-4 Outcome.** If the cost is over budget the outcome is "Over budget"; otherwise, if the total is over the target it is "Still too leaky"; otherwise it is "Target met!". The outcome, total, target, cost and budget appear as text in a live status region.
+- **LH-1 Choices.** The player chooses a level and one option for each path, using four radio-button groups named Level, Walls, Windows and Air sealing. Each radio's accessible name is the option label from the model.
+- **LH-2 Starting design.** The game opens on Denver. Every level, including after switching levels, starts with the existing house (the first option for each path), and that design loses on every level.
+- **LH-3 Breakdown.** The screen shows the heat loss for each path and the total as text (the model's `breakdownLines`), not colour alone.
+- **LH-4 Outcome.** If the cost is over budget the outcome is "Over budget"; otherwise, if the total is over the target it is "Still too leaky"; otherwise it is "Target met!". The outcome, total, target, cost and budget appear as text (the model's `outcomeText`) in a live status region (`role="status"`).
 - **LH-5 Level design.** Every level has at least one winning design, and at least one affordable design that loses.
 - **LH-6 Input.** Every control works by keyboard and by pointer.
 - **LH-7 Honesty.** The screen says the numbers are illustrative and the model is heating only.
@@ -42,8 +42,9 @@ Heat leaves a house through three paths: walls, windows and air leaks. How much 
 
 | ID | Level | Walls | Windows | Air | Expected |
 |---|---|---|---|---|---|
-| S1 | Denver | R-7 | Single | Leaky | Still too leaky, total 116.9 |
+| S1 | Denver | R-7 | Single | Leaky | Still too leaky, total 117.0 |
 | S2 | Denver | R-13 | Double | Tight | Target met!, total 49.7, cost $14,000 |
 | S3 | Denver | R-21 | Triple | Sealed | Over budget, cost $19,500 |
 | S4 | Minneapolis | R-13 | Double | Tight | Still too leaky, total 63.0 (S2's winning design loses in a colder climate) |
-| S5 | Atlanta | R-13 | Single | Sealed | Target met!, total 36.8 |
+| S5 | Atlanta | R-13 | Single | Sealed | Target met!, total 36.7 |
+| S6 | Minneapolis | R-13 | Triple | Tight | Target met!, total 49.3, cost $19,000 |

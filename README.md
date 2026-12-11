@@ -16,7 +16,11 @@ See [PLAN.md](PLAN.md) for the roadmap and [specs/](specs/) for each game's spec
 npm ci
 npm test           # model unit tests
 npm run typecheck
+npm run test:acceptance   # builds, serves, and runs the spec suite in headless Chromium
+npm run dev               # local server; open /prototype/leaky-house/
 ```
+
+If Playwright cannot download its browser (for example behind a TLS-inspecting proxy), set `PW_CHROMIUM_PATH` to an installed Chromium or headless shell.
 
 ## License
 

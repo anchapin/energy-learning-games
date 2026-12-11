@@ -66,11 +66,12 @@ export const levelById = (id: LevelId | (string & {})): Level => {
 };
 
 export function heatLoss(d: Design, hdd: number): HeatLoss {
-  const toMMBtu = (ua: number) => (ua * hdd * 24) / 1e6;
+  // Each path is rounded to 0.1 and the total is their sum, so the numbers on screen always add up (LH-3).
+  const toMMBtu = (ua: number) => Math.round((ua * hdd * 24) / 1e5) / 10;
   const walls = toMMBtu(WALL_AREA * find(WALLS, d.wall, "wall").u);
   const windows = toMMBtu(WINDOW_AREA * find(WINDOWS, d.window, "window").u);
   const air = toMMBtu(AIR_HEAT_CAPACITY * VOLUME * find(AIR_SEALING, d.air, "air").ach);
-  return { walls, windows, air, total: walls + windows + air };
+  return { walls, windows, air, total: Math.round((walls + windows + air) * 10) / 10 };
 }
 
 export const costOf = (d: Design): number =>
@@ -93,3 +94,10 @@ export const mmbtu = (n: number) => n.toFixed(1);
 export const outcomeText = (r: Result, level: Level): string =>
   `${HEADLINE[r.outcome]} Heating load ${mmbtu(r.loss.total)} MMBtu/yr (target ${level.target}). ` +
   `Cost ${usd(r.cost)} of ${usd(level.budget)} budget.`;
+
+export const breakdownLines = (loss: HeatLoss): string[] => [
+  `Walls: ${mmbtu(loss.walls)} MMBtu/yr`,
+  `Windows: ${mmbtu(loss.windows)} MMBtu/yr`,
+  `Air leaks: ${mmbtu(loss.air)} MMBtu/yr`,
+  `Total: ${mmbtu(loss.total)} MMBtu/yr`,
+];

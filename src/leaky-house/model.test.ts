@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   AIR_SEALING,
   allDesigns,
+  breakdownLines,
   costOf,
   DEFAULT_DESIGN,
   evaluate,
@@ -28,19 +29,18 @@ describe("options (spec: Options table)", () => {
 });
 
 describe("heatLoss (spec: Model)", () => {
-  it("computes UA × HDD × 24 / 1e6 per path for the existing house in Denver", () => {
+  it("computes UA × HDD × 24 / 1e6 per path, rounded to 0.1, for the existing house in Denver", () => {
     const loss = heatLoss(DEFAULT_DESIGN, denver.hdd);
     // UA: walls 1600×0.14=224, windows 300×1.0=300, air 0.018×16000×1.0=288
-    expect(loss.walls).toBeCloseTo((224 * 6000 * 24) / 1e6, 6);
-    expect(loss.windows).toBeCloseTo((300 * 6000 * 24) / 1e6, 6);
-    expect(loss.air).toBeCloseTo((288 * 6000 * 24) / 1e6, 6);
-    expect(loss.total).toBeCloseTo(loss.walls + loss.windows + loss.air, 9);
-    expect(loss.total).toBeCloseTo(116.928, 3);
+    expect(loss.walls).toBe(32.3); // 32.256
+    expect(loss.windows).toBe(43.2);
+    expect(loss.air).toBe(41.5); // 41.472
+    expect(loss.total).toBe(117.0); // sum of shown parts; unrounded physics gives 116.928
   });
 
   it("scales linearly with degree-days", () => {
     const d = design("r13", "double", "tight");
-    expect(heatLoss(d, 2 * denver.hdd).total).toBeCloseTo(2 * heatLoss(d, denver.hdd).total, 9);
+    expect(Math.abs(heatLoss(d, 2 * denver.hdd).total - 2 * heatLoss(d, denver.hdd).total)).toBeLessThanOrEqual(0.3);
   });
 
   it("never increases when any single path is upgraded", () => {
@@ -84,15 +84,16 @@ describe("evaluate (LH-4)", () => {
   });
 });
 
-describe("acceptance scenarios (spec: S1–S5)", () => {
+describe("acceptance scenarios (spec: S1–S6)", () => {
   const cases: [string, Design, string, string, number?][] = [
     ["S1", DEFAULT_DESIGN, "denver", "too-leaky", undefined],
     ["S2", design("r13", "double", "tight"), "denver", "win", 14000],
     ["S3", design("r21", "triple", "sealed"), "denver", "over-budget", 19500],
     ["S4", design("r13", "double", "tight"), "minneapolis", "too-leaky", undefined],
     ["S5", design("r13", "single", "sealed"), "atlanta", "win", 5500],
+    ["S6", design("r13", "triple", "tight"), "minneapolis", "win", 19000],
   ];
-  const totals: Record<string, string> = { S1: "116.9", S2: "49.7", S4: "63.0", S5: "36.8" };
+  const totals: Record<string, string> = { S1: "117.0", S2: "49.7", S4: "63.0", S5: "36.7", S6: "49.3" };
   it.each(cases)("%s", (id, d, levelId, outcome, cost) => {
     const r = evaluate(d, levelById(levelId));
     expect(r.outcome).toBe(outcome);
@@ -127,7 +128,7 @@ describe("outcomeText (LH-4, LH-8)", () => {
   });
 
   it("names the failure", () => {
-    expect(outcomeText(evaluate(DEFAULT_DESIGN, denver), denver)).toMatch(/^Still too leaky\. Heating load 116\.9/);
+    expect(outcomeText(evaluate(DEFAULT_DESIGN, denver), denver)).toMatch(/^Still too leaky\. Heating load 117\.0/);
     expect(outcomeText(evaluate(design("r21", "triple", "sealed"), denver), denver)).toMatch(/^Over budget\./);
   });
 });
@@ -145,5 +146,27 @@ describe("shared data is read-only (LH-8)", () => {
     expect(() => (LEVELS as unknown as unknown[]).push({})).toThrow(TypeError);
     expect(() => ((DEFAULT_DESIGN as { wall: string }).wall = "r21")).toThrow(TypeError);
     expect(evaluate(DEFAULT_DESIGN, levelById("denver")).outcome).toBe("too-leaky");
+  });
+});
+
+describe("breakdownLines (LH-3, LH-8)", () => {
+  it("gives each path and the total as text with units", () => {
+    expect(breakdownLines(heatLoss(DEFAULT_DESIGN, levelById("denver").hdd))).toEqual([
+      "Walls: 32.3 MMBtu/yr",
+      "Windows: 43.2 MMBtu/yr",
+      "Air leaks: 41.5 MMBtu/yr",
+      "Total: 117.0 MMBtu/yr",
+    ]);
+  });
+});
+
+describe("displayed numbers add up (LH-3)", () => {
+  it("the shown path values sum exactly to the shown total, for every design and level", () => {
+    for (const level of LEVELS) {
+      for (const d of allDesigns()) {
+        const [w, g, a, t] = breakdownLines(heatLoss(d, level.hdd)).map((l) => Number(l.match(/[\d.]+/)![0]));
+        expect(Math.round((w! + g! + a!) * 10)).toBe(Math.round(t! * 10));
+      }
+    }
   });
 });

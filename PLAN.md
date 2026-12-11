@@ -14,7 +14,7 @@ Browser games that teach building-energy concepts by making the concept the rule
 Each increment is one pull request, merged when CI is green.
 
 1. **Repository:** README, license, gitignore. *(done)*
-2. **Model and spec:** this plan, `specs/leaky-house.md`, tooling, CI, and the Leaky House model, test-first.
+2. **Model and spec:** this plan, `specs/leaky-house.md`, tooling, CI, and the Leaky House model, test-first. *(done)*
 3. **Prototype:** plain-HTML Leaky House, plus the acceptance suite and its prototype driver.
 4. **Final:** SceneryStack Leaky House, passing the same acceptance suite through its own driver.
 
