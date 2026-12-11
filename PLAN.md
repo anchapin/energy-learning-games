@@ -20,10 +20,9 @@ Each increment is one pull request, merged when CI is green.
 
 5. **Hosting:** GitHub Pages, deployed from `main` only after CI passes, and checked with the same acceptance suite. *(done)*
 
-## Later (out of scope for now)
+## Next
 
-- A data adapter that swaps the illustrative numbers for published, cited data.
-- More games (candidates: a building-performance-standard portfolio game, a surrogate-model "fast or right?" game, an HVAC loop builder).
+See [ROADMAP.md](ROADMAP.md) for the brainstorm, scored ideas and phases.
 
 ## Acceptance criteria
 
