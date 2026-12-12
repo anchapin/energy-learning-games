@@ -1,6 +1,6 @@
 // Acceptance suite for specs/leaky-house.md. Every build must pass it through its driver.
 import { expect, test, type Page } from "@playwright/test";
-import { clickAt, keyboardPress, expectOptInFits, optInAndDownload, rightMarginInk } from "./kit";
+import { clickAt, keyboardPress, expectOptInFits, optInAndDownload, rightMarginInk, narrowViewport } from "./kit";
 import {
   AIR_SEALING,
   DATA_SOURCES_URL,
@@ -195,9 +195,8 @@ for (const driver of DRIVERS) {
     });
 
     test("LH-9 fits a 360px-wide screen and still plays by pointer", async ({ page }) => {
-      await page.setViewportSize({ width: 360, height: 800 });
-      await page.waitForTimeout(300); // let the layout respond to the resize
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      await narrowViewport(page);
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       const d: Design = { wall: "r13", window: "triple", air: "tight" };
       for (const label of labelsFor("minneapolis", d)) await driver.pointerChoose(page, label);
       await expect(page.getByRole("status")).toHaveText(EXPECTED_STATUS.S6!);
@@ -376,9 +375,8 @@ for (const driver of DRIVERS) {
     });
 
     test("LH-21 P3, P4 by pointer on a 360px screen, every control on screen", async ({ page }) => {
-      await page.setViewportSize({ width: 360, height: 800 });
-      await page.waitForTimeout(300);
-      await driver.pointerChoose(page, "Denver: basement");
+      await narrowViewport(page);
+            await driver.pointerChoose(page, "Denver: basement");
       await expect(page.getByRole("status")).toHaveText(PROGRESSION_STATUS.P3);
       for (const label of ["Tight, 0.25 ACH", "R-10"]) await driver.pointerChoose(page, label);
       await expect(page.getByRole("status")).toHaveText(PROGRESSION_STATUS.P4);

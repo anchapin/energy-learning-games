@@ -124,7 +124,10 @@ const optionOf = (p: PathKey, d: Design): Option => {
   return find(PATH[p].opts, id, PATH[p].key);
 };
 
-export function heatLoss(d: Design, hdd: number, paths: readonly PathKey[] = BASE_PATHS): HeatLoss {
+/** The paths a design has options for, in display order. */
+const pathsInDesign = (d: Design) => (Object.keys(PATH) as PathKey[]).filter((p) => d[PATH[p].key] !== undefined);
+
+export function heatLoss(d: Design, hdd: number, paths: readonly PathKey[] = pathsInDesign(d)): HeatLoss {
   // Each path is rounded to 0.1 and the total is their sum, so the numbers on screen always add up (LH-3).
   const toMMBtu = (ua: number) => Math.round((ua * hdd * 24) / 1e5) / 10;
   const loss = Object.fromEntries(paths.map((p) => [p, toMMBtu(PATH[p].ua(optionOf(p, d)))])) as Record<PathKey, number>;
@@ -133,9 +136,9 @@ export function heatLoss(d: Design, hdd: number, paths: readonly PathKey[] = BAS
 }
 const levelLoss = (d: Design, level: Level) => heatLoss(d, level.hdd, pathsOf(level));
 
-/** Sum of the chosen options' costs, over whichever paths the design has. */
-export const costOf = (d: Design): number =>
-  (Object.keys(PATH) as PathKey[]).reduce((sum, p) => (d[PATH[p].key] === undefined ? sum : sum + optionOf(p, d).cost), 0);
+const costOver = (d: Design, paths: readonly PathKey[]) => paths.reduce((sum, p) => sum + optionOf(p, d).cost, 0);
+/** Sum of the chosen options' costs, over every path the design has. */
+export const costOf = (d: Design): number => costOver(d, pathsInDesign(d));
 
 /** The existing house: the first option on every path of the level (LH-2). */
 export const startDesign = (level: Level): Design =>
@@ -143,7 +146,7 @@ export const startDesign = (level: Level): Design =>
 
 export function evaluate(d: Design, level: Level): Result {
   const loss = levelLoss(d, level);
-  const cost = costOf(d);
+  const cost = costOver(d, pathsOf(level)); // an option for a path the level lacks has no effect, so it costs nothing
   const outcome: Outcome = cost > level.budget ? "over-budget" : loss.total > level.target ? "too-leaky" : "win";
   return { loss, cost, outcome };
 }
