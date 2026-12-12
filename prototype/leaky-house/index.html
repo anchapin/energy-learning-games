@@ -7,11 +7,12 @@
     <style>
       .groups { display: flex; flex-wrap: wrap; gap: 1.5rem; }
       [role="radiogroup"] { display: flex; flex-direction: column; gap: 0.25rem; }
+      [role="radiogroup"][hidden] { display: none; }
       .group-name { font-weight: 600; }
       label { cursor: pointer; }
       .bars { display: flex; height: 28px; margin: 1.25rem 0 0.5rem; background: #f5f5f4; position: relative; }
       .bars span { display: block; height: 100%; }
-      .walls { background: #b45309; } .windows { background: #2563eb; } .air { background: #15803d; }
+      .walls { background: #b45309; } .windows { background: #2563eb; } .air { background: #15803d; } .roof { background: #7c3aed; } .foundation { background: #be185d; }
       .target { position: absolute; top: -6px; bottom: -6px; width: 3px; background: #1c1917; }
       ul.breakdown { list-style: none; padding: 0; margin: 0.5rem 0; }
       .swatch { display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.4em; vertical-align: -0.05em; }
@@ -49,9 +50,12 @@
       <rect x="90" y="155" width="140" height="110" fill="#e7e5e4" stroke="#1c1917" />
       <rect x="175" y="175" width="40" height="35" fill="#bfdbfe" stroke="#1c1917" />
       <rect x="115" y="215" width="30" height="50" fill="#78716c" />
+      <rect id="basement" x="90" y="265" width="140" height="40" fill="#d6d3d1" stroke="#1c1917" display="none" />
       <polygon id="arrow-walls" fill="#b45309" />
       <polygon id="arrow-windows" fill="#2563eb" />
       <polygon id="arrow-air" fill="#15803d" />
+      <polygon id="arrow-roof" fill="#7c3aed" />
+      <polygon id="arrow-foundation" fill="#be185d" />
     </svg>
     <p class="change" id="change" aria-live="polite"></p>
     <div role="status" id="status"></div>

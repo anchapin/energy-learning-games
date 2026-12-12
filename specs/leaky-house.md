@@ -2,7 +2,7 @@
 
 ## Learning goal
 
-Heat leaves a house through three paths: walls, windows and air leaks. How much leaves each year depends on how leaky each path is and how cold the climate is. The cheapest way to hit a target depends on the climate and the budget, so the player has to look at where the heat is going before spending.
+Heat leaves a house through three paths: walls, windows and air leaks (later levels add the roof and the foundation). How much leaves each year depends on how leaky each path is and how cold the climate is. The cheapest way to hit a target depends on the climate and the budget, so the player has to look at where the heat is going before spending.
 
 ## Model
 
@@ -33,6 +33,29 @@ Budgets and targets are game design, chosen so that each level's rules hold (LH-
 | Minneapolis | USW00014922, Minneapolis/St Paul AP | 7,399.0 | $22,000 | 60 MMBtu/yr |
 | Fairbanks | USW00026411, Fairbanks Intl AP | 13,419.8 | $19,000 | 115 MMBtu/yr |
 
+## Progression levels (#20)
+
+After the five levels above, later levels add paths. The original five levels count walls, windows and air leaks only, and stay exactly as specified above (a golden test, `src/leaky-house/golden.test.ts`, keeps every number and sentence they produce).
+
+| Path | Model | Options (cost) |
+|---|---|---|
+| Roof | 1,000 ft² of ceiling under the attic | R-11 existing, U-0.08 ($0) · R-30, U-0.032 ($2,500) · R-49, U-0.020 ($4,500) |
+| Foundation | 800 ft² of basement wall; the U-values are effective values that already allow for the ground being milder than outdoor air | Uninsulated existing, U-0.15 ($0) · R-10, U-0.06 ($3,000) · R-20, U-0.035 ($6,000) |
+
+These are illustrative teaching values, like the other options. Each path's loss is `U × A × HDD × 24 / 1,000,000`, rounded to 0.1 like the others, and the total is the sum of the rounded paths.
+
+| Level (radio label) | Paths | HDD | Budget | Target | Par |
+|---|---|---|---|---|---|
+| Minneapolis: attic | walls, windows, air, roof | 7,399.0 (same station as Minneapolis) | $21,000 | 67 MMBtu/yr | $16,500: R-13, double pane, tight, R-30 |
+| Denver: basement | walls, windows, air, roof, foundation | 5,862.0 (same station as Denver) | $9,500 | 102 MMBtu/yr | $7,000: tight air sealing and R-10 foundation |
+
+Rules every progression level meets, on top of LH-5 and LH-10 (unit-tested):
+- The cheapest winning design is unique, so "You found it" (LH-12) can't be wrong.
+- Par upgrades the path the level adds.
+- The fewest upgrades that can win is 1, 2 or 3, so one of the LH-13 buttons is right.
+- No two paths tie for the largest one-step saving (LH-15), on any design.
+- No two paths tie for the largest loss in the existing house, or in any winning design, so the debrief names one path.
+
 ## Acceptance criteria
 
 - **LH-1 Choices.** The player chooses a level and one option for each path, using four radio-button groups named Level, Walls, Windows and Air sealing. Each radio's accessible name is the option label from the model.
@@ -58,6 +81,7 @@ Budgets and targets are game design, chosen so that each level's rules hold (LH-
 - **LH-18 Descriptions (#14).** Every line that changes after a choice (change line, outcome, stars, debrief and both prediction answers) is a polite live region, so a screen reader announces what changed without moving focus. The outcome line keeps role status.
 - **LH-19 Sound (#14).** A short cue plays after each choice: a rising three-note cue when the design becomes a win, one note otherwise. A "Sound" checkbox turns cues on and off by keyboard or pointer. It starts on, except when the system asks for reduced motion, where it starts off. Every cue repeats information already in the outcome text.
 - **LH-20 Opt-in record (#18).** A checkbox "Record my choices on this device (nothing is sent anywhere)" starts unchecked. Checking it starts a record of choices (see [docs/analytics.md](../docs/analytics.md)), and "Download my record" saves it as a JSON file. Unchecking it deletes the record. No network request is made, no personal data is recorded, and the offline export does not include the feature.
+- **LH-21 Progression (#20).** The Level group also lists the progression levels by their radio labels. A level shows radio groups only for its own paths ("Roof", "Foundation"), and the breakdown, bar, house view (a roof arrow up from the attic and a foundation arrow out of the basement wall), next-upgrade buttons and record cover the same paths. Every other rule (LH-2 to LH-20) applies to these levels unchanged, with the existing house being the first option on every path.
 - **LH-9 Small screens.** On a 360 px wide screen nothing needs horizontal scrolling, and every control can still be operated by pointer.
 - **LH-8 Same model.** For the same level and design, every build shows the same numbers and outcome text.
 
@@ -71,6 +95,15 @@ Budgets and targets are game design, chosen so that each level's rules hold (LH-
 | S4 | Minneapolis | R-13 | Double | Tight | Still too leaky, total 61.3 (S2's winning design loses in a colder climate) |
 | S5 | Atlanta | R-7 | Double | Tight | Target met!, total 27.1, cost $10,000 |
 | S6 | Minneapolis | R-13 | Triple | Tight | Target met!, total 48.0, cost $19,000 |
+
+Progression scenarios (paths in order walls, windows, air, roof, foundation):
+
+| ID | Level | Design | Expected |
+|---|---|---|---|
+| P1 | Minneapolis: attic | existing house | Still too leaky, total 158.4 (walls 39.8, windows 53.3, air leaks 51.1, roof 14.2) |
+| P2 | Minneapolis: attic | R-13, double, tight, R-30 | Target met!, cost $16,500, 3 of 3 stars |
+| P3 | Denver: basement | existing house | Still too leaky, total 142.4 (foundation 16.9) |
+| P4 | Denver: basement | R-7, single, tight, R-11, R-10 | Target met!, cost $7,000, 3 of 3 stars |
 
 Feedback scenarios (Denver, par $11,500):
 

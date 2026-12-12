@@ -273,7 +273,7 @@ describe("house view (LH-17, #13)", () => {
         const f = arrowFractions(heatLoss(x, level.hdd), level);
         for (const k of ["walls", "windows", "air"] as const) {
           expect(f[k]).toBeGreaterThan(0);
-          expect(f[k]).toBeLessThanOrEqual(start[k]);
+          expect(f[k]).toBeLessThanOrEqual(start[k]!);
           expect(f[k]).toBeLessThanOrEqual(1);
         }
       }
@@ -288,7 +288,7 @@ describe("house view (LH-17, #13)", () => {
           const i = opts.findIndex((o) => o.id === x[key]);
           if (i === opts.length - 1) continue;
           const up = { ...x, [key]: opts[i + 1]!.id } as Design;
-          expect(arrowFractions(heatLoss(up, level.hdd), level)[lossKey]).toBeLessThan(arrowFractions(heatLoss(x, level.hdd), level)[lossKey]);
+          expect(arrowFractions(heatLoss(up, level.hdd), level)[lossKey]!).toBeLessThan(arrowFractions(heatLoss(x, level.hdd), level)[lossKey]!);
         }
       }
     }

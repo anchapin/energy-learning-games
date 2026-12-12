@@ -1,6 +1,6 @@
 // Acceptance suite for specs/leaky-house.md. Every build must pass it through its driver.
 import { expect, test, type Page } from "@playwright/test";
-import { clickAt, keyboardPress, expectOptInFits, optInAndDownload } from "./kit";
+import { clickAt, keyboardPress, expectOptInFits, optInAndDownload, rightMarginInk } from "./kit";
 import {
   AIR_SEALING,
   DATA_SOURCES_URL,
@@ -121,8 +121,17 @@ const EXPECTED_STATUS: Record<string, string> = {
   S6: "Target met! Heating load 48.0 MMBtu/yr (target 60). Cost $19,000 of $22,000 budget.",
 };
 
+// Progression scenarios (spec P1-P4, LH-21), written out from the independent oracle.
+const PROGRESSION_STATUS = {
+  P1: "Still too leaky. Heating load 158.4 MMBtu/yr (target 67). Cost $0 of $21,000 budget.",
+  P2: "Target met! Heating load 67.0 MMBtu/yr (target 67). Cost $16,500 of $21,000 budget.",
+  P3: "Still too leaky. Heating load 142.4 MMBtu/yr (target 102). Cost $0 of $9,500 budget.",
+  P4: "Target met! Heating load 101.9 MMBtu/yr (target 102). Cost $7,000 of $9,500 budget.",
+};
+
 for (const driver of DRIVERS) {
   test.describe(driver.name, () => {
+    let errors: string[] = [];
     test.beforeEach(async ({ page }) => {
       await page.addInitScript(() => {
         // Count cue notes that actually play: oscillator starts, and gains connected to the speakers.
@@ -140,12 +149,14 @@ for (const driver of DRIVERS) {
           return connect.apply(this, args);
         } as typeof AudioNode.prototype.connect;
       });
-      const errors: string[] = [];
+      errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.goto(driver.path);
       await expect(page.getByRole("status")).not.toBeEmpty();
       expect(errors).toEqual([]);
     });
+    // A script error mid-test can leave the page stale in ways a later assertion misreads; fail on it directly.
+    test.afterEach(() => expect(errors, "page errors during the test").toEqual([]));
 
     test("LH-1 four labelled radio groups with the model's options", async ({ page }) => {
       for (const [group, labels] of GROUPS) {
@@ -340,6 +351,57 @@ for (const driver of DRIVERS) {
       expect(record.events.map((e) => [e.event, e.detail])).toEqual([
         ["choose", { level: "denver", wall: "r13", window: "single", air: "leaky", outcome: "too-leaky", load: 100, cost: 4000 }],
         ["predict", { level: "denver", guess: 2, right: true }],
+      ]);
+    });
+
+    test("LH-21 progression levels show only their own paths (P1, P2 by keyboard)", async ({ page }) => {
+      const group = (name: string) => page.getByRole("radiogroup", { name, exact: true });
+      await expect(group("Roof")).toHaveCount(0);
+      await driver.keyboardChoose(page, "Minneapolis: attic");
+      await expect(page.getByRole("status")).toHaveText(PROGRESSION_STATUS.P1);
+      await expect(group("Roof")).toHaveCount(1);
+      await expect(group("Foundation")).toHaveCount(0);
+      await expect(page.getByText("Roof: 14.2 MMBtu/yr", { exact: true })).toHaveCount(1);
+      await expect(
+        page.getByRole("img", { name: "House view: heat-loss arrows. Walls 39.8, windows 53.3, air leaks 51.1, roof 14.2 MMBtu/yr.", exact: true }),
+      ).toHaveCount(1);
+      await expect(page.getByRole("button", { name: "Roof", exact: true })).toHaveCount(1);
+      await expect(page.getByRole("button", { name: "Foundation", exact: true })).toHaveCount(0);
+      for (const label of ["R-13", "Double pane", "Tight, 0.25 ACH", "R-30"]) await driver.keyboardChoose(page, label);
+      await expect(page.getByRole("status")).toHaveText(PROGRESSION_STATUS.P2);
+      await expect(page.getByText("3 of 3 stars: you matched par.", { exact: true })).toHaveCount(1);
+      await driver.keyboardChoose(page, "Denver");
+      await expect(group("Roof")).toHaveCount(0);
+      await expect(page.getByText(/^Roof:/)).toBeHidden();
+    });
+
+    test("LH-21 P3, P4 by pointer on a 360px screen, every control on screen", async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 800 });
+      await page.waitForTimeout(300);
+      await driver.pointerChoose(page, "Denver: basement");
+      await expect(page.getByRole("status")).toHaveText(PROGRESSION_STATUS.P3);
+      for (const label of ["Tight, 0.25 ACH", "R-10"]) await driver.pointerChoose(page, label);
+      await expect(page.getByRole("status")).toHaveText(PROGRESSION_STATUS.P4);
+      await driver.pointerPress(page, "Foundation");
+      await expect(page.getByText(/^(Right|Not quite): one step up on /)).toHaveCount(1);
+      for (const role of ["radio", "button", "checkbox"] as const) {
+        for (const el of await page.getByRole(role).all()) {
+          const bb = await el.boundingBox();
+          if (bb) expect(bb.x + bb.width, `${role} ${await el.getAttribute("aria-label") ?? await el.textContent()}`).toBeLessThanOrEqual(360);
+        }
+      }
+      await expect.poll(() => rightMarginInk(page)).toBe(0);
+    });
+
+    test("LH-21 the record covers the level's paths", async ({ page }) => {
+      const record = await optInAndDownload(page, async () => {
+        await driver.keyboardChoose(page, "Minneapolis: attic");
+        await driver.keyboardChoose(page, "R-30");
+      });
+      // Arrow keys check each level they pass on the way, so keep the attic level's events.
+      expect(record.events.map((e) => e.detail).filter((d) => d.level === "minneapolis-attic")).toEqual([
+        { level: "minneapolis-attic", wall: "r7", window: "single", air: "leaky", roof: "r11", outcome: "too-leaky", load: 158.4, cost: 0 },
+        { level: "minneapolis-attic", wall: "r7", window: "single", air: "leaky", roof: "r30", outcome: "too-leaky", load: 149.9, cost: 2500 },
       ]);
     });
 
