@@ -1,6 +1,6 @@
 # Air Loop Builder (G6, #28)
 
-Build one air loop for a small office with three zones: a core that needs cooling all year, and south and north zones that need heat on winter mornings. Choose the supply fan, the zone terminals, the supply-air setpoint manager and the outdoor-air control. The goal is the lowest cost over three typical days with every zone comfortable every occupied hour.
+Build one air loop for a small office with three zones: a core that needs cooling all year, and south and north zones that need heat in cold weather. Choose the supply fan, the zone terminals, the supply-air setpoint manager and the outdoor-air control. The goal is the lowest cost over three typical days with every zone comfortable every occupied hour.
 
 Audience: early-career energy modelers and building-science students.
 
@@ -31,7 +31,7 @@ Times are local standard time.
   - **Constant speed with VAV boxes:** the fan rides its curve as the boxes close, so power is 0.55 + 0.45 × the flow fraction.
   - **With constant-volume boxes**, flow never changes, so the fan runs at design power whichever fan type is chosen.
 - **Zone terminals:**
-  - **Reheat limit:** a reheat coil supplies air at no more than 95°F (hotter air stratifies). A zone that needs more heat than that cools down.
+  - **Reheat limit:** a reheat coil supplies air at no more than 95°F (hotter air stratifies). On these three days the dual maximum always covers the load, so the cap never leaves a zone cold. A test fails if that ever changes, and the model would then need a capped-discharge heat balance.
   - **Constant volume with reheat:** maximum flow always; each box reheats to hold 72°F.
   - **VAV with reheat:** flow follows the cooling load between the minimum and maximum; reheat holds 72°F at the minimum. When 95°F air at the minimum is not enough, the box opens up to half its maximum to heat (a dual-maximum box).
   - **VAV, no reheat:** the same flow rule, but a zone that needs heat cools down. Its temperature is solved from the heat balance.
@@ -53,7 +53,7 @@ Times are local standard time.
 ## Lesson (unit-tested)
 
 - **Reheat limit:** no plan supplies reheat air above 95°F (tested for every plan and hour).
-- **VAV, no reheat:** every such plan leaves zones cold. With a fixed 55°F supply, the north and south zones go cold on January and April mornings, and the worst reading is the north zone in January, 50.1°F at 07:00. 08:00 has the same outdoor temperature; ties keep the earliest hour.
+- **VAV, no reheat:** every such plan leaves zones cold. With a fixed 55°F supply, the north and south zones go cold in January and April (the north zone in every January hour), and the worst reading is the north zone in January, 50.1°F at 07:00. 08:00 has the same outdoor temperature; ties keep the earliest hour.
 - **Reset by outdoor temperature:** every such plan leaves the core above 75°F on a January morning, whatever the terminals, because 62°F air can't carry the core's gain.
 - **Constant volume with reheat:** comfortable with fixed 55°F or warmest-zone reset, but the cheapest such plan costs $42.10, about 1.75 times the best. It reheats air it has just cooled.
 - **Variable vs constant speed:** with VAV boxes, a variable-speed fan is cheaper in every pairing.
@@ -62,7 +62,7 @@ Times are local standard time.
 - **Warmest-zone reset** with the same pieces costs $2.03 more. The tolerance is $1, so the reset is clearly outside it. The reset costs more than fixed 55°F in every VAV-with-reheat pairing.
 - **Why the reset doesn't help here:** the core load is constant and its box is sized at 1.1 times that load, so the warmest-zone reset sits at 56.5°F every hour, by construction. The lesson says so.
 
-Lesson text: "Each piece has a job. VAV boxes with reheat let one supply temperature serve a core that needs cooling all year and perimeter zones that need heat; without reheat the north and south zones go cold on winter mornings, and constant volume reheats air it has just cooled. A variable-speed fan turns lower airflow into savings, and an economizer cools with outdoor air for free. Resetting supply air by outdoor temperature starves the core of cooling. Here the core also holds a warmest-zone reset at 56.5°F, so it costs a little more."
+Lesson text: "Each piece has a job. VAV boxes with reheat let one supply temperature serve a core that needs cooling all year and perimeter zones that need heat; without reheat the north and south zones go cold in January and April, and constant volume reheats air it has just cooled. A variable-speed fan turns lower airflow into savings, and an economizer cools with outdoor air for free. Resetting supply air by outdoor temperature starves the core of cooling. Here the core also holds a warmest-zone reset at 56.5°F, so it costs a little more."
 
 ## AL-1 Play
 

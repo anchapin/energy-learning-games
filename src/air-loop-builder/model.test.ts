@@ -31,10 +31,18 @@ describe("Air Loop Builder", () => {
   });
 
   it("reheat never supplies air above 95°F, and boxes never exceed their maximum flow", () => {
-    for (const p of ALL_PLANS) for (const d of [0, 1, 2]) for (let h = 6; h < 18; h++) for (const z of ZONES) expect(hour(p, d, h).discharge[z]).toBeLessThanOrEqual(95 + 1e-9);
+    for (const p of ALL_PLANS)
+      for (const d of [0, 1, 2])
+        for (let h = 6; h < 18; h++)
+          for (const z of ZONES) {
+            const x = hour(p, d, h);
+            expect(x.discharge[z]).toBeLessThanOrEqual(95 + 1e-9);
+            expect(x.flows[z]).toBeLessThanOrEqual(VMAX[z] + 1e-9);
+            expect(x.flows[z]).toBeGreaterThanOrEqual(0.3 * VMAX[z] - 1e-9);
+          }
   });
 
-  it("the lesson: no reheat leaves the north and south zones cold on winter mornings; outdoor reset leaves the core warm", () => {
+  it("the lesson: no reheat leaves the north and south zones cold in January and April; outdoor reset leaves the core warm", () => {
     const noReheat = ALL_PLANS.filter((p) => p.terminals === "vav-only");
     expect(noReheat.every((p) => evaluate(p).bad > 0)).toBe(true);
     expect(evaluate(P("variable", "vav-only", "55", "economizer")).worst).toEqual({ zone: "north", temp: expect.closeTo(50.05, 2), day: 0, hour: 7 });
@@ -77,7 +85,7 @@ describe("Air Loop Builder", () => {
     expect(worstText(P("variable", "vav-reheat", "outdoor", "economizer"))).toBe("Worst: the core at 77.5°F, January 06:00.");
     expect(lessonText(START)).toBe("");
     expect(lessonText(BEST)).toBe(
-      "Each piece has a job. VAV boxes with reheat let one supply temperature serve a core that needs cooling all year and perimeter zones that need heat; without reheat the north and south zones go cold on winter mornings, and constant volume reheats air it has just cooled. A variable-speed fan turns lower airflow into savings, and an economizer cools with outdoor air for free. Resetting supply air by outdoor temperature starves the core of cooling. Here the core also holds a warmest-zone reset at 56.5°F, so it costs a little more.",
+      "Each piece has a job. VAV boxes with reheat let one supply temperature serve a core that needs cooling all year and perimeter zones that need heat; without reheat the north and south zones go cold in January and April, and constant volume reheats air it has just cooled. A variable-speed fan turns lower airflow into savings, and an economizer cools with outdoor air for free. Resetting supply air by outdoor temperature starves the core of cooling. Here the core also holds a warmest-zone reset at 56.5°F, so it costs a little more.",
     );
   });
 });
