@@ -1,0 +1,30 @@
+{
+ "description": "Hourly temperature normals (\u00b0F) for April 15, Minneapolis\u2013St. Paul airport (USW00014922), 00:00 to 23:00 local standard time: a typical spring day.",
+ "source": "NOAA NCEI U.S. Climate Normals 1991\u20132020, hourly, HLY-TEMP-NORMAL: https://www.ncei.noaa.gov/data/normals-hourly/1991-2020/access/USW00014922.csv (public domain), retrieved 2026-12-12",
+ "april_15_f": [
+  43.5,
+  42.8,
+  41.9,
+  41.0,
+  40.4,
+  39.9,
+  39.4,
+  41.2,
+  43.3,
+  45.6,
+  47.9,
+  50.0,
+  51.3,
+  52.8,
+  53.6,
+  54.0,
+  54.0,
+  53.7,
+  52.3,
+  50.7,
+  49.1,
+  47.8,
+  46.3,
+  45.2
+ ]
+}
