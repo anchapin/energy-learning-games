@@ -115,6 +115,26 @@ Each level also shows what the design costs to run and emits, so the player can 
 
 The cheapest winning design over 20 years differs from par on at least one level (unit-tested; it does on six), and no two winning designs tie for it. Examples above are Denver: F1 (par) and the 20-year line after a win. Terms add "Simple payback".
 
+## Retrofit plan (#30)
+
+A separate page, **Retrofit plan**, spreads the Denver house's upgrades over three years, so the player has to choose what to do first.
+
+- The house starts as the Denver existing house (R-7, single pane, leaky). Each year adds $6,000; money not spent carries over to the next year.
+- In a year the player buys **one-step upgrades**: for each path not at its best option, a button such as "Walls: R-13 (+$4,000)" (the cost is the difference between the two options' costs in the Options table). A button is disabled when its cost is more than the money available. "Start this year over" undoes this year's upgrades; "Finish year N" locks them in.
+- An upgrade lowers the bill from the year it is bought. The **10-year energy bills** are the yearly bill (LH-22's Denver bill, from the cited 2024 prices) after each year's upgrades for years 1–3, plus seven more years at the final house's bill.
+- After year 3 the page shows the 10-year bills, the best plan's 10-year bills and the best plan year by year, and the lesson. "Plan again" starts over.
+
+**Lesson (unit-tested):** of the 338 possible plans, one is best: $6,056 (year 1: R-13 walls and sealed air; year 2: double pane windows; year 3: R-21 walls and tight air). The same final house bought cheapest step first costs $6,163, so the order alone changes the bills. Buying the priciest step first costs $8,562.
+
+**LH-23 Retrofit plan.** The page has a status line (`role="status"`): "Year N of 3. Money available: $M. Bill with this year's upgrades: $B a year." and, when the plan is finished, "Plan finished. 10-year energy bills: $T (best plan $6,056)." A line per finished year: "Year N: <upgrades or no upgrades>, $S. Bill $B a year." After year 3, one of "You found the best plan." or "The best plan: year 1: …; year 2: …; year 3: …." and the lesson: "Buy the upgrades that save the most per dollar first: money spent early lowers every bill after it." Every control works by keyboard and pointer, at 360 px nothing scrolls sideways, and the page plays in Spanish (`specs/localization.md`).
+
+| ID | Plan (one-step upgrades bought each year) | 10-year bills |
+|---|---|---|
+| R1 | Y1 walls R-13, air sealed · Y2 windows double · Y3 walls R-21, air tight | $6,056 (best plan) |
+| R2 | Y1 air sealed, air tight · Y2 walls R-13, walls R-21 · Y3 windows double | $6,163 |
+| R3 | Y1 windows double · Y2 windows triple · Y3 walls R-13, walls R-21 | $8,562 |
+| R4 | no upgrades | $14,580 |
+
 ## Acceptance criteria
 
 - **LH-1 Choices.** The player chooses a level and one option for each path, using four radio-button groups named Level, Walls, Windows and Air sealing (progression levels add the groups in LH-21). Each radio's accessible name is the option label from the model.
