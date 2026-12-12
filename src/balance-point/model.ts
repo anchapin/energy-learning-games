@@ -1,6 +1,6 @@
 // Balance Point (#25, specs/balance-point.md): heat pump size and backup for a Minneapolis house. Pure; shared by both builds.
 import { PRICES } from "../leaky-house/model";
-import { COLD, NORMAL } from "./bins";
+import { TENTHS_C, YEARS_OBSERVED } from "./bins";
 import { T } from "./strings";
 
 // Illustrative (spec "Data").
@@ -9,13 +9,17 @@ const BASE = 65;
 const YEARS = 15;
 export const SIZES = [24000, 30000, 36000, 42000, 48000] as const; // Btu/h rated at 47 °F
 export const BACKUPS = [0, 5, 10, 15] as const; // kW of resistance heat
-const CAP_PTS: readonly (readonly [number, number])[] = [[-13, 0.6], [5, 0.75], [47, 1.0], [65, 1.0]];
-const COP_PTS: readonly (readonly [number, number])[] = [[-13, 1.6], [5, 2.0], [17, 2.4], [47, 3.6], [65, 4.0]];
+const CAP_PTS: readonly (readonly [number, number])[] = [[-25, 0.5], [-13, 0.6], [5, 0.75], [47, 1.0], [65, 1.0]];
+const COP_PTS: readonly (readonly [number, number])[] = [[-25, 1.3], [-13, 1.6], [5, 2.0], [17, 2.4], [47, 3.6], [65, 4.0]];
 const TURNDOWN = 0.3;
+const GAIN = 0.15; // COP gain at minimum speed over full output
 const CD = 0.25; // part-load degradation when the unit cycles below its minimum output
+/** Every observed hour as (°F, hours in 25 years). */
+const HOURS = TENTHS_C.map(([c, n]) => [((c / 10) * 9) / 5 + 32, n] as const);
+const SCALE = (8760 * YEARS_OBSERVED) / HOURS.reduce((s, [, n]) => s + n, 0); // fills the few missing hours pro rata
 const BTU_PER_KWH = 3412;
 const PRICE = PRICES.states.find((s) => s.state === "MN")!.electricity_cents_per_kwh; // 2024 residential, cited in the data file
-export const TABLE_TEMPS = [-5, 5, 15, 25, 35, 47] as const;
+export const TABLE_TEMPS = [-20, -5, 5, 15, 25, 35, 47] as const;
 
 export const sizeCost = (size: number) => 6000 + Math.round((size / 12000) * 2500);
 export const backupCost = (kw: number) => (kw === 0 ? 0 : 500 + 100 * kw);
@@ -41,7 +45,8 @@ function hour(t: number, size: number, kw: number): [number, number] {
   const cap = capacityAt(size, t);
   let cop = interp(COP_PTS, t);
   const hp = Math.min(load, cap);
-  if (hp < TURNDOWN * cap) cop = cop * (1 - CD * (1 - hp / (TURNDOWN * cap)));
+  const x = hp / cap;
+  cop *= x >= TURNDOWN ? 1 + (GAIN * (1 - x)) / (1 - TURNDOWN) : (1 + GAIN) * (1 - CD * (1 - x / TURNDOWN));
   let kwh = hp / BTU_PER_KWH / cop;
   const rest = load - hp;
   const strip = Math.min(rest, kw * BTU_PER_KWH);
@@ -68,9 +73,13 @@ export function evaluate({ size, kw }: Design): Result {
   let r = cache.get(key);
   if (!r) {
     let kwh = 0;
-    for (const [t, n] of NORMAL) kwh += hour(t, size, kw)[0] * n;
     let cold = 0;
-    for (const [t, n] of COLD) if (hour(t, size, kw)[1] > 1e-9) cold += n;
+    for (const [t, n] of HOURS) {
+      const [k, unmet] = hour(t, size, kw);
+      kwh += k * n;
+      if (unmet > 1e-9) cold += n;
+    }
+    kwh *= SCALE / YEARS_OBSERVED; // average year
     const bill = Math.round((kwh * PRICE) / 100);
     r = { kwh: Math.round(kwh), bill, cold, total: sizeCost(size) + backupCost(kw) + YEARS * bill, bp: Math.round(balancePoint(size) * 10) / 10 };
     cache.set(key, r);
