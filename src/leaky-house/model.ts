@@ -273,7 +273,7 @@ export function changeText(prev: Design | null, next: Design, level: Level): str
 /** A design in words, e.g. "R-13 walls, double pane windows and sealed, 0.5 ACH air sealing". */
 const designWords = (d: Design, level: Level) =>
   T.list([
-    ...pathsOf(level).map((p, i) => T.optionPhrase(optionOf(p, d).label, PATH[p].noun, i === 0)),
+    ...pathsOf(level).map((p) => T.optionPhrase(optionOf(p, d).label, PATH[p].noun, false)), // mid-sentence, never capitalised
     ...(level.system ? [T.systemPhrase(systemOf(d).label)] : []),
   ]);
 

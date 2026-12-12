@@ -3,7 +3,7 @@ import {
   AIR_SEALING, ALL_LEVELS, arrowFractions, barMax, barValues, disclaimerFor, introLines, MONEY_NOTE, MONEY_SOURCES_URL, moneyLines, MORE_TERMS, nextStepQuestion, SYSTEMS, breakdownLines, changeText, DATA_SOURCES_URL, FOUNDATIONS, houseViewLabel, debriefText, DISCLAIMER, evaluate, GLOSSARY, levelById, pathsOf, ROOFS, startDesign,
   fewestUpgradesToWin, NEXT_STEP_QUESTION, nextStepBest, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS, type Design, type LevelId,
 } from "./model";
-import { $, buttonRow, optInControls, setStatus } from "../kit/dom";
+import { $, buttonRow, languageLink, optInControls, setStatus } from "../kit/dom";
 import { ANALYTICS_ENABLED, createRecorder } from "../kit/analytics";
 import { cueFor, playCue, soundOnByDefault } from "./sound";
 import { T } from "./strings";
@@ -85,6 +85,7 @@ for (const g of GROUPS) {
   $("groups").append(box);
 }
 document.title = T.ui.prototypeTitle;
+languageLink($("language"));
 $("title").textContent = T.ui.title;
 $("sound-label").textContent = T.ui.sound;
 $("terms-title").textContent = T.ui.terms;

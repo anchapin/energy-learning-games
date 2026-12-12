@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createRecorder, DOWNLOAD_LABEL, MAX_EVENTS, OPT_IN_LABEL } from "./analytics";
+import { createRecorder, MAX_EVENTS } from "./analytics";
+import { RECORD_T } from "./strings";
 
 const clock = () => {
   let t = 1000;
@@ -57,7 +58,7 @@ describe("opt-in recorder (#18)", () => {
   });
 
   it("labels say nothing is sent", () => {
-    expect(OPT_IN_LABEL).toBe("Record my choices on this device (nothing is sent anywhere)");
-    expect(DOWNLOAD_LABEL).toBe("Download my record");
+    expect(RECORD_T.optIn).toBe("Record my choices on this device (nothing is sent anywhere)");
+    expect(RECORD_T.download).toBe("Download my record");
   });
 });

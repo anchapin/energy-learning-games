@@ -2,7 +2,8 @@
 import { Display, Font, Node, Rectangle, RichText, VBox } from "scenerystack/scenery";
 import { Property } from "scenerystack/axon";
 import { Checkbox, TextPushButton } from "scenerystack/sun";
-import { DOWNLOAD_LABEL, downloadText, OPT_IN_LABEL, type Recorder } from "./analytics";
+import { downloadText, type Recorder } from "./analytics";
+import { LANGUAGE_T, RECORD_T } from "./strings";
 
 export const FONT = "16px system-ui, sans-serif";
 export const TINY = "13px system-ui, sans-serif";
@@ -111,16 +112,21 @@ export function mount(content: Node, onLayout: (width: number) => void): { reque
 /** The opt-in record controls (#18): an unchecked checkbox, and a download button shown only while recording. */
 export function optInControls(rec: Recorder, filename: string, onChange: () => void): Node {
   const on = new Property(false);
-  const download = button(DOWNLOAD_LABEL, () => downloadText(filename, rec.toJSON()));
+  const download = button(RECORD_T.download, () => downloadText(filename, rec.toJSON()));
   download.visible = false;
   on.lazyLink((value) => {
     rec.setOn(value);
     download.visible = value;
     onChange();
   });
-  const label = para(OPT_IN_LABEL, FONT, INK, "span");
+  const label = para(RECORD_T.optIn, FONT, INK, "span");
   insets.set(label, 32); // the checkbox's box and spacing sit left of the label
   label.lineWrap = MAX_WIDTH - 32;
-  const box = new Checkbox(on, label, { accessibleName: OPT_IN_LABEL, positionInPDOM: true });
+  const box = new Checkbox(on, label, { accessibleName: RECORD_T.optIn, positionInPDOM: true });
   return new VBox({ align: "left", spacing: 8, children: [box, download] });
 }
+
+/** Link to this page in the other language (#31), in that language. */
+export const languageLink = (): RichText =>
+  // A function target navigates in this tab; a URL target would open a popup.
+  new RichText(`<a href="{{language}}">${LANGUAGE_T.label}</a>`, { font: FONT, links: { language: () => location.assign(LANGUAGE_T.href) }, linkFill: "#1d4ed8", tagName: "p" });

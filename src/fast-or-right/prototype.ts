@@ -1,5 +1,5 @@
 // Plain-DOM prototype of Fast or Right?. Every number and sentence comes from the shared model (FR-9).
-import { $, buttonRow, optInControls, setStatus } from "../kit/dom";
+import { $, buttonRow, languageLink, optInControls, setStatus } from "../kit/dom";
 import { ANALYTICS_ENABLED, createRecorder } from "../kit/analytics";
 import {
   CHOICES, choose, points, debriefText, DISCLAIMER, finalText, INTRO, isFinished, next, questionText, resultText, resultTone, ROUNDS,
@@ -23,6 +23,7 @@ function again() {
 }
 
 document.title = T.ui.prototypeTitle;
+languageLink($("language"));
 $("title").textContent = T.ui.title;
 $("intro").textContent = INTRO;
 $("training").textContent = TRAINING_TEXT;

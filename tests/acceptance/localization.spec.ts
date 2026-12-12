@@ -1,0 +1,116 @@
+// Acceptance for specs/localization.md (#31) on every build: Spanish by ?locale=es, a working language link, Spanish play.
+import { expect, test, type Page } from "@playwright/test";
+import { clickAt, expectControlsOnScreen, narrowViewport } from "./kit";
+
+const GAMES = [
+  {
+    path: "leaky-house/",
+    en: "Leaky House",
+    es: "Casa con fugas",
+    status: /^Todavía hay demasiadas fugas\. Carga de calefacción [\d.]+ MMBtu\/año \(meta 60\)\. Costo \$0 de \$15,000 de presupuesto\.$/,
+    choose: { role: "radio" as const, name: "R-13" },
+    after: /^Paredes \(R-13\): \$4,000 más, ahorra [\d.]+ MMBtu\/año: \$[\d,]+ por MMBtu\/año ahorrado\.$/,
+  },
+  {
+    path: "fast-or-right/",
+    en: "Fast or Right?",
+    es: "¿Rápido o correcto?",
+    status: /^Elige cómo responder esta pregunta\.$/,
+    choose: { role: "button" as const, name: "Usar el sustituto, con confianza" },
+    after: /^Sustituto: 16\.2 MMBtu\/año\. Simulación completa: 16\.1 MMBtu\/año\. 0\.6% de diferencia, dentro del 10%\. Con confianza y correcto: \+10 puntos\.$/,
+  },
+  {
+    path: "rated-performance/",
+    en: "Rated Performance",
+    es: "Desempeño calificado",
+    status: /^0 de 5 puntos\. Propuesto 64\.0 MMBtu\/año frente a la línea base 64\.0: 0\.0% mejor\. Costo \$0 de \$6,000 de presupuesto\.$/,
+    choose: { role: "radio" as const, name: "COP 3.0 (+$2,500)" },
+    after: /^0 de 5 puntos\. Propuesto 59\.9 MMBtu\/año frente a la línea base 64\.0: 6\.4% mejor|^1 de 5 puntos\. /,
+  },
+];
+const BUILDS = [
+  { name: "prototype", dir: "prototype/", canvas: false },
+  { name: "scenerystack", dir: "sim/", canvas: true },
+];
+
+/** Real keyboard: Tab until the link has focus, then Enter. */
+async function keyboardFollow(page: Page, name: string) {
+  const link = page.getByRole("link", { name, exact: true });
+  for (let i = 0; !(await link.evaluate((l) => l === document.activeElement)); i++) {
+    if (i > 40) throw new Error(`Tab never reached the link "${name}"`);
+    await page.keyboard.press("Tab");
+  }
+  await Promise.all([page.waitForURL(/locale=/), page.keyboard.press("Enter")]);
+}
+
+for (const game of GAMES) {
+  for (const build of BUILDS) {
+    test.describe(`${build.name} ${game.en}`, () => {
+      const errors: string[] = [];
+      test.beforeEach(({ page }) => {
+        errors.length = 0;
+        page.on("pageerror", (e) => errors.push(e.message));
+      });
+      test.afterEach(() => expect(errors).toEqual([]));
+
+      test("L-2/L-4 ?locale=es shows Spanish, and play stays in Spanish", async ({ page }) => {
+        await page.goto(`${build.dir}${game.path}?locale=es`);
+        await expect(page.locator("html")).toHaveAttribute("lang", "es");
+        await expect(page.getByRole("heading", { level: 1, name: game.es, exact: true })).toBeVisible();
+        await expect(page).toHaveTitle(build.canvas ? game.es : `${game.es} (prototipo)`);
+        await expect(page.getByRole("status")).toHaveText(game.status);
+        if (game.choose.role === "button" && build.canvas) await clickAt(page, "button", game.choose.name);
+        else if (game.choose.role === "button") await page.getByRole("button", { name: game.choose.name, exact: true }).click();
+        else if (build.canvas) await clickAt(page, "radio", game.choose.name);
+        else await page.getByText(game.choose.name, { exact: true }).click();
+        const target = game.path === "leaky-house/" ? page.getByText(game.after) : page.getByRole("status");
+        await expect(target).toHaveText(game.after);
+      });
+
+      test("Spanish at 360 px: no sideways scroll, every control on screen", async ({ page }) => {
+        await page.goto(`${build.dir}${game.path}?locale=es`);
+        await expect(page.getByRole("status")).not.toBeEmpty();
+        await narrowViewport(page, 360);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+        await expectControlsOnScreen(page, 360);
+      });
+
+      test("L-3 the language link switches both ways by keyboard", async ({ page }) => {
+        await page.goto(`${build.dir}${game.path}`);
+        await expect(page.locator("html")).toHaveAttribute("lang", "en");
+        await keyboardFollow(page, "Español");
+        await expect(page.getByRole("heading", { level: 1, name: game.es, exact: true })).toBeVisible();
+        await keyboardFollow(page, "English");
+        await expect(page.getByRole("heading", { level: 1, name: game.en, exact: true })).toBeVisible();
+        await expect(page.locator("html")).toHaveAttribute("lang", "en");
+      });
+
+      test("L-3 the language link switches by pointer", async ({ page }) => {
+        await page.goto(`${build.dir}${game.path}`);
+        if (build.canvas) {
+          // The link is drawn on the canvas: click the first pixel of its link colour (#1d4ed8), which is the language link under the title.
+          await expect(page.getByRole("status")).not.toBeEmpty();
+          const at = await page.evaluate(() => {
+            const c = document.querySelector("canvas")!;
+            const ctx = c.getContext("2d")!;
+            const scale = c.width / c.getBoundingClientRect().width;
+            const { data, width, height } = ctx.getImageData(0, 0, c.width, Math.min(c.height, Math.round(200 * scale)));
+            for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+              const i = (y * width + x) * 4;
+              if (data[i] === 0x1d && data[i + 1] === 0x4e && data[i + 2] === 0xd8) {
+                const r = c.getBoundingClientRect();
+                return { x: r.left + x / scale + 2, y: r.top + y / scale + 2 };
+              }
+            }
+            return null;
+          });
+          if (!at) throw new Error("no link-coloured pixel near the top of the canvas");
+          await Promise.all([page.waitForURL(/locale=es/), page.mouse.click(at.x, at.y)]);
+        } else {
+          await page.getByRole("link", { name: "Español", exact: true }).click();
+        }
+        await expect(page.getByRole("heading", { level: 1, name: game.es, exact: true })).toBeVisible();
+      });
+    });
+  }
+}

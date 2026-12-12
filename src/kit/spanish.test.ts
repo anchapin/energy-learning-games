@@ -1,0 +1,94 @@
+// L-2, L-4 (specs/localization.md): ?locale=es picks the Spanish tables; Spanish keeps every number and drops English.
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { pickLocale } from "./locale";
+
+const NUMBERS = /\d[\d,.]*\d|\d/g;
+const ENGLISH = /\b(the|and|of|with|your|yr|walls|windows|heating|cooling|budget|target|points?|right|wrong|baseline|proposed)\b/i;
+
+async function load(locale: string) {
+  vi.resetModules();
+  vi.stubGlobal("location", { search: `?locale=${locale}` });
+  return {
+    lh: await import("../leaky-house/model"),
+    fr: await import("../fast-or-right/model"),
+    rp: await import("../rated-performance/model"),
+    lhT: (await import("../leaky-house/strings")).T,
+    frT: (await import("../fast-or-right/strings")).T,
+    rpT: (await import("../rated-performance/strings")).T,
+    kit: [(await import("./strings")).RECORD_T, (await import("./strings")).LANGUAGE_T],
+  };
+}
+type Loaded = Awaited<ReturnType<typeof load>>;
+
+/** Every string the three models generate, over every level and design, in a fixed order. */
+function generated({ lh, fr, rp }: Loaded): string[] {
+  const out: string[] = [];
+  for (const level of lh.ALL_LEVELS) {
+    const start = lh.startDesign(level);
+    out.push(...lh.introLines(level), lh.nextStepQuestion(level), lh.disclaimerFor(level), lh.parText(level), lh.predictionText(level, 1), lh.predictionText(level, 2));
+    for (const d of lh.allDesigns(level)) {
+      const r = lh.evaluate(d, level);
+      out.push(lh.outcomeText(r, level), lh.starsText(r, level), lh.changeText(start, d, level), lh.debriefText(d, level), lh.houseViewLabel(r.loss, level));
+      out.push(...lh.breakdownLines(r.loss), ...lh.moneyLines(d, level), lh.nextStepText(d, level, null), lh.nextStepText(d, level, "roof"));
+    }
+  }
+  out.push(lh.changeText(null, lh.DEFAULT_DESIGN, lh.levelById("denver")), ...lh.GLOSSARY, ...lh.MORE_TERMS, lh.MONEY_NOTE, lh.PREDICTION_QUESTION);
+  fr.ROUNDS.forEach((r, i) => {
+    out.push(fr.questionText(i));
+    for (const c of fr.CHOICES) out.push(c.label, fr.resultText(c.id, r));
+  });
+  out.push(fr.TRAINING_TEXT, fr.INTRO, fr.scoreText(-8), fr.finalText(42), fr.debriefText(), fr.DISCLAIMER);
+  for (const use of [0, 1, 2]) {
+    for (const c of rp.allChoices(use)) out.push(rp.statusText(c), ...rp.modelLines(c), rp.unregulatedText(c), rp.bestText(c));
+  }
+  for (const q of rp.QUIZ) for (const b of rp.QUIZ_BUTTONS) out.push(rp.quizFeedback(q.id, b.answer));
+  out.push(...[0, 1, 6].map(rp.quizPrompt), rp.quizScoreText({ walls: "reference" }), rp.POINTS_TEXT, rp.INTRO, rp.DISCLAIMER);
+  return out;
+}
+
+/** Every plain string in a table (functions are covered by `generated`). */
+const tableStrings = (t: unknown): string[] =>
+  typeof t === "string" ? [t] : t && typeof t === "object" ? Object.values(t).flatMap(tableStrings) : [];
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("Spanish (#31)", () => {
+  it("L-2 picks Spanish only for ?locale=es", () => {
+    expect(pickLocale("?locale=es")).toBe("es");
+    expect(pickLocale("?locale=en")).toBe("en");
+    expect(pickLocale("")).toBe("en");
+    expect(pickLocale("?locale=fr")).toBe("en");
+    expect(pickLocale("?x=1&locale=es")).toBe("es");
+  });
+
+  it("L-4 every generated Spanish string has the English numbers, in order", async () => {
+    const en = generated(await load("en"));
+    const es = generated(await load("es"));
+    expect(es).toHaveLength(en.length);
+    const mismatches = en.map((e, i) => [e, es[i]!] as const).filter(([e, s]) => JSON.stringify(e.match(NUMBERS)) !== JSON.stringify(s.match(NUMBERS)));
+    expect(mismatches).toEqual([]);
+    expect(es.filter((s, i) => s !== "" && s === en[i])).toEqual([]); // nothing left untranslated
+  });
+
+  it("L-4 no English words remain in Spanish text or tables", async () => {
+    const all = await load("es");
+    const text = [...generated(all), ...tableStrings(all.lhT), ...tableStrings(all.frT), ...tableStrings(all.rpT), ...tableStrings(all.kit)];
+    expect(text.filter((s) => ENGLISH.test(s) && !/^English$/.test(s))).toEqual([]);
+  });
+
+  it("examples: Denver money lines (F1) and intro", async () => {
+    const { lh } = await load("es");
+    const denver = lh.levelById("denver");
+    expect(lh.introLines(denver)).toEqual([
+      "Baja la carga de calefacción anual de la casa por debajo de la meta sin pasarte del presupuesto.",
+      "El calor se escapa por las paredes, las ventanas y las fugas de aire: mira por dónde se va antes de gastar.",
+    ]);
+    expect(lh.moneyLines({ wall: "r13", window: "double", air: "sealed" }, denver)).toEqual([
+      "Factura anual de energía: $749 (casa actual $1,458).",
+      "CO₂ anual: 3.9 toneladas métricas (casa actual 7.6).",
+      "Mejoras: $11,500, ahorro de $709 al año: recuperación simple en 16.2 años.",
+      "Costo a 20 años (mejoras más 20 años de facturas a precios de 2024): $26,480.",
+      "Diseño ganador más barato a 20 años: paredes (R-13), ventanas (doble vidrio) y sellado de aire (hermético, 0.25 ACH), $14,000 por adelantado y $26,380 en 20 años.",
+    ]);
+  });
+});

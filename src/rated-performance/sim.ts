@@ -2,13 +2,14 @@
 import { Property } from "scenerystack/axon";
 import { HBox, Text, VBox } from "scenerystack/scenery";
 import { VerticalAquaRadioButtonGroup } from "scenerystack/sun";
-import { button, createStatus, FONT, INK, live, mount, MUTED, para, setText, TINY } from "../kit/sim";
+import { button, createStatus, FONT, INK, languageLink, live, mount, MUTED, para, setText, TINY } from "../kit/sim";
 import {
   bestText, DISCLAIMER, GROUPS, INTRO, modelLines, POINTS_TEXT, QUIZ, QUIZ_BUTTONS, quizFeedback, quizPrompt, quizScoreText, START,
   statusText, statusTone, unregulatedText, type Choice, type GroupKey, type QuizAnswer, type QuizId,
 } from "./model";
 import { T } from "./strings";
 
+document.title = T.ui.title;
 const H2 = "bold 20px system-ui, sans-serif";
 let width = 0;
 
@@ -74,6 +75,7 @@ const content = new VBox({
   spacing: 16,
   children: [
     para(T.ui.title, "bold 30px system-ui, sans-serif", undefined, "h1"),
+    languageLink(),
     para(INTRO),
     para(T.ui.part1, H2, INK, "h2"),
     quizPromptLine,
