@@ -7,7 +7,9 @@ import { T } from "./strings";
 const K = 1.08; // Btu/h per cfm per °F
 const RAT = 72;
 const MIN_OA = 0.2;
-const HIGH_LIMIT = 65;
+const HIGH_LIMIT = 70; // dry-bulb economizer high limit for a cold, humid climate
+const TDIS = 95; // reheat discharge limit, against stratification
+const HEAT_MAX = 0.5; // a VAV box may open to half its maximum to heat (dual maximum)
 const COP = 3.0;
 const BOILER = 0.8;
 const HOURS = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17] as const;
@@ -17,8 +19,8 @@ export const ZONES = ["core", "south", "north"] as const;
 type Zone = (typeof ZONES)[number];
 const GAIN: Record<Zone, { internal: number; ua: number; solar: number }> = {
   core: { internal: 40000, ua: 0, solar: 0 },
-  south: { internal: 12000, ua: 600, solar: 24000 },
-  north: { internal: 10000, ua: 900, solar: 0 },
+  south: { internal: 12000, ua: 300, solar: 24000 },
+  north: { internal: 10000, ua: 300, solar: 0 },
 };
 const MN = prices.commercial.find((s) => s.state === "MN")!;
 const ELEC = MN.electricity_cents_per_kwh / 100;
@@ -43,7 +45,7 @@ export const OAS = ["minimum", "economizer"] as const;
 export type Plan = { readonly fan: (typeof FANS)[number]; readonly terminals: (typeof TERMINALS)[number]; readonly sat: (typeof SATS)[number]; readonly oa: (typeof OAS)[number] };
 export const START: Plan = Object.freeze({ fan: "constant", terminals: "cv-reheat", sat: "55", oa: "minimum" });
 
-export type Hour = { sat: number; temps: Record<Zone, number>; cool: number; heat: number; fanKw: number };
+export type Hour = { sat: number; temps: Record<Zone, number>; discharge: Record<Zone, number>; cool: number; heat: number; fanKw: number };
 export function hour(p: Plan, d: number, h: number): Hour {
   const oat = DAYS[d]![h]!;
   const sat =
@@ -51,25 +53,36 @@ export function hour(p: Plan, d: number, h: number): Hour {
   let v = 0;
   let reheat = 0;
   const temps = {} as Record<Zone, number>;
+  const discharge = {} as Record<Zone, number>;
   for (const z of ZONES) {
     const { q, free } = load(z, d, h);
     const vmin = 0.3 * VMAX[z];
-    const flow = p.terminals === "cv-reheat" ? VMAX[z] : Math.min(VMAX[z], Math.max(vmin, q > 0 ? q / (K * (72 - sat)) : vmin));
-    v += flow;
-    const supplied = K * flow * (72 - sat);
+    let flow = p.terminals === "cv-reheat" ? VMAX[z] : Math.min(VMAX[z], Math.max(vmin, q > 0 ? q / (K * (72 - sat)) : vmin));
     const ua = GAIN[z].ua;
-    const balance = () => (free + ua * oat + K * flow * sat) / (ua + K * flow); // zone temperature where gains meet the supply air
-    if (supplied > q + 1e-9 && p.terminals !== "vav-only") {
-      reheat += supplied - q;
-      temps[z] = 72;
-    } else if (Math.abs(supplied - q) > 1e-9) temps[z] = balance();
-    else temps[z] = 72;
+    const balance = (supply: number) => (free + ua * oat + K * flow * supply) / (ua + K * flow); // zone temperature where gains meet the supply air
+    let tdis = sat;
+    if (K * flow * (72 - sat) > q + 1e-9 && p.terminals !== "vav-only") {
+      // reheat: discharge up to 95°F; a VAV box then opens up to its heating maximum
+      tdis = 72 - q / (K * flow);
+      if (tdis > TDIS && p.terminals === "vav-reheat" && q < 0) {
+        flow = Math.min(Math.max(flow, -q / (K * (TDIS - 72))), Math.max(vmin, HEAT_MAX * VMAX[z]));
+        tdis = 72 - q / (K * flow);
+      }
+      if (tdis > TDIS + 1e-9) {
+        tdis = TDIS;
+        temps[z] = balance(TDIS);
+      } else temps[z] = 72;
+      reheat += K * flow * (tdis - sat);
+    } else temps[z] = Math.abs(K * flow * (72 - sat) - q) > 1e-9 ? balance(sat) : 72;
+    discharge[z] = tdis;
+    v += flow;
   }
-  const oaf = p.oa === "economizer" && oat < HIGH_LIMIT ? (oat >= sat ? 1 : Math.min(1, Math.max(MIN_OA, (RAT - sat) / (RAT - oat)))) : MIN_OA;
+  const minOaf = Math.min(1, (MIN_OA * VD) / v); // a fixed outdoor-air flow: 20% of design
+  const oaf = p.oa === "economizer" && oat < HIGH_LIMIT ? (oat >= sat ? 1 : Math.min(1, Math.max(minOaf, (RAT - sat) / (RAT - oat)))) : minOaf;
   const mat = oaf * oat + (1 - oaf) * RAT;
   const x = v / VD;
   const fanKw = FAN_KW * (p.terminals === "cv-reheat" ? 1 : p.fan === "constant" ? 0.55 + 0.45 * x : 0.1 + 0.9 * x ** 2.5);
-  return { sat, temps, cool: K * v * Math.max(0, mat - sat), heat: K * v * Math.max(0, sat - mat) + reheat, fanKw };
+  return { sat, temps, discharge, cool: K * v * Math.max(0, mat - sat), heat: K * v * Math.max(0, sat - mat) + reheat, fanKw };
 }
 
 export type Result = { cost: number; cool: number; heat: number; fan: number; bad: number; worst: { zone: Zone; temp: number; day: number; hour: number } | null };
@@ -94,7 +107,8 @@ export function evaluate(p: Plan): Result {
         const t = x.temps[z];
         const off = t < 70 - 1e-9 ? 70 - t : t > 75 + 1e-9 ? t - 75 : 0;
         if (off > 0) bad++;
-        if (off > worstBy + 1e-12) [worstBy, worst] = [off, { zone: z, temp: t, day: d, hour: h }];
+        if (off > worstBy + 1e-6) // ties (equal outdoor hours) keep the earliest
+          [worstBy, worst] = [off, { zone: z, temp: t, day: d, hour: h }];
       }
     }),
   );
@@ -105,7 +119,7 @@ export function evaluate(p: Plan): Result {
 
 export const ALL_PLANS: readonly Plan[] = FANS.flatMap((fan) => TERMINALS.flatMap((terminals) => SATS.flatMap((sat) => OAS.map((oa) => ({ fan, terminals, sat, oa })))));
 /** Costs within this of the lowest comfortable plan count as best, compared before rounding. */
-export const TOLERANCE = 2;
+export const TOLERANCE = 1;
 const lowest = () => Math.min(...ALL_PLANS.filter((p) => evaluate(p).bad === 0).map((p) => evaluate(p).cost));
 export const isBest = (p: Plan) => evaluate(p).bad === 0 && evaluate(p).cost <= lowest() + TOLERANCE;
 

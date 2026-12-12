@@ -71,9 +71,9 @@ const GAMES = [
     path: "air-loop-builder/",
     en: "Air Loop Builder",
     es: "Constructor de sistemas de aire",
-    status: /^Tres días típicos cuestan \$76\.43: enfriamiento \$30\.00, calefacción \$22\.93, ventilador \$23\.50\. Horas-zona fuera de 70–75°F: 0 de 108\. Todavía no es el costo más bajo con todas las zonas cómodas\.$/,
+    status: /^Tres días típicos cuestan \$60\.29: enfriamiento \$27\.29, calefacción \$11\.61, ventilador \$21\.38\. Horas-zona fuera de 70–75°F: 0 de 108\. Todavía no es el costo más bajo con todas las zonas cómodas\.$/,
     choose: { role: "radio" as const, name: "VAV con recalentamiento" },
-    after: /^Tres días típicos cuestan \$51\.06: enfriamiento \$20\.68, calefacción \$10\.55, ventilador \$19\.83\. Horas-zona fuera de 70–75°F: 0 de 108\. Todavía no es el costo más bajo con todas las zonas cómodas\.$/,
+    after: /^Tres días típicos cuestan \$37\.62: enfriamiento \$16\.53, calefacción \$2\.51, ventilador \$18\.58\. Horas-zona fuera de 70–75°F: 0 de 108\. Todavía no es el costo más bajo con todas las zonas cómodas\.$/,
   },
   {
     path: "portfolio-standard/",
