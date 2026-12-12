@@ -5,7 +5,9 @@
     "electricity_price": "EIA Electric Power Annual, Table 2.10, Average Price of Electricity to Ultimate Customers by End-Use Sector, by State, Residential, Year 2024 (cents/kWh): https://www.eia.gov/electricity/annual/html/epa_02_10.html",
     "gas_price": "EIA Natural Gas Prices, Residential Price by state, annual, 2024 (dollars per thousand cubic feet): https://www.eia.gov/dnav/ng/ng_pri_sum_a_EPG0_PRS_DMcf_a.htm",
     "electricity_co2": "EIA State Electricity Profiles 2024, Carbon dioxide (lbs/MWh), one page per state: https://www.eia.gov/electricity/state/<state>/",
-    "gas_co2": "EIA Carbon Dioxide Emissions Coefficients, Natural Gas: 116.65 lb CO2 per million Btu and 120.85 lb CO2 per thousand cubic feet: https://www.eia.gov/environment/emissions/co2_vol_mass.php"
+    "gas_co2": "EIA Carbon Dioxide Emissions Coefficients, Natural Gas: 116.65 lb CO2 per million Btu and 120.85 lb CO2 per thousand cubic feet: https://www.eia.gov/environment/emissions/co2_vol_mass.php",
+    "commercial_electricity_price": "EIA Electric Power Annual, Table 2.10, Average Price of Electricity to Ultimate Customers by End-Use Sector, by State, Commercial, Year 2024 (cents/kWh): https://www.eia.gov/electricity/annual/html/epa_02_10.html",
+    "commercial_gas_price": "EIA Natural Gas Prices, Commercial Price by state, annual, 2024 (dollars per thousand cubic feet): https://www.eia.gov/dnav/ng/ng_pri_sum_a_EPG0_PCS_DMcf_a.htm"
   },
   "gas_co2_lb_per_mmbtu": 116.65,
   "gas_co2_lb_per_mcf": 120.85,
@@ -15,5 +17,12 @@
     { "station": "USW00003017", "state": "CO", "electricity_cents_per_kwh": 14.92, "gas_dollars_per_mcf": 10.58, "electricity_co2_lb_per_mwh": 958 },
     { "station": "USW00014922", "state": "MN", "electricity_cents_per_kwh": 15.45, "gas_dollars_per_mcf": 10.65, "electricity_co2_lb_per_mwh": 766 },
     { "station": "USW00026411", "state": "AK", "electricity_cents_per_kwh": 24.82, "gas_dollars_per_mcf": 11.73, "electricity_co2_lb_per_mwh": 1196 }
+  ],
+  "commercial": [
+    { "state": "GA", "electricity_cents_per_kwh": 10.87, "gas_dollars_per_mcf": 9.33 },
+    { "state": "WA", "electricity_cents_per_kwh": 9.99, "gas_dollars_per_mcf": 10.37 },
+    { "state": "CO", "electricity_cents_per_kwh": 11.71, "gas_dollars_per_mcf": 8.66 },
+    { "state": "MN", "electricity_cents_per_kwh": 12.35, "gas_dollars_per_mcf": 8.46 },
+    { "state": "AK", "electricity_cents_per_kwh": 21.57, "gas_dollars_per_mcf": 10.79 }
   ]
 }
