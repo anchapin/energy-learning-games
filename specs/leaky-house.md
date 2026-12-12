@@ -110,7 +110,8 @@ Each level also shows what the design costs to run and emits, so the player can 
 - "No upgrades yet." with no upgrades; otherwise "Upgrades: $11,500, saving $709 a year: simple payback 16.2 years." (Every upgrade lowers the bill on every level, unit-tested, so payback always exists.)
 - "20-year cost (upgrades plus 20 years of bills at 2024 prices): $26,480."
 - After a win only: "Cheapest winning design over 20 years: R-13 walls, double pane windows and tight, 0.25 ACH air sealing, $14,000 upfront and $26,380 over 20 years." When par is also cheapest over 20 years it says "Par is also the cheapest winning design over 20 years."
-- A note: "Bills and CO₂ use 2024 state-average residential prices and power-plant emission rates (sources in the project's spec). The furnace and old AC efficiencies are illustrative, and prices are held at 2024 levels."
+- A note: "Bills use 2024 state-average residential prices. CO₂ uses a combustion factor for gas and the state's 2024 power-plant rate for electricity. The gas furnace (80% efficient) and old AC efficiencies are illustrative; the 20-year cost holds prices at 2024 levels with no discounting."
+- A link, "Price and emission sources", to this section, reachable with Tab.
 
 The cheapest winning design over 20 years differs from par on at least one level (unit-tested; it does on six), and no two winning designs tie for it. Examples above are Denver: F1 (par) and the 20-year line after a win. Terms add "Simple payback".
 
