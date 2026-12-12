@@ -60,6 +60,14 @@ const GAMES = [
     after: /^Factura de electricidad de enero \$235, igual que sin reducción\. Horas frías con la familia despierta: 0\.0\. Resistencias encendidas 0\.0 horas\. La factura más baja sin horas frías, con \$2 de margen: la encontraste\.$/,
   },
   {
+    path: "fault-finder/",
+    en: "Fault Finder",
+    es: "Buscafallas",
+    status: /^Diagnósticos correctos: 0 de 4\. Correctos al primer intento: 0\.$/,
+    choose: { role: "radio" as const, name: "Calefacción y enfriamiento a la vez", within: "Manejadora 1: Diagnóstico" },
+    after: /^Diagnósticos correctos: 1 de 4\. Correctos al primer intento: 1\.$/,
+  },
+  {
     path: "portfolio-standard/",
     en: "Portfolio Standard",
     es: "Estándar de cartera",
@@ -109,10 +117,11 @@ for (const game of GAMES) {
         await expect(page.getByRole("heading", { level: 1, name: game.es, exact: true })).toBeVisible();
         await expect(page).toHaveTitle(build.canvas ? game.es : `${game.es} (prototipo)`);
         await expect(page.getByRole("status")).toHaveText(game.status);
+        const root = "within" in game.choose ? page.getByRole("radiogroup", { name: game.choose.within, exact: true }) : page;
         if (game.choose.role === "button" && build.canvas) await clickAt(page, "button", game.choose.name);
         else if (game.choose.role === "button") await page.getByRole("button", { name: game.choose.name, exact: true }).click();
-        else if (build.canvas) await clickAt(page, "radio", game.choose.name);
-        else await page.getByText(game.choose.name, { exact: true }).click();
+        else if (build.canvas) await clickAt(page, "radio", game.choose.name, root);
+        else await root.getByText(game.choose.name, { exact: true }).click();
         const target = game.path === "leaky-house/" ? page.getByText(game.after) : page.getByRole("status");
         await expect(target).toHaveText(game.after);
       });
@@ -124,7 +133,8 @@ for (const game of GAMES) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
         await expectControlsOnScreen(page, 360);
         // expectControlsOnScreen skips controls with no box, so also require the game's first control to be laid out.
-        const control = page.getByRole(game.choose.role, { name: game.choose.name, exact: true });
+        const root = "within" in game.choose ? page.getByRole("radiogroup", { name: game.choose.within, exact: true }) : page;
+        const control = root.getByRole(game.choose.role, { name: game.choose.name, exact: true });
         await control.scrollIntoViewIfNeeded();
         expect(await control.boundingBox()).not.toBeNull();
       });
@@ -142,7 +152,7 @@ for (const game of GAMES) {
       });
 
       test("L-3 switching language asks before dropping an unsaved record (regression)", async ({ page }) => {
-        test.skip(game.path === "rated-performance/" || game.path === "retrofit-plan/" || game.path === "portfolio-standard/" || game.path === "balance-point/" || game.path === "peak-shaver/" || game.path === "setback-showdown/", "this game has no record");
+        test.skip(game.path === "rated-performance/" || game.path === "retrofit-plan/" || game.path === "portfolio-standard/" || game.path === "balance-point/" || game.path === "peak-shaver/" || game.path === "setback-showdown/" || game.path === "fault-finder/", "this game has no record");
         await page.goto(`${build.dir}${game.path}`);
         await expect(page.getByRole("status")).not.toBeEmpty();
         const box = page.getByRole("checkbox", { name: "Record my choices on this device (nothing is sent anywhere)", exact: true });

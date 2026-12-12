@@ -22,6 +22,8 @@ async function load(locale: string) {
     pkT: (await import("../peak-shaver/strings")).T,
     sb: await import("../setback-showdown/model"),
     sbT: (await import("../setback-showdown/strings")).T,
+    ff: await import("../fault-finder/model"),
+    ffT: (await import("../fault-finder/strings")).T,
     lhT: (await import("../leaky-house/strings")).T,
     frT: (await import("../fast-or-right/strings")).T,
     rpT: (await import("../rated-performance/strings")).T,
@@ -31,7 +33,7 @@ async function load(locale: string) {
 type Loaded = Awaited<ReturnType<typeof load>>;
 
 /** Every string the three models generate, over every level and design, in a fixed order. */
-function generated({ lh, fr, rp, plan, ps, bp, pk, sb }: Loaded): string[] {
+function generated({ lh, fr, rp, plan, ps, bp, pk, sb, ff }: Loaded): string[] {
   const out: string[] = [];
   for (const level of lh.ALL_LEVELS) {
     const start = lh.startDesign(level);
@@ -71,10 +73,13 @@ function generated({ lh, fr, rp, plan, ps, bp, pk, sb }: Loaded): string[] {
   out.push(bp.BACKUP_OPTIONS[0]!, bp.INTRO, bp.DISCLAIMER); // the other options are only numbers and units, the same in both languages
   const pkBest = { start: 21, rate: 7.2, process: 5, battery: "shave" } as const;
   for (const p of [pk.START, pkBest, { ...pkBest, start: 0 }]) out.push(pk.statusText(p), pk.hourlyText(p), pk.lessonText(p));
-  out.push(...pk.RATE_OPTIONS, ...pk.BATTERY_OPTIONS, pk.INTRO, pk.DISCLAIMER);
+  out.push(...pk.RATE_OPTIONS, ...pk.BATTERY_OPTIONS, pk.INTRO, pk.DISCLAIMER); // the time options are the same in both languages
   for (const p of [sb.START, { ...sb.START, setback: 8, recovery: 3 }, { equip: "heatpump", setback: 8, recovery: 3, style: "jump" } as const, { equip: "heatpump", setback: 4, recovery: 3, style: "ramp" } as const])
     out.push(sb.statusText(p), sb.lessonText(p));
-  out.push(sb.SETBACK_OPTIONS[0]!, ...sb.EQUIP_OPTIONS, ...sb.STYLE_OPTIONS, sb.INTRO, sb.DISCLAIMER); // the other options are numbers and times only // the time options are the same in both languages
+  out.push(sb.SETBACK_OPTIONS[0]!, ...sb.EQUIP_OPTIONS, ...sb.STYLE_OPTIONS, sb.INTRO, sb.DISCLAIMER); // the other options are numbers and times only
+  for (const c of ff.CASES) out.push(...ff.trendLines(c), ...[1, 2, 3, 4].map((a) => ff.feedbackText(c, a)));
+  const allRight = [1, 4, 3, 2].reduce((a, k, i) => ff.choose(a, i, k), ff.START);
+  out.push(ff.statusText(ff.START), ff.statusText(allRight), ff.lessonText(allRight), ff.caseTitle(0), ...ff.ANSWER_OPTIONS, ff.INTRO, ff.DISCLAIMER);
   return out;
 }
 
@@ -105,7 +110,7 @@ describe("Spanish (#31)", () => {
 
   it("L-4 no English words remain in Spanish text or tables", async () => {
     const all = await load("es");
-    const text = [...generated(all), ...tableStrings(all.lhT), ...tableStrings(all.frT), ...tableStrings(all.rpT), ...tableStrings(all.planT), ...tableStrings(all.psT), ...tableStrings(all.bpT), ...tableStrings(all.pkT), ...tableStrings(all.sbT), ...tableStrings(all.kit)];
+    const text = [...generated(all), ...tableStrings(all.lhT), ...tableStrings(all.frT), ...tableStrings(all.rpT), ...tableStrings(all.planT), ...tableStrings(all.psT), ...tableStrings(all.bpT), ...tableStrings(all.pkT), ...tableStrings(all.sbT), ...tableStrings(all.ffT), ...tableStrings(all.kit)];
     expect(text.filter((s) => ENGLISH.test(s) && !/^English$/.test(s))).toEqual([]);
   });
 
