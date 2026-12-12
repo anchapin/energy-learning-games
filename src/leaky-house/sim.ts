@@ -8,40 +8,56 @@ import { Checkbox, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
 import { button, createStatus, FONT, INK, live, MAX_WIDTH, mount, MUTED, optInControls, para, setText, TINY } from "../kit/sim";
 import { ANALYTICS_ENABLED, createRecorder } from "../kit/analytics";
 import {
-  AIR_SEALING, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, houseViewLabel, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS,
+  AIR_SEALING, ALL_LEVELS, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, FOUNDATIONS, houseViewLabel, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY,
+  pathsOf, ROOFS, startDesign, type FoundationId, type RoofId,
   fewestUpgradesToWin, levelById, NEXT_STEP_QUESTION, nextStepBest, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS,
   type AirId, type Design, type LevelId, type WallId, type WindowId,
 } from "./model";
 import { cueFor, playCue, soundOnByDefault } from "./sound";
 
 const SMALL = "14px system-ui, sans-serif";
-const COLORS = { walls: "#b45309", windows: "#2563eb", air: "#15803d", ink: INK, muted: MUTED };
+const COLORS = { walls: "#b45309", windows: "#2563eb", air: "#15803d", roof: "#7c3aed", foundation: "#be185d", ink: INK, muted: MUTED };
+const PATH_KEYS = ["walls", "windows", "air", "roof", "foundation"] as const;
 
 const levelProperty = new Property<LevelId>("denver");
 const wallProperty = new Property<WallId>(DEFAULT_DESIGN.wall);
 const windowProperty = new Property<WindowId>(DEFAULT_DESIGN.window);
 const airProperty = new Property<AirId>(DEFAULT_DESIGN.air);
+const roofProperty = new Property<RoofId>(ROOFS[0].id);
+const foundationProperty = new Property<FoundationId>(FOUNDATIONS[0].id);
+const levelPaths = () => pathsOf(levelById(levelProperty.value));
 
 let previous: Design | null = null; // design before the last single change (LH-11); null at level start
 let resetting = false;
 const guessProperty = new Property<number | null>(null); // prediction (LH-13)
 const nextGuessProperty = new Property<PathKey | null>(null); // next-upgrade prediction (LH-15)
-const currentDesign = (): Design => ({ wall: wallProperty.value, window: windowProperty.value, air: airProperty.value });
+const currentDesign = (): Design => ({
+  wall: wallProperty.value,
+  window: windowProperty.value,
+  air: airProperty.value,
+  ...(levelPaths().includes("roof") ? { roof: roofProperty.value } : {}),
+  ...(levelPaths().includes("foundation") ? { foundation: foundationProperty.value } : {}),
+});
+const designProperties = [wallProperty, windowProperty, airProperty, roofProperty, foundationProperty] as Property<string>[];
 
 // LH-2: every level starts with the existing house; the change line and prediction start over too.
 levelProperty.lazyLink(() => {
+  previous = null; // first: the resets below re-render, and the old design may lack this level's paths
   resetting = true;
   wallProperty.value = DEFAULT_DESIGN.wall;
   windowProperty.value = DEFAULT_DESIGN.window;
   airProperty.value = DEFAULT_DESIGN.air;
+  roofProperty.value = ROOFS[0].id;
+  foundationProperty.value = FOUNDATIONS[0].id;
   resetting = false;
-  previous = null;
   guessProperty.value = null;
 });
-for (const p of [levelProperty, wallProperty, windowProperty, airProperty] as Property<string>[]) p.lazyLink(() => (nextGuessProperty.value = null));
+for (const p of [levelProperty, ...designProperties] as Property<string>[]) p.lazyLink(() => (nextGuessProperty.value = null));
 wallProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), wall: old }));
 windowProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), window: old }));
 airProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), air: old }));
+roofProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), roof: old }));
+foundationProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), foundation: old }));
 
 const group = <T extends string>(name: string, property: Property<T>, options: readonly { id: T; label: string }[]) => {
   const heading = new Text(name, { font: `bold ${FONT}`, fill: COLORS.ink });
@@ -67,7 +83,7 @@ const soundProperty = new Property(soundOnByDefault(matchMedia("(prefers-reduced
 const outcomeNow = () => evaluate(currentDesign(), levelById(levelProperty.value)).outcome;
 let cuedOutcome = outcomeNow();
 let cuePending = false;
-for (const p of [levelProperty, wallProperty, windowProperty, airProperty] as Property<string>[]) {
+for (const p of [levelProperty, ...designProperties] as Property<string>[]) {
   p.lazyLink(() => {
     if (cuePending) return;
     cuePending = true;
@@ -77,7 +93,7 @@ for (const p of [levelProperty, wallProperty, windowProperty, airProperty] as Pr
       if (soundProperty.value) playCue(cueFor(cuedOutcome, now));
       const d = currentDesign();
       const res = evaluate(d, levelById(levelProperty.value));
-      rec.record("choose", { level: levelProperty.value, wall: d.wall, window: d.window, air: d.air, outcome: res.outcome, load: res.loss.total, cost: res.cost });
+      rec.record("choose", { level: levelProperty.value, wall: d.wall, window: d.window, air: d.air, roof: d.roof, foundation: d.foundation, outcome: res.outcome, load: res.loss.total, cost: res.cost });
       cuedOutcome = now;
     });
   });
@@ -87,6 +103,8 @@ const soundToggle = new Checkbox(soundProperty, new Text("Sound", { font: FONT, 
   positionInPDOM: true,
 });
 
+// Roof and foundation groups show only on levels with those paths (LH-21).
+const pathGroups = { roof: group("Roof", roofProperty, ROOFS), foundation: group("Foundation", foundationProperty, FOUNDATIONS) };
 // Groups wrap onto new rows on narrow screens (LH-9).
 const controls = new FlowBox({
   orientation: "horizontal",
@@ -96,17 +114,19 @@ const controls = new FlowBox({
   align: "top",
   justify: "left",
   children: [
-    group("Level", levelProperty, LEVELS.map((l) => ({ id: l.id, label: l.name }))),
+    group("Level", levelProperty, ALL_LEVELS.map((l) => ({ id: l.id as LevelId, label: l.label ?? l.name }))),
     group("Walls", wallProperty, WALLS),
     group("Windows", windowProperty, WINDOWS),
     group("Air sealing", airProperty, AIR_SEALING),
+    pathGroups.roof,
+    pathGroups.foundation,
   ],
 });
 
 // Stacked heat-loss bar; the text lines below carry the same numbers (LH-3: not colour alone).
 let BAR_W = MAX_WIDTH;
 const BAR_H = 28;
-const segments = (["walls", "windows", "air"] as const).map((k) => new Rectangle(0, 0, 0, BAR_H, { fill: COLORS[k] }));
+const segments = PATH_KEYS.map((k) => new Rectangle(0, 0, 0, BAR_H, { fill: COLORS[k] }));
 const targetLine = new Rectangle(0, -6, 3, BAR_H + 12, { fill: COLORS.ink });
 const barTrack = new Rectangle(0, 0, BAR_W, BAR_H, { fill: "#f5f5f4" });
 const bar = new Node({ children: [barTrack, ...segments, targetLine] });
@@ -118,12 +138,16 @@ const ARROWS = {
   walls: { x: 90, y: HOUSE_TOP + 95, dx: -1, dy: 0 },
   windows: { x: 215, y: HOUSE_TOP + 97.5, dx: 1, dy: 0 },
   air: { x: 160, y: HOUSE_TOP, dx: 0, dy: -1 },
+  roof: { x: 115, y: HOUSE_TOP + 34, dx: 0, dy: -1 }, // up from the attic (LH-21)
+  foundation: { x: 90, y: HOUSE_TOP + 190, dx: -1, dy: 0 }, // out of the basement wall
 } as const;
+const basement = new Rectangle(90, HOUSE_TOP + 170, 140, 40, { fill: "#d6d3d1", stroke: COLORS.ink, visible: false });
 const houseArrows = (Object.keys(ARROWS) as (keyof typeof ARROWS)[]).map((k) => {
   const a = ARROWS[k];
   return { k, a, node: new ArrowNode(a.x, a.y, a.x + a.dx, a.y + a.dy, { fill: COLORS[k], stroke: null, headHeight: 16, headWidth: 22, tailWidth: 9 }) };
 });
 const houseView = new Node({
+  excludeInvisibleChildrenFromBounds: true, // the basement and its arrow take no space on levels without them
   tagName: "div",
   positionInPDOM: true,
   ariaRole: "img",
@@ -132,12 +156,14 @@ const houseView = new Node({
     new Rectangle(90, HOUSE_TOP + 60, 140, 110, { fill: "#e7e5e4", stroke: COLORS.ink }),
     new Rectangle(175, HOUSE_TOP + 80, 40, 35, { fill: "#bfdbfe", stroke: COLORS.ink }),
     new Rectangle(115, HOUSE_TOP + 120, 30, 50, { fill: "#78716c" }),
+    basement,
     ...houseArrows.map((h) => h.node),
   ],
 });
 
-const swatchKeys = ["walls", "windows", "air", null] as const;
+const swatchKeys = [...PATH_KEYS, null] as const;
 const breakdown = swatchKeys.map((k) => ({
+  key: k,
   text: para(""),
   row: null as unknown as HBox,
   swatch: k ? new Rectangle(0, 0, 12, 12, { fill: COLORS[k] }) : new Rectangle(0, 0, 12, 12),
@@ -160,14 +186,18 @@ const predict = new VBox({
 });
 const nextQuestion = para("", `bold ${FONT}`);
 const nextFeedback = para("");
-const nextButtonRow = new HBox({
-  spacing: 8,
-  children: ([["walls", "Walls"], ["windows", "Windows"], ["air", "Air leaks"]] as const).map(([key, label]) => {
+const NEXT_KEYS = [["walls", "Walls"], ["windows", "Windows"], ["air", "Air leaks"], ["roof", "Roof"], ["foundation", "Foundation"]] as const;
+const nextButtons = NEXT_KEYS.map(([key, label]) => {
     return button(label, () => {
       nextGuessProperty.value = key;
       rec.record("predict-next", { level: levelProperty.value, guess: key, right: key === nextStepBest(currentDesign(), levelById(levelProperty.value)) });
     });
-  }),
+  });
+// Two rows so five buttons fit a 360 px screen; the second row only shows on levels with a roof or foundation (LH-9, LH-21).
+const nextButtonRow = new VBox({
+  align: "left",
+  spacing: 8,
+  children: [new HBox({ spacing: 8, children: nextButtons.slice(0, 3) }), new HBox({ spacing: 8, children: nextButtons.slice(3) })],
 });
 const nextStep = new VBox({ align: "left", spacing: 8, children: [nextQuestion, nextButtonRow, nextFeedback] });
 const par = para("", `bold ${FONT}`);
@@ -221,6 +251,11 @@ function render() {
   const level = levelById(levelProperty.value);
   const d = currentDesign();
   const r = evaluate(d, level);
+  const paths = pathsOf(level);
+  pathGroups.roof.visible = paths.includes("roof");
+  pathGroups.foundation.visible = paths.includes("foundation");
+  NEXT_KEYS.forEach(([k], i) => (nextButtons[i]!.visible = paths.includes(k)));
+  nextButtonRow.children[1]!.visible = paths.includes("roof") || paths.includes("foundation");
   const anyStep = Object.keys(nextStepSavings(d, level)).length > 0;
   setText(nextQuestion, anyStep ? NEXT_STEP_QUESTION : nextStepText(d, level, null));
   nextButtonRow.visible = anyStep;
@@ -230,23 +265,27 @@ function render() {
   setText(starsLine, starsText(r, level));
   setText(debrief, debriefText(d, level));
   setText(predictFeedback, guessProperty.value === null ? "" : predictionText(level, guessProperty.value));
-  const max = evaluate(DEFAULT_DESIGN, level).loss.total; // fixed scale per level so the target line stays put
+  const max = evaluate(startDesign(level), level).loss.total; // fixed scale per level so the target line stays put
   let x = 0;
-  (["walls", "windows", "air"] as const).forEach((k, i) => {
-    const w = (BAR_W * r.loss[k]) / max;
+  PATH_KEYS.forEach((k, i) => {
+    const w = (BAR_W * (r.loss[k] ?? 0)) / max;
     segments[i]!.setRect(x, 0, w, BAR_H);
     x += w;
   });
   targetLine.x = (BAR_W * level.target) / max;
   const f = arrowFractions(r.loss, level);
   for (const h of houseArrows) {
-    const len = ARROW_MAX * f[h.k];
+    h.node.visible = f[h.k] !== undefined;
+    const len = ARROW_MAX * (f[h.k] ?? 0.01);
     h.node.setTailAndTip(h.a.x, h.a.y, h.a.x + h.a.dx * len, h.a.y + h.a.dy * len);
   }
+  basement.visible = paths.includes("foundation");
   houseView.ariaLabel = houseViewLabel(r.loss);
+  const rows = breakdown.filter((b) => b.key === null || paths.includes(b.key));
+  for (const b of breakdown) b.row.visible = rows.includes(b);
   breakdownLines(r.loss).forEach((line, i) => {
-    breakdown[i]!.text.string = line;
-    breakdown[i]!.text.innerContent = line;
+    rows[i]!.text.string = line;
+    rows[i]!.text.innerContent = line;
   });
   status.set(outcomeText(r, level), r.outcome === "win" ? "good" : "bad", BAR_W);
 }
@@ -257,7 +296,7 @@ const { requestLayout } = mount(content, (w) => {
   controls.preferredWidth = w;
   render();
 });
-for (const p of [levelProperty, wallProperty, windowProperty, airProperty, guessProperty, nextGuessProperty] as Property<unknown>[]) {
+for (const p of [levelProperty, ...designProperties, guessProperty, nextGuessProperty] as Property<unknown>[]) {
   p.lazyLink(() => {
     render();
     requestLayout();

@@ -1,0 +1,127 @@
+// Progression levels (#20, LH-21). Expected values are hand-copied from an independent oracle of the spec's formulas.
+import { describe, expect, it } from "vitest";
+import data from "../../data/noaa-normals-1991-2020.json";
+import {
+  ALL_LEVELS, allDesigns, arrowFractions, breakdownLines, changeText, costOf, debriefText, evaluate, fewestUpgradesToWin, FOUNDATIONS,
+  houseViewLabel, LEVELS, levelById, nextStepSavings, nextStepText, parDesign, pathsOf, PROGRESSION, ROOFS, startDesign, stars, type Design,
+} from "./model";
+
+const attic = levelById("minneapolis-attic");
+const basement = levelById("denver-basement");
+
+describe("progression levels (LH-21)", () => {
+  it("come after the original five, which are unchanged", () => {
+    expect(ALL_LEVELS.map((l) => l.id)).toEqual([...LEVELS.map((l) => l.id), "minneapolis-attic", "denver-basement"]);
+    expect(PROGRESSION.map((l) => [l.label, l.name, l.budget, l.target])).toEqual([
+      ["Minneapolis: attic", "Minneapolis", 21000, 67],
+      ["Denver: basement", "Denver", 9500, 102],
+    ]);
+    expect(pathsOf(attic)).toEqual(["walls", "windows", "air", "roof"]);
+    expect(pathsOf(basement)).toEqual(["walls", "windows", "air", "roof", "foundation"]);
+    expect(pathsOf(levelById("denver"))).toEqual(["walls", "windows", "air"]);
+  });
+
+  it("use the cited climate normal of their city's station", () => {
+    for (const l of PROGRESSION) expect(l.hdd).toBe(data.stations.find((s) => s.station === l.station)!.hdd65);
+  });
+
+  it("have the spec's roof and foundation options", () => {
+    expect(ROOFS.map((o) => [o.label, o.u, o.cost])).toEqual([["R-11 (existing)", 0.08, 0], ["R-30", 0.032, 2500], ["R-49", 0.02, 4500]]);
+    expect(FOUNDATIONS.map((o) => [o.label, o.u, o.cost])).toEqual([["Uninsulated (existing)", 0.15, 0], ["R-10", 0.06, 3000], ["R-20", 0.035, 6000]]);
+  });
+
+  it("start from the existing house on every path", () => {
+    expect(startDesign(attic)).toEqual({ wall: "r7", window: "single", air: "leaky", roof: "r11" });
+    expect(startDesign(basement)).toEqual({ wall: "r7", window: "single", air: "leaky", roof: "r11", foundation: "none" });
+    expect(startDesign(levelById("denver"))).toEqual({ wall: "r7", window: "single", air: "leaky" });
+  });
+
+  it("enumerate every combination of their paths once", () => {
+    expect(new Set(allDesigns(attic).map((d) => JSON.stringify(d))).size).toBe(81);
+    expect(new Set(allDesigns(basement).map((d) => JSON.stringify(d))).size).toBe(243);
+  });
+});
+
+describe("progression scenarios", () => {
+  it("P1: existing house in Minneapolis: attic", () => {
+    const r = evaluate(startDesign(attic), attic);
+    expect(r.outcome).toBe("too-leaky");
+    expect(r.loss).toEqual({ walls: 39.8, windows: 53.3, air: 51.1, roof: 14.2, total: 158.4 });
+    expect(breakdownLines(r.loss)).toEqual([
+      "Walls: 39.8 MMBtu/yr", "Windows: 53.3 MMBtu/yr", "Air leaks: 51.1 MMBtu/yr", "Roof: 14.2 MMBtu/yr", "Total: 158.4 MMBtu/yr",
+    ]);
+    expect(houseViewLabel(r.loss)).toBe("House view: heat-loss arrows. Walls 39.8, windows 53.3, air leaks 51.1, roof 14.2 MMBtu/yr.");
+  });
+
+  it("P2: par in Minneapolis: attic", () => {
+    const d: Design = { wall: "r13", window: "double", air: "tight", roof: "r30" };
+    const r = evaluate(d, attic);
+    expect([r.outcome, r.cost, r.loss.total, stars(r, attic)]).toEqual(["win", 16500, 67, 3]);
+    expect(parDesign(attic)).toEqual(d);
+    expect(debriefText(d, attic)).toBe(
+      "Debrief: the existing house in Minneapolis loses the most heat through windows (53.3 of 158.4 MMBtu/yr). " +
+        "Your biggest remaining heat loss is windows (26.6 MMBtu/yr). " +
+        "The cheapest winning design here is R-13 walls, double pane windows, tight, 0.25 ACH air sealing and R-30 roof, for $16,500. You found it.",
+    );
+  });
+
+  it("P3: existing house in Denver: basement", () => {
+    const r = evaluate(startDesign(basement), basement);
+    expect(r.outcome).toBe("too-leaky");
+    expect(r.loss).toEqual({ walls: 31.5, windows: 42.2, air: 40.5, roof: 11.3, foundation: 16.9, total: 142.4 });
+  });
+
+  it("P4: par in Denver: basement", () => {
+    const d: Design = { wall: "r7", window: "single", air: "tight", roof: "r11", foundation: "r10" };
+    const r = evaluate(d, basement);
+    expect([r.outcome, r.cost, r.loss.total, stars(r, basement)]).toEqual(["win", 7000, 101.9, 3]);
+    expect(parDesign(basement)).toEqual(d);
+    expect(fewestUpgradesToWin(basement)).toBe(2);
+    expect(fewestUpgradesToWin(attic)).toBe(3);
+  });
+
+  it("change line, next-step answer and grammar for the new paths", () => {
+    const start = startDesign(attic);
+    expect(changeText(start, { ...start, roof: "r30" }, attic)).toBe("R-30 roof: $2,500 more, saves 8.5 MMBtu/yr: $294 per MMBtu/yr saved.");
+    expect(nextStepSavings(startDesign(basement), basement)).toEqual({ walls: 14.2, windows: 21.1, air: 20.2, roof: 6.8, foundation: 10.1 });
+    expect(nextStepText(startDesign(basement), basement, "foundation")).toBe(
+      "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2, air leaks 20.2, the roof 6.8, the foundation 10.1).",
+    );
+    const best = { wall: "r21", window: "single", air: "leaky", roof: "r49", foundation: "r20" } as Design;
+    expect(nextStepText(best, basement, "roof")).toMatch(/^Not quite: the roof is already at its best option\. /);
+    expect(nextStepText(best, basement, "walls")).toMatch(/^Not quite: walls are already at their best option\. /);
+  });
+
+  it("house-view arrows cover the level's paths only", () => {
+    expect(Object.keys(arrowFractions(evaluate(startDesign(basement), basement).loss, basement))).toEqual(["walls", "windows", "air", "roof", "foundation"]);
+    expect(Object.keys(arrowFractions(evaluate(startDesign(attic), attic).loss, attic))).toEqual(["walls", "windows", "air", "roof"]);
+  });
+});
+
+describe("progression level design (LH-5, LH-10, LH-13, LH-15 and the spec's extra rules)", () => {
+  it.each(PROGRESSION.map((l) => [l.label!, l] as const))("%s", (_n, level) => {
+    const designs = allDesigns(level);
+    const start = startDesign(level);
+    const wins = designs.filter((d) => evaluate(d, level).outcome === "win");
+    expect(evaluate(start, level).outcome).not.toBe("win");
+    expect(designs.some((d) => evaluate(d, level).outcome === "too-leaky")).toBe(true);
+    const par = Math.min(...wins.map(costOf));
+    expect(wins.filter((d) => costOf(d) === par)).toHaveLength(1);
+    expect(new Set(wins.map((d) => stars(evaluate(d, level), level)))).toEqual(new Set([1, 2, 3]));
+    expect([1, 2, 3]).toContain(fewestUpgradesToWin(level));
+    const added = pathsOf(level).at(-1)!;
+    const key = ({ roof: "roof", foundation: "foundation" } as const)[added as "roof" | "foundation"];
+    expect(parDesign(level)[key]).not.toBe(start[key]);
+    for (const d of designs) {
+      const v = Object.values(nextStepSavings(d, level));
+      if (v.length) expect(v.filter((s) => s === Math.max(...v)), JSON.stringify(d)).toHaveLength(1);
+    }
+    for (const d of [start, ...wins]) {
+      const loss = evaluate(d, level).loss as Record<string, number>;
+      const v = pathsOf(level).map((p) => loss[p]!);
+      expect(v.filter((x) => x === Math.max(...v)), JSON.stringify(d)).toHaveLength(1);
+      const [shown, total] = [breakdownLines(evaluate(d, level).loss).slice(0, -1), loss.total!];
+      expect(Math.round(shown.reduce((s, l) => s + Number(l.match(/[\d.]+/)![0]), 0) * 10)).toBe(Math.round(total * 10));
+    }
+  });
+});
