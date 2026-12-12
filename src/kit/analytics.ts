@@ -1,8 +1,9 @@
 // Opt-in learning record (#18), shared by every game. Off by default; kept in memory on this device only; the
+import { KT } from "./strings";
 // player can download it as JSON. Nothing is sent anywhere. What is recorded: docs/analytics.md.
 
-export const OPT_IN_LABEL = "Record my choices on this device (nothing is sent anywhere)";
-export const DOWNLOAD_LABEL = "Download my record";
+export const OPT_IN_LABEL = KT.optIn;
+export const DOWNLOAD_LABEL = KT.download;
 /** Bounded so a very long session can't exhaust memory; later events are not recorded. */
 export const MAX_EVENTS = 5000;
 

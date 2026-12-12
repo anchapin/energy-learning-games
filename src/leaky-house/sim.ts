@@ -14,6 +14,7 @@ import {
   type AirId, type Design, type LevelId, type WallId, type WindowId,
 } from "./model";
 import { cueFor, playCue, soundOnByDefault } from "./sound";
+import { T } from "./strings";
 
 const SMALL = "14px system-ui, sans-serif";
 const COLORS = { walls: "#b45309", windows: "#2563eb", air: "#15803d", roof: "#7c3aed", foundation: "#be185d", ink: INK, muted: MUTED };
@@ -102,16 +103,16 @@ for (const p of [levelProperty, ...designProperties] as Property<string>[]) {
     });
   });
 }
-const soundToggle = new Checkbox(soundProperty, new Text("Sound", { font: FONT, fill: COLORS.ink }), {
-  accessibleName: "Sound",
+const soundToggle = new Checkbox(soundProperty, new Text(T.ui.sound, { font: FONT, fill: COLORS.ink }), {
+  accessibleName: T.ui.sound,
   positionInPDOM: true,
 });
 
 // Roof and foundation groups show only on levels with those paths (LH-21).
 const pathGroups = {
-  roof: group("Roof", roofProperty, ROOFS),
-  foundation: group("Foundation", foundationProperty, FOUNDATIONS),
-  system: group("System", systemProperty, SYSTEMS),
+  roof: group(T.ui.groups.roof, roofProperty, ROOFS),
+  foundation: group(T.ui.groups.foundation, foundationProperty, FOUNDATIONS),
+  system: group(T.ui.groups.system, systemProperty, SYSTEMS),
 };
 // Groups wrap onto new rows on narrow screens (LH-9).
 const controls = new FlowBox({
@@ -122,10 +123,10 @@ const controls = new FlowBox({
   align: "top",
   justify: "left",
   children: [
-    group("Level", levelProperty, ALL_LEVELS.map((l) => ({ id: l.id as LevelId, label: l.label ?? l.name }))),
-    group("Walls", wallProperty, WALLS),
-    group("Windows", windowProperty, WINDOWS),
-    group("Air sealing", airProperty, AIR_SEALING),
+    group(T.ui.groups.level, levelProperty, ALL_LEVELS.map((l) => ({ id: l.id as LevelId, label: l.label ?? l.name }))),
+    group(T.ui.groups.walls, wallProperty, WALLS),
+    group(T.ui.groups.windows, windowProperty, WINDOWS),
+    group(T.ui.groups.air, airProperty, AIR_SEALING),
     pathGroups.roof,
     pathGroups.foundation,
     pathGroups.system,
@@ -181,7 +182,7 @@ breakdown.forEach((b) => (b.row = new HBox({ spacing: 8, children: [b.swatch, b.
 
 // LH-13: predict before playing; never required.
 const predictButtons = [1, 2, 3].map((n) => {
-  const label = `${n} upgrade${n === 1 ? "" : "s"}`;
+  const label = T.upgrades(n);
   return button(label, () => {
     guessProperty.value = n;
     rec.record("predict", { level: levelProperty.value, guess: n, right: n === fewestUpgradesToWin(levelById(levelProperty.value)) });
@@ -195,7 +196,7 @@ const predict = new VBox({
 });
 const nextQuestion = para("", `bold ${FONT}`);
 const nextFeedback = para("");
-const NEXT_KEYS = [["walls", "Walls"], ["windows", "Windows"], ["air", "Air leaks"], ["roof", "Roof"], ["foundation", "Foundation"]] as const;
+const NEXT_KEYS = (["walls", "windows", "air", "roof", "foundation"] as const).map((k) => [k, T.paths[k].title] as const);
 const nextButtons = NEXT_KEYS.map(([key, label]) => {
     return button(label, () => {
       nextGuessProperty.value = key;
@@ -225,7 +226,7 @@ const content = new VBox({
       align: "left",
       spacing: 16,
       children: [
-        para("Leaky House", `bold 30px system-ui, sans-serif`, COLORS.ink, "h1"),
+        para(T.ui.title, `bold 30px system-ui, sans-serif`, COLORS.ink, "h1"),
         new VBox({
           align: "left",
           children: [
@@ -234,7 +235,7 @@ const content = new VBox({
         }),
         soundToggle,
         ...(ANALYTICS_ENABLED ? [optInControls(rec, "leaky-house-record.json", () => requestLayout())] : []),
-        para("Terms", `bold ${FONT}`, COLORS.ink, "h2"),
+        para(T.ui.terms, `bold ${FONT}`, COLORS.ink, "h2"),
         new VBox({ tagName: "ul", align: "left", spacing: 4, children: [...GLOSSARY, ...MORE_TERMS].map((g) => para(g, SMALL, COLORS.ink, "li")) }),
         predict,
         nextStep,
@@ -242,23 +243,23 @@ const content = new VBox({
         controls,
         bar,
         new VBox({ align: "left", spacing: 4, children: breakdown.map((b) => b.row) }),
-        para("The black line on the bar is the target.", SMALL, COLORS.muted),
+        para(T.ui.barNote, SMALL, COLORS.muted),
         houseView,
         change,
         status.node,
         starsLine,
         debrief,
-        para("Money and carbon", `bold ${FONT}`, COLORS.ink, "h2"),
+        para(T.ui.moneyTitle, `bold ${FONT}`, COLORS.ink, "h2"),
         new VBox({ align: "left", spacing: 4, children: moneyRows }),
         para(MONEY_NOTE, TINY, COLORS.muted),
-        new RichText('<a href="{{sources}}">Price and emission sources</a>', {
+        new RichText(`<a href="{{sources}}">${T.ui.moneySources}</a>`, {
           font: TINY,
           links: { sources: MONEY_SOURCES_URL },
           linkFill: "#1d4ed8",
           tagName: "p",
         }),
         disclaimer,
-        new RichText('<a href="{{sources}}">Data sources</a>', {
+        new RichText(`<a href="{{sources}}">${T.ui.dataSources}</a>`, {
           font: TINY,
           links: { sources: DATA_SOURCES_URL },
           linkFill: "#1d4ed8",

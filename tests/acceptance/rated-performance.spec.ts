@@ -96,7 +96,7 @@ for (const build of BUILDS) {
       await keyboardPress(page, "Next input");
       await expect(text(page, "Baseline rules: 4 of 6 right.")).toBeVisible();
       await expect(text(page, "Input 6 of 6: Plug and process loads. What does the baseline model use?")).toBeVisible();
-      // Pointer last: the SceneryStack build ignores a key press that follows pointer clicks within about a second.
+      // Pointer last: the SceneryStack build drops a key press within ~100 ms of a pointer click (faster than a person).
       if (build.canvas) await clickAt(page, "button", "Same as proposed");
       else await page.getByRole("button", { name: "Same as proposed", exact: true }).click();
       await expect(text(page, "Right: plug and process loads are unregulated, so both models use the same value, whatever the design.")).toBeVisible();

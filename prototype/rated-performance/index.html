@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Rated Performance (prototype)</title>
+    <title></title>
     <style>
       .groups { display: flex; flex-wrap: wrap; gap: 1.5rem; }
       [role="radiogroup"] { display: flex; flex-direction: column; gap: 0.25rem; }
@@ -13,15 +13,15 @@
     </style>
   </head>
   <body>
-    <h1>Rated Performance</h1>
+    <h1 id="title"></h1>
     <p id="intro"></p>
-    <h2>Part 1: set up the baseline</h2>
+    <h2 id="part1"></h2>
     <p id="quiz-prompt" aria-live="polite"></p>
     <div id="quiz-buttons"></div>
     <p id="quiz-feedback" aria-live="polite"></p>
     <p id="quiz-score" aria-live="polite"></p>
     <div id="quiz-next"></div>
-    <h2>Part 2: design to earn points</h2>
+    <h2 id="part2"></h2>
     <div class="groups" id="groups"></div>
     <p role="status" id="status"></p>
     <p id="baseline" aria-live="polite"></p>
