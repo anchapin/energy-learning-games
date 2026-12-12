@@ -52,6 +52,14 @@ const GAMES = [
     after: /^Energía \$2,598\. Demanda en horas pico \$741 \(49\.4 kW a las 18:00\)\. Demanda máxima del día \$247 \(49\.4 kW a las 18:00\)\. Factura mensual \$3,586\. Todavía no es la factura más baja\.$/,
   },
   {
+    path: "setback-showdown/",
+    en: "Setback Showdown",
+    es: "Duelo de termostatos",
+    status: /^Factura de gas de enero \$145, igual que sin reducción\. Horas frías con la familia despierta: 0\.0\. Todavía no es la factura más baja sin horas frías\.$/,
+    choose: { role: "radio" as const, name: "Bomba de calor con resistencias de respaldo" },
+    after: /^Factura de electricidad de enero \$254, igual que sin reducción\. Horas frías con la familia despierta: 0\.0\. Resistencias encendidas 0\.0 horas\. Todavía no es la factura más baja sin horas frías\.$/,
+  },
+  {
     path: "portfolio-standard/",
     en: "Portfolio Standard",
     es: "Estándar de cartera",
@@ -134,7 +142,7 @@ for (const game of GAMES) {
       });
 
       test("L-3 switching language asks before dropping an unsaved record (regression)", async ({ page }) => {
-        test.skip(game.path === "rated-performance/" || game.path === "retrofit-plan/" || game.path === "portfolio-standard/" || game.path === "balance-point/" || game.path === "peak-shaver/", "this game has no record");
+        test.skip(game.path === "rated-performance/" || game.path === "retrofit-plan/" || game.path === "portfolio-standard/" || game.path === "balance-point/" || game.path === "peak-shaver/" || game.path === "setback-showdown/", "this game has no record");
         await page.goto(`${build.dir}${game.path}`);
         await expect(page.getByRole("status")).not.toBeEmpty();
         const box = page.getByRole("checkbox", { name: "Record my choices on this device (nothing is sent anywhere)", exact: true });

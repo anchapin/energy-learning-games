@@ -21,6 +21,8 @@ export default defineConfig({
         "balance-point-sim": resolve(__dirname, "sim/balance-point/index.html"),
         "peak-shaver-prototype": resolve(__dirname, "prototype/peak-shaver/index.html"),
         "peak-shaver-sim": resolve(__dirname, "sim/peak-shaver/index.html"),
+        "setback-showdown-prototype": resolve(__dirname, "prototype/setback-showdown/index.html"),
+        "setback-showdown-sim": resolve(__dirname, "sim/setback-showdown/index.html"),
       },
     },
   },
