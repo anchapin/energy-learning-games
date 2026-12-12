@@ -1,0 +1,67 @@
+// SceneryStack build of Fast or Right?. Every number and sentence comes from the shared model (FR-9).
+import { FlowBox, VBox } from "scenerystack/scenery";
+import { button, createStatus, live, mount, MUTED, para, setText, TINY } from "../kit/sim";
+import {
+  CHOICES, choose, debriefText, DISCLAIMER, finalText, INTRO, isFinished, next, questionText, resultText, resultTone,
+  ROUNDS, scoreText, START, TRAINING_TEXT, type State,
+} from "./model";
+
+let state: State = START;
+let width = 0;
+
+const question = para("", "bold 16px system-ui, sans-serif");
+const score = para("");
+const final = para("", "bold 16px system-ui, sans-serif");
+const debrief = para("");
+live(question, score, final, debrief);
+const status = createStatus();
+
+const choiceButtons = CHOICES.map((c) => button(c.label, () => update(choose(state, c.id))));
+// Groups wrap onto new rows on narrow screens (FR-8).
+const choices = new FlowBox({ orientation: "horizontal", wrap: true, spacing: 8, lineSpacing: 8, justify: "left", children: choiceButtons });
+const nextButton = button("Next question", () => update(next(state)));
+const againButton = button("Play again", () => update(START));
+
+const content = new VBox({
+  align: "left",
+  spacing: 16,
+  children: [
+    para("Fast or Right?", "bold 30px system-ui, sans-serif", undefined, "h1"),
+    para(INTRO),
+    para(TRAINING_TEXT),
+    question,
+    choices,
+    status.node,
+    score,
+    final,
+    debrief,
+    nextButton,
+    againButton,
+    para(DISCLAIMER, TINY, MUTED),
+  ],
+});
+
+function render() {
+  const r = ROUNDS[state.roundIndex]!;
+  const answered = state.answered;
+  setText(question, questionText(state.roundIndex));
+  for (const b of choiceButtons) b.enabled = answered === null;
+  if (answered) status.set(resultText(answered, r), resultTone(answered, r), width);
+  else status.set("Choose how to answer this question.", "neutral", width);
+  setText(score, scoreText(state.score));
+  setText(final, isFinished(state) ? finalText(state.score) : "");
+  setText(debrief, isFinished(state) ? debriefText() : "");
+  nextButton.visible = answered !== null && !isFinished(state);
+  againButton.visible = isFinished(state);
+}
+
+const { requestLayout } = mount(content, (w) => {
+  width = w;
+  choices.preferredWidth = w;
+  render();
+});
+function update(s: State) {
+  state = s;
+  render();
+  requestLayout();
+}

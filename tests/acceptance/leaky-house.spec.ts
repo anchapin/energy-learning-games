@@ -1,5 +1,6 @@
 // Acceptance suite for specs/leaky-house.md. Every build must pass it through its driver.
 import { expect, test, type Page } from "@playwright/test";
+import { clickAt, keyboardPress } from "./kit";
 import {
   AIR_SEALING,
   DATA_SOURCES_URL,
@@ -31,16 +32,6 @@ type Driver = {
   pointerPress(page: Page, label: string): Promise<void>;
 };
 
-/** Real keyboard: Tab until the button has focus, then Enter. */
-const keyboardPress = async (page: Page, label: string) => {
-  const button = page.getByRole("button", { name: label, exact: true });
-  for (let i = 0; !(await button.evaluate((b) => b === document.activeElement)); i++) {
-    if (i > 40) throw new Error(`Tab never reached the button "${label}"`);
-    await page.keyboard.press("Tab");
-  }
-  await page.keyboard.press("Enter");
-};
-
 const radio = (page: Page, name: string) => page.getByRole("radio", { name, exact: true });
 
 /** Real keyboard navigation: Tab until focus is inside the option's group, then arrow keys until it is checked. */
@@ -55,22 +46,6 @@ const keyboardChoose = async (page: Page, label: string) => {
     if (i > 5) throw new Error(`Arrow keys never checked "${label}"`);
     await page.keyboard.press("ArrowDown");
   }
-};
-
-/**
- * Real pointer click at the centre of the accessible element. In the SceneryStack build that element is
- * positioned over the drawn control (positionInPDOM) and ignores the pointer, so the click lands on the canvas.
- */
-const clickAt = async (page: Page, role: "radio" | "button" | "checkbox", label: string) => {
-  const el = page.getByRole(role, { name: label, exact: true });
-  await el.scrollIntoViewIfNeeded();
-  const box = await el.boundingBox();
-  if (!box) throw new Error(`no visible ${role}: ${label}`);
-  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-  const vp = page.viewportSize()!;
-  // A real pointer can only click inside the viewport; an off-screen point means the overlay lost its control.
-  if (x < 0 || y < 0 || x >= vp.width || y >= vp.height) throw new Error(`${label} is at (${x}, ${y}), outside the viewport`);
-  await page.mouse.click(x, y);
 };
 
 export const DRIVERS: Driver[] = [
