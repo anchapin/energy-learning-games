@@ -9,14 +9,14 @@ const BUILDS = [
 
 // Hand-written oracle from the spec's scenario table (not computed by the model).
 const S1 =
-  "Energy $2,756. On-peak demand $1,041 (69.4 kW at 18:00). Facilities demand $347 (69.4 kW at 18:00). Monthly bill $4,144. Not yet the lowest bill.";
+  "Energy $2,756. On-peak demand $1,041 (69.4 kW at 18:00). Maximum demand $347 (69.4 kW at 18:00). Monthly bill $4,144. Not yet the lowest bill.";
 const S2 =
-  "Energy $1,902. On-peak demand $165 (11.0 kW at 16:00). Facilities demand $176 (35.1 kW at 05:00). Monthly bill $2,243. Lowest bill: you found it.";
+  "Energy $1,902. On-peak demand $165 (11.0 kW at 16:00). Maximum demand $176 (35.1 kW at 05:00). Monthly bill $2,243. Lowest bill: you found it.";
 const S3 =
-  "Energy $1,902. On-peak demand $240 (16.0 kW at 18:00). Facilities demand $176 (35.1 kW at 05:00). Monthly bill $2,318. Not yet the lowest bill.";
+  "Energy $1,902. On-peak demand $240 (16.0 kW at 18:00). Maximum demand $176 (35.1 kW at 05:00). Monthly bill $2,318. Not yet the lowest bill.";
 const NOT_FULL = "The vans are not full by 07:00. Choose a faster charger or an earlier start.";
 const LESSON =
-  "Move what can wait out of 16:00–21:00, and don't stack it: charge the vans slowly and run the process after they finish. Then aim the battery at the highest hours, not at the clock. Each demand charge is set by a single hour, so one stacked hour costs all month.";
+  "Move what can wait out of 16:00–21:00, and spread it so no hour piles up: charge the vans slowly and run the process in the quietest hours. Then let the battery flatten the on-peak window instead of running on a clock. Each demand charge is set by a single hour, so one piled-up hour costs all month.";
 
 for (const build of BUILDS) {
   test.describe(build.name, () => {
@@ -62,7 +62,7 @@ for (const build of BUILDS) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       await expectControlsOnScreen(page, 360);
       await pick(page, "Flatten 16:00–21:00");
-      await expect(page.getByRole("status")).toHaveText(/^Energy \$2,603\. On-peak demand \$741 \(49\.4 kW at 18:00\)\./);
+      await expect(page.getByRole("status")).toHaveText(/^Energy \$2,598\. On-peak demand \$741 \(49\.4 kW at 18:00\)\./);
     });
   });
 }

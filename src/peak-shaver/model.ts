@@ -42,7 +42,7 @@ function vans(start: number, rate: number): number[] | null {
 function battery(load: number[], mode: Plan["battery"]): number[] {
   const g = [...load];
   if (mode === "none") return g;
-  for (const h of CHARGE_H) g[h]! += B_KWH / RT / CHARGE_H.length;
+  const before = ON.reduce((s, h) => s + g[h]!, 0);
   if (mode === "clock") {
     let soc = B_KWH;
     for (const h of ON) {
@@ -50,8 +50,13 @@ function battery(load: number[], mode: Plan["battery"]): number[] {
       g[h]! -= d;
       soc -= d;
     }
-    return g;
-  }
+  } else shave(g);
+  const used = before - ON.reduce((s, h) => s + g[h]!, 0);
+  for (const h of CHARGE_H) g[h]! += used / RT / CHARGE_H.length; // refill only what was used, evenly overnight
+  return g;
+}
+
+function shave(g: number[]): void {
   // shave: the lowest level L with the energy above L within the battery and every hour's cut within its power
   let lo = 0;
   let hi = Math.max(...ON.map((h) => g[h]!));
@@ -62,7 +67,6 @@ function battery(load: number[], mode: Plan["battery"]): number[] {
     else lo = L;
   }
   for (const h of ON) g[h] = Math.min(g[h]!, hi);
-  return g;
 }
 
 export type Result = { grid: number[]; energy: number; onKw: number; onAt: number; onCharge: number; facKw: number; facAt: number; facCharge: number; bill: number };

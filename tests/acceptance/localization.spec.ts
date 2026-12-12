@@ -42,12 +42,14 @@ const GAMES = [
     status: /^Punto de equilibrio 23\.7°F\. Horas frías en 25 años: 36,511\. Año promedio: 7,930 kWh, \$1,225\. Costo a 15 años \$29,375\. Todavía no es el menor costo sin horas frías\.$/,
     choose: { role: "radio" as const, name: "10 kW ($1,500)" },
     after: /^Punto de equilibrio 23\.7°F\. Horas frías en 25 años: 2\. Año promedio: 11,281 kWh, \$1,743\. Costo a 15 años \$38,645\. Todavía no es el menor costo sin horas frías\.$/,
+  },
+  {
     path: "peak-shaver/",
     en: "Peak Shaver",
     es: "Recorta el pico",
     status: /^Energía \$2,756\. Demanda en horas pico \$1,041 \(69\.4 kW a las 18:00\)\. Demanda máxima del día \$347 \(69\.4 kW a las 18:00\)\. Factura mensual \$4,144\. Todavía no es la factura más baja\.$/,
     choose: { role: "radio" as const, name: "Aplanar 16:00–21:00" },
-    after: /^Energía \$2,603\. Demanda en horas pico \$741 \(49\.4 kW a las 18:00\)\. Demanda máxima del día \$247 \(49\.4 kW a las 18:00\)\. Factura mensual \$3,591\. Todavía no es la factura más baja\.$/,
+    after: /^Energía \$2,598\. Demanda en horas pico \$741 \(49\.4 kW a las 18:00\)\. Demanda máxima del día \$247 \(49\.4 kW a las 18:00\)\. Factura mensual \$3,586\. Todavía no es la factura más baja\.$/,
   },
   {
     path: "portfolio-standard/",
