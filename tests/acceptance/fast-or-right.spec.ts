@@ -1,6 +1,6 @@
 // Acceptance suite for specs/fast-or-right.md. Both builds must pass it; input is real keyboard or real pointer.
 import { expect, test, type Page } from "@playwright/test";
-import { clickAt, keyboardPress, optInAndDownload } from "./kit";
+import { clickAt, keyboardPress, optInAndDownload, rightMarginInk } from "./kit";
 
 const BUILDS = [
   { name: "prototype", path: "prototype/fast-or-right/" },
@@ -116,6 +116,10 @@ for (const build of BUILDS) {
         "Full simulation: 16.1 MMBtu/yr. Exact, but slow: +4 points. The surrogate would have said 16.2 MMBtu/yr, 0.6% off, within 10%.",
       );
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      const record = page.getByRole("checkbox", { name: /^Record my choices/ });
+      await record.focus();
+      await page.keyboard.press("Space");
+      await expect.poll(() => rightMarginInk(page)).toBe(0);
     });
   });
 }

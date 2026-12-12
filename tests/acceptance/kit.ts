@@ -53,3 +53,21 @@ export async function optInAndDownload(page: Page, play: () => Promise<void>): P
   await expect(page.getByRole("button", { name: "Download my record", exact: true })).toHaveCount(0);
   return record;
 }
+
+/**
+ * Ink drawn in the right page margin of every canvas (0 when nothing overflows). Canvas content that is wider than
+ * the layout is clipped at the canvas edge without scrolling, so a scrollWidth check can't see it; this can.
+ */
+export const rightMarginInk = (page: Page, marginCss = 16): Promise<number> =>
+  page.evaluate((margin) => {
+    let ink = 0;
+    for (const c of document.querySelectorAll("canvas")) {
+      const ctx = c.getContext("2d");
+      const scale = c.width / c.getBoundingClientRect().width || 1;
+      const x0 = Math.floor(c.width - (margin - 2) * scale);
+      if (!ctx || x0 >= c.width || c.height === 0) continue;
+      const data = ctx.getImageData(x0, 0, c.width - x0, c.height).data;
+      for (let i = 3; i < data.length; i += 4) if (data[i]! > 0) ink++;
+    }
+    return ink;
+  }, marginCss);
