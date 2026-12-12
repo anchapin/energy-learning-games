@@ -17,6 +17,8 @@ export default defineConfig({
         "retrofit-plan-sim": resolve(__dirname, "sim/retrofit-plan/index.html"),
         "portfolio-standard-prototype": resolve(__dirname, "prototype/portfolio-standard/index.html"),
         "portfolio-standard-sim": resolve(__dirname, "sim/portfolio-standard/index.html"),
+        "balance-point-prototype": resolve(__dirname, "prototype/balance-point/index.html"),
+        "balance-point-sim": resolve(__dirname, "sim/balance-point/index.html"),
       },
     },
   },

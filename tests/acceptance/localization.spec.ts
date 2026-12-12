@@ -36,6 +36,14 @@ const GAMES = [
     after: /^Año 1 de 3\. Dinero disponible: \$2,000\. Factura con las mejoras de este año: \$1,277 al año\.$/,
   },
   {
+    path: "balance-point/",
+    en: "Balance Point",
+    es: "Punto de equilibrio",
+    status: /^Punto de equilibrio 23\.7°F\. Año frío: 3,166 horas frías\. Año normal: 8,562 kWh, \$1,323 al año\. Costo a 15 años \$30,845\. Todavía no es el menor costo sin horas frías\.$/,
+    choose: { role: "radio" as const, name: "10 kW ($1,500)" },
+    after: /^Punto de equilibrio 23\.7°F\. Año frío: 0 horas frías\. Año normal: 10,346 kWh, \$1,598 al año\. Costo a 15 años \$36,470\. Todavía no es el menor costo sin horas frías\.$/,
+  },
+  {
     path: "portfolio-standard/",
     en: "Portfolio Standard",
     es: "Estándar de cartera",
@@ -118,7 +126,7 @@ for (const game of GAMES) {
       });
 
       test("L-3 switching language asks before dropping an unsaved record (regression)", async ({ page }) => {
-        test.skip(game.path === "rated-performance/" || game.path === "retrofit-plan/" || game.path === "portfolio-standard/", "this game has no record");
+        test.skip(game.path === "rated-performance/" || game.path === "retrofit-plan/" || game.path === "portfolio-standard/" || game.path === "balance-point/", "this game has no record");
         await page.goto(`${build.dir}${game.path}`);
         await expect(page.getByRole("status")).not.toBeEmpty();
         const box = page.getByRole("checkbox", { name: "Record my choices on this device (nothing is sent anywhere)", exact: true });

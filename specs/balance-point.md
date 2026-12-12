@@ -25,13 +25,13 @@ The bill is the normal year's kWh × price, held flat for 15 years with no disco
 
 ## Lesson (unit-tested)
 
-Of the 20 designs, 15 have no cold hours. The cheapest over 15 years is **30,000 Btu/h with 10 kW backup: $35,575**, balance point 16.1°F.
+Of the 20 designs, 13 have no cold hours. The cheapest over 15 years is **30,000 Btu/h with 10 kW backup: $35,575**, balance point 16.1°F.
 
 - **Undersized:** the 24,000 Btu/h unit leans on resistance heat. Its bill is $1,598 a year against $1,455.
 - **Oversized:** bigger units cost more and barely lower the bill. The 36,000 unit's bill is $1,446. The 42,000 and 48,000 units cycle in mild weather and use *more* energy, $1,451 and $1,457 a year.
 - **Backup:** each heat pump needs just enough backup to cover the cold year. More backup changes nothing but the cost.
 
-Lesson text: "Size the heat pump to carry the house down to a balance point in the teens and let a little backup cover the coldest hours. A smaller unit runs on resistance heat; a bigger one costs more and cycles in mild weather, so it saves almost nothing."
+Lesson text: "Size the heat pump to carry the house down to a balance point between 10 and 20°F and let a little backup cover the coldest hours. A smaller unit runs on resistance heat; a bigger one costs more and cycles in mild weather, so it saves almost nothing."
 
 ## BP-1 Play
 
