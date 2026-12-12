@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const GAMES = ["leaky-house", "fast-or-right", "rated-performance", "retrofit-plan", "portfolio-standard", "balance-point"];
+const GAMES = ["leaky-house", "fast-or-right", "rated-performance", "retrofit-plan", "portfolio-standard", "balance-point", "peak-shaver"];
 const CODE = [...GAMES.flatMap((g) => ["model", "sim", "prototype"].map((f) => `src/${g}/${f}.ts`)), "src/kit/sim.ts", "src/kit/dom.ts", "src/kit/analytics.ts"];
 const PAGES = GAMES.flatMap((g) => [`prototype/${g}/index.html`, `sim/${g}/index.html`]);
 
