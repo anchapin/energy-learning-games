@@ -5,10 +5,11 @@ import { Shape } from "scenerystack/kite";
 import { Vector2 } from "scenerystack/dot";
 import { ArrowNode } from "scenerystack/scenery-phet";
 import { Checkbox, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
-import { button, createStatus, FONT, INK, live, MAX_WIDTH, mount, MUTED, para, setText, TINY } from "../kit/sim";
+import { button, createStatus, FONT, INK, live, MAX_WIDTH, mount, MUTED, optInControls, para, setText, TINY } from "../kit/sim";
+import { ANALYTICS_ENABLED, createRecorder } from "../kit/analytics";
 import {
   AIR_SEALING, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, houseViewLabel, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS,
-  levelById, NEXT_STEP_QUESTION, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS,
+  fewestUpgradesToWin, levelById, NEXT_STEP_QUESTION, nextStepBest, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS,
   type AirId, type Design, type LevelId, type WallId, type WindowId,
 } from "./model";
 import { cueFor, playCue, soundOnByDefault } from "./sound";
@@ -61,6 +62,7 @@ const group = <T extends string>(name: string, property: Property<T>, options: r
 };
 
 // Sound (LH-19): one cue per choice; a level switch sets several properties, so batch them in a microtask.
+const rec = createRecorder("leaky-house"); // opt-in, local only (LH-20, docs/analytics.md)
 const soundProperty = new Property(soundOnByDefault(matchMedia("(prefers-reduced-motion: reduce)").matches));
 const outcomeNow = () => evaluate(currentDesign(), levelById(levelProperty.value)).outcome;
 let cuedOutcome = outcomeNow();
@@ -73,6 +75,9 @@ for (const p of [levelProperty, wallProperty, windowProperty, airProperty] as Pr
       cuePending = false;
       const now = outcomeNow();
       if (soundProperty.value) playCue(cueFor(cuedOutcome, now));
+      const d = currentDesign();
+      const res = evaluate(d, levelById(levelProperty.value));
+      rec.record("choose", { level: levelProperty.value, wall: d.wall, window: d.window, air: d.air, outcome: res.outcome, load: res.loss.total, cost: res.cost });
       cuedOutcome = now;
     });
   });
@@ -142,7 +147,10 @@ breakdown.forEach((b) => (b.row = new HBox({ spacing: 8, children: [b.swatch, b.
 // LH-13: predict before playing; never required.
 const predictButtons = [1, 2, 3].map((n) => {
   const label = `${n} upgrade${n === 1 ? "" : "s"}`;
-  return button(label, () => (guessProperty.value = n));
+  return button(label, () => {
+    guessProperty.value = n;
+    rec.record("predict", { level: levelProperty.value, guess: n, right: n === fewestUpgradesToWin(levelById(levelProperty.value)) });
+  });
 });
 const predictFeedback = para("");
 const predict = new VBox({
@@ -155,7 +163,10 @@ const nextFeedback = para("");
 const nextButtonRow = new HBox({
   spacing: 8,
   children: ([["walls", "Walls"], ["windows", "Windows"], ["air", "Air leaks"]] as const).map(([key, label]) => {
-    return button(label, () => (nextGuessProperty.value = key));
+    return button(label, () => {
+      nextGuessProperty.value = key;
+      rec.record("predict-next", { level: levelProperty.value, guess: key, right: key === nextStepBest(currentDesign(), levelById(levelProperty.value)) });
+    });
   }),
 });
 const nextStep = new VBox({ align: "left", spacing: 8, children: [nextQuestion, nextButtonRow, nextFeedback] });
@@ -181,6 +192,7 @@ const content = new VBox({
           ],
         }),
         soundToggle,
+        ...(ANALYTICS_ENABLED ? [optInControls(rec, "leaky-house-record.json", () => requestLayout())] : []),
         para("Terms", `bold ${FONT}`, COLORS.ink, "h2"),
         new VBox({ tagName: "ul", align: "left", spacing: 4, children: GLOSSARY.map((g) => para(g, SMALL, COLORS.ink, "li")) }),
         predict,

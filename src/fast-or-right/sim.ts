@@ -1,12 +1,20 @@
 // SceneryStack build of Fast or Right?. Every number and sentence comes from the shared model (FR-9).
 import { FlowBox, VBox } from "scenerystack/scenery";
-import { button, createStatus, live, mount, MUTED, para, setText, TINY } from "../kit/sim";
+import { button, createStatus, live, mount, MUTED, optInControls, para, setText, TINY } from "../kit/sim";
+import { ANALYTICS_ENABLED, createRecorder } from "../kit/analytics";
 import {
-  CHOICES, choose, debriefText, DISCLAIMER, finalText, INTRO, isFinished, next, questionText, resultText, resultTone,
-  ROUNDS, scoreText, START, TRAINING_TEXT, type State,
+  CHOICES, choose, points, debriefText, DISCLAIMER, finalText, INTRO, isFinished, next, questionText, resultText, resultTone,
+  ROUNDS, scoreText, START, TRAINING_TEXT, type ChoiceId, type State,
 } from "./model";
 
 let state: State = START;
+const rec = createRecorder("fast-or-right"); // opt-in, local only (FR-10, docs/analytics.md)
+function answer(c: ChoiceId) {
+  if (state.answered) return;
+  const r = ROUNDS[state.roundIndex]!;
+  update(choose(state, c));
+  rec.record("answer", { round: state.roundIndex + 1, r, choice: c, points: points(c, r), score: state.score });
+}
 let width = 0;
 
 const question = para("", "bold 16px system-ui, sans-serif");
@@ -16,11 +24,14 @@ const debrief = para("");
 live(question, score, final, debrief);
 const status = createStatus();
 
-const choiceButtons = CHOICES.map((c) => button(c.label, () => update(choose(state, c.id))));
+const choiceButtons = CHOICES.map((c) => button(c.label, () => answer(c.id)));
 // Groups wrap onto new rows on narrow screens (FR-8).
 const choices = new FlowBox({ orientation: "horizontal", wrap: true, spacing: 8, lineSpacing: 8, justify: "left", children: choiceButtons });
 const nextButton = button("Next question", () => update(next(state)));
-const againButton = button("Play again", () => update(START));
+const againButton = button("Play again", () => {
+  rec.record("restart", { finalScore: state.score });
+  update(START);
+});
 
 const content = new VBox({
   align: "left",
@@ -37,6 +48,7 @@ const content = new VBox({
     debrief,
     nextButton,
     againButton,
+    ...(ANALYTICS_ENABLED ? [optInControls(rec, "fast-or-right-record.json", () => requestLayout())] : []),
     para(DISCLAIMER, TINY, MUTED),
   ],
 });

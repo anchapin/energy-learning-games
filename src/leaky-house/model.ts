@@ -224,6 +224,12 @@ export function nextStepSavings(d: Design, level: Level): Partial<Record<PathKey
 
 export const NEXT_STEP_QUESTION = "Predict before your next upgrade: one step up on which path shrinks its heat loss most?";
 
+/** The path whose one-step upgrade saves most, or null when every path is at its best. */
+export function nextStepBest(d: Design, level: Level): PathKey | null {
+  const entries = Object.entries(nextStepSavings(d, level)) as [PathKey, number][];
+  return entries.length ? entries.reduce((a, b) => (b[1] > a[1] ? b : a))[0] : null;
+}
+
 /** Reveal for a guess; guess null only asks whether the question still applies. */
 export function nextStepText(d: Design, level: Level, guess: PathKey | null): string {
   const entries = Object.entries(nextStepSavings(d, level)) as [PathKey, number][];

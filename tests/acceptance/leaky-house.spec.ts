@@ -1,6 +1,6 @@
 // Acceptance suite for specs/leaky-house.md. Every build must pass it through its driver.
 import { expect, test, type Page } from "@playwright/test";
-import { clickAt, keyboardPress } from "./kit";
+import { clickAt, keyboardPress, optInAndDownload } from "./kit";
 import {
   AIR_SEALING,
   DATA_SOURCES_URL,
@@ -328,6 +328,18 @@ for (const driver of DRIVERS) {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.reload();
       await expect(page.getByRole("checkbox", { name: "Sound", exact: true })).not.toBeChecked();
+    });
+
+    test("LH-20 opt-in record: off by default, local only, downloadable", async ({ page }) => {
+      const record = await optInAndDownload(page, async () => {
+        await driver.keyboardChoose(page, "R-13");
+        await keyboardPress(page, "2 upgrades");
+      });
+      expect(record.game).toBe("leaky-house");
+      expect(record.events.map((e) => [e.event, e.detail])).toEqual([
+        ["choose", { level: "denver", wall: "r13", window: "single", air: "leaky", outcome: "too-leaky", load: 100, cost: 4000 }],
+        ["predict", { level: "denver", guess: 2, right: true }],
+      ]);
     });
 
     test("LH-7 states the simplifications", async ({ page }) => {

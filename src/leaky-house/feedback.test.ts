@@ -23,6 +23,7 @@ import {
   stars,
   starsText,
   NEXT_STEP_QUESTION,
+  nextStepBest,
   nextStepSavings,
   nextStepText,
   WALLS,
@@ -217,6 +218,12 @@ describe("predict the next upgrade (LH-15, #7)", () => {
   ] as const)("%s: from the start, one step on %s saves most", (id, path) => {
     const s = nextStepSavings(DEFAULT_DESIGN, levelById(id));
     expect(Object.entries(s).sort((a, b) => b[1] - a[1])[0]![0]).toBe(path);
+  });
+
+  it("nextStepBest names the path that saves most, or null at the best design", () => {
+    expect(nextStepBest(DEFAULT_DESIGN, denver)).toBe("windows");
+    expect(nextStepBest(d("r7", "double", "leaky"), denver)).toBe("air");
+    expect(nextStepBest(d("r21", "triple", "tight"), denver)).toBeNull();
   });
 
   it("the answer changes as the player upgrades", () => {

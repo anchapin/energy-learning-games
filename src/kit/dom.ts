@@ -1,5 +1,6 @@
 // Shared plain-DOM pieces for the games' prototypes (#17).
 import "./kit.css";
+import { DOWNLOAD_LABEL, downloadText, OPT_IN_LABEL, type Recorder } from "./analytics";
 
 export const $ = (id: string): HTMLElement => {
   const el = document.getElementById(id);
@@ -24,4 +25,19 @@ export type Tone = "good" | "bad" | "neutral";
 export function setStatus(el: HTMLElement, text: string, tone: Tone): void {
   el.textContent = text;
   el.dataset.tone = tone;
+}
+
+/** The opt-in record controls (#18): an unchecked checkbox, and a download button shown only while recording. */
+export function optInControls(container: HTMLElement, rec: Recorder, filename: string): void {
+  const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: false });
+  const label = document.createElement("label");
+  label.append(box, ` ${OPT_IN_LABEL}`);
+  const row = document.createElement("div");
+  buttonRow(row, [{ label: DOWNLOAD_LABEL, onPress: () => downloadText(filename, rec.toJSON()) }]);
+  row.hidden = true;
+  box.addEventListener("change", () => {
+    rec.setOn(box.checked);
+    row.hidden = !box.checked;
+  });
+  container.replaceChildren(label, row);
 }
