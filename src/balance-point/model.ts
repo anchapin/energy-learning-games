@@ -37,19 +37,19 @@ function interp(pts: readonly (readonly [number, number])[], t: number): number 
 }
 export const loadAt = (t: number) => Math.max(0, UA * (BASE - t));
 export const capacityAt = (size: number, t: number) => size * interp(CAP_PTS, t);
-/** COP at full output (Setback Showdown reuses the curves). */
-export const copFullAt = (t: number) => interp(COP_PTS, t);
+/** COP at temperature t running at fraction x of full output (Setback Showdown reuses it). */
+export function copAt(t: number, x: number): number {
+  const cop = interp(COP_PTS, t);
+  return cop * (x >= TURNDOWN ? 1 + (GAIN * (1 - x)) / (1 - TURNDOWN) : (1 + GAIN) * (1 - CD * (1 - x / TURNDOWN)));
+}
 
 /** One hour at temperature t: kWh used and heat not delivered (Btu). */
 function hour(t: number, size: number, kw: number): [number, number] {
   const load = loadAt(t);
   if (load === 0) return [0, 0];
   const cap = capacityAt(size, t);
-  let cop = interp(COP_PTS, t);
   const hp = Math.min(load, cap);
-  const x = hp / cap;
-  cop *= x >= TURNDOWN ? 1 + (GAIN * (1 - x)) / (1 - TURNDOWN) : (1 + GAIN) * (1 - CD * (1 - x / TURNDOWN));
-  let kwh = hp / BTU_PER_KWH / cop;
+  let kwh = hp / BTU_PER_KWH / copAt(t, hp / cap);
   const rest = load - hp;
   const strip = Math.min(rest, kw * BTU_PER_KWH);
   kwh += strip / BTU_PER_KWH;

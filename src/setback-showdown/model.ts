@@ -1,7 +1,7 @@
 // Setback Showdown (#29, specs/setback-showdown.md): night setback and recovery, furnace against heat pump. Pure; shared by both builds.
 import january from "../../data/noaa-msp-january-hourly-normals.json";
 import prices from "../../data/eia-2024-prices-emissions.json";
-import { capacityAt, copFullAt } from "../balance-point/model";
+import { capacityAt, copAt } from "../balance-point/model";
 import { T } from "./strings";
 
 // Illustrative (spec "Data").
@@ -14,7 +14,7 @@ const AFUE = 0.95;
 const COMFORT = 68;
 const WAKE = 6;
 const SLEEP = 22;
-const STAGE = 2; // strips come on when the house is this far below the setpoint
+const STAGE = 2; // strips latch on when the house is this far below the setpoint, and stay on until it reaches it
 const DT = 0.1; // hours per step
 const STEPS = 10;
 const MN = prices.states.find((s) => s.state === "MN")!;
@@ -31,11 +31,12 @@ export const START: Plan = Object.freeze({ equip: "furnace", setback: 0, recover
 function setpoint(h: number, p: Plan): number {
   if (p.setback === 0) return COMFORT;
   if (SLEEP <= h || h < p.recovery) return COMFORT - p.setback;
-  if (h >= WAKE || p.style === "jump") return COMFORT;
+  if (p.style === "jump") return COMFORT;
   return Math.min(COMFORT, COMFORT - p.setback + 2.0 * (h - p.recovery));
 }
 
-export type Result = { bill: number; coldSteps: number; stripSteps: number };
+/** bill is rounded for display; exact is what the $2 tolerance compares. hpCop is heat-pump heat delivered per kWh it used. */
+export type Result = { bill: number; exact: number; coldSteps: number; stripSteps: number; hpCop: number };
 const cache = new Map<string, Result>();
 export function evaluate(p: Plan): Result {
   const key = p.setback === 0 ? `${p.equip}/none` : `${p.equip}/${p.setback}/${p.recovery}/${p.style}`;
@@ -43,33 +44,37 @@ export function evaluate(p: Plan): Result {
   if (r) return r;
   const hp = p.equip === "heatpump";
   let T = COMFORT;
+  let latched = false;
+  let heat = 0;
   let used = 0; // kWh, or MMBtu of gas
   let strips = 0;
   let cold = 0;
   let stripSteps = 0;
   for (let pass = 0; pass < 2; pass++) {
     // the first January sets a realistic starting state; the second is scored
-    used = strips = cold = stripSteps = 0;
+    used = strips = cold = stripSteps = heat = 0;
     TOUT.forEach((tout, i) => {
       const hod = i % 24;
       const cap = hp ? capacityAt(HP_SIZE, tout) : FURNACE;
-      const cop = copFullAt(tout);
       for (let k = 0; k < STEPS; k++) {
         const h = hod + k * DT;
         const S = setpoint(h, p);
         const need = UA * (T - tout) + (C * (S - T)) / DT;
         const q = Math.min(Math.max(need, 0), cap);
-        const strip = hp && S - T > STAGE ? Math.min(Math.max(need - q, 0), STRIP_KW * 3412) : 0;
+        if (S - T > STAGE) latched = true;
+        if (T >= S - 1e-9) latched = false;
+        const strip = hp && latched ? Math.min(Math.max(need - q, 0), STRIP_KW * 3412) : 0;
         T += (DT * (q + strip - UA * (T - tout))) / C;
-        used += hp ? (q * DT) / 3412 / cop : (q * DT) / AFUE / 1e6;
+        used += hp ? (q * DT) / 3412 / copAt(tout, q / cap) : (q * DT) / AFUE / 1e6;
+        heat += q * DT;
         strips += (strip * DT) / 3412;
         if (strip > 0) stripSteps++;
         if (WAKE <= h && h < SLEEP && T < COMFORT - 1 - 1e-9) cold++;
       }
     });
   }
-  const bill = hp ? Math.round(((used + strips) * MN.electricity_cents_per_kwh) / 100) : Math.round((used / MMBTU_PER_MCF) * MN.gas_dollars_per_mcf);
-  r = { bill, coldSteps: cold, stripSteps };
+  const exact = hp ? ((used + strips) * MN.electricity_cents_per_kwh) / 100 : (used / MMBTU_PER_MCF) * MN.gas_dollars_per_mcf;
+  r = { bill: Math.round(exact), exact, coldSteps: cold, stripSteps, hpCop: hp ? heat / 3412 / used : 0 };
   cache.set(key, r);
   return r;
 }
@@ -79,8 +84,8 @@ export const ALL_PLANS: readonly Plan[] = EQUIPS.flatMap((equip) =>
 );
 /** Bills within this of the lowest count as best: the model is not precise to $2 a month. */
 export const TOLERANCE = 2;
-const lowest = (equip: Plan["equip"]) => Math.min(...ALL_PLANS.filter((p) => p.equip === equip && evaluate(p).coldSteps === 0).map((p) => evaluate(p).bill));
-export const isBest = (p: Plan) => evaluate(p).coldSteps === 0 && evaluate(p).bill <= lowest(p.equip) + TOLERANCE;
+const lowest = (equip: Plan["equip"]) => Math.min(...ALL_PLANS.filter((p) => p.equip === equip && evaluate(p).coldSteps === 0).map((p) => evaluate(p).exact));
+export const isBest = (p: Plan) => evaluate(p).coldSteps === 0 && evaluate(p).exact <= lowest(p.equip) + TOLERANCE;
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 const hours = (steps: number) => (steps / STEPS).toFixed(1);

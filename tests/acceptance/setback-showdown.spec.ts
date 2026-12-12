@@ -11,11 +11,11 @@ const BUILDS = [
 const T1 = "January gas bill $145, the same as no setback. Cold hours while awake: 0.0. Not yet the lowest bill with no cold hours.";
 const T2 = "January gas bill $141, $4 less than no setback. Cold hours while awake: 0.0. Lowest bill with no cold hours, within $2: you found it.";
 const T3 = "January gas bill $139, $6 less than no setback. Cold hours while awake: 49.6. Not yet the lowest bill with no cold hours.";
-const T5 = "January electric bill $286, $32 more than no setback. Cold hours while awake: 0.0. Backup strips on for 42.2 hours. Not yet the lowest bill with no cold hours.";
+const T5 = "January electric bill $282, $47 more than no setback. Cold hours while awake: 0.0. Backup strips on for 55.4 hours. Not yet the lowest bill with no cold hours.";
 const T6 =
-  "January electric bill $251, $3 less than no setback. Cold hours while awake: 0.0. Backup strips on for 0.3 hours. Lowest bill with no cold hours, within $2: you found it.";
+  "January electric bill $237, $2 more than no setback. Cold hours while awake: 0.0. Backup strips on for 1.5 hours. Lowest bill with no cold hours, within $2: you found it.";
 const GAS = /^With a furnace, a night setback saves/;
-const HP = /^With a heat pump, jumping back to 68°F turns on the backup strips/;
+const HP = /^With a heat pump, a night setback doesn't pay/;
 
 for (const build of BUILDS) {
   test.describe(build.name, () => {
@@ -44,7 +44,7 @@ for (const build of BUILDS) {
       await expect(page.getByText(GAS)).toBeVisible();
     });
 
-    test("T5 and T6 by pointer: a heat pump's jump wakes the strips; a small ramped setback saves a little", async ({ page }) => {
+    test("T5 and T6 by pointer: a heat pump's jump wakes the strips; a small ramped setback at best breaks even", async ({ page }) => {
       await pick(page, "Heat pump with backup strips");
       await pick(page, "8°F");
       await pick(page, "03:00");
@@ -60,7 +60,7 @@ for (const build of BUILDS) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       await expectControlsOnScreen(page, 360);
       await pick(page, "Heat pump with backup strips");
-      await expect(page.getByRole("status")).toHaveText(/^January electric bill \$254, the same as no setback\./);
+      await expect(page.getByRole("status")).toHaveText(/^January electric bill \$235, the same as no setback\./);
     });
   });
 }
