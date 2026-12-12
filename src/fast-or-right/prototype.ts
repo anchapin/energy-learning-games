@@ -1,5 +1,5 @@
 // Plain-DOM prototype of Fast or Right?. Every number and sentence comes from the shared model (FR-9).
-import { $, buttonRow, languageLink, optInControls, setStatus } from "../kit/dom";
+import { $, buttonRow, languageLink, optInControls, refocus, setStatus } from "../kit/dom";
 import { ANALYTICS_ENABLED, createRecorder } from "../kit/analytics";
 import {
   CHOICES, choose, points, debriefText, DISCLAIMER, finalText, INTRO, isFinished, next, questionText, resultText, resultTone, ROUNDS,
@@ -15,11 +15,13 @@ function answer(c: ChoiceId) {
   if (state.answered) return;
   const r = ROUNDS[state.roundIndex]!;
   update(choose(state, c));
+  refocus([nextButton!]);
   rec.record("answer", { round: state.roundIndex + 1, r, choice: c, points: points(c, r), score: state.score });
 }
 function again() {
   rec.record("restart", { finalScore: state.score });
   update(START);
+  refocus(choiceButtons);
 }
 
 document.title = T.ui.prototypeTitle;
@@ -29,7 +31,7 @@ $("intro").textContent = INTRO;
 $("training").textContent = TRAINING_TEXT;
 $("note").textContent = DISCLAIMER;
 const choiceButtons = buttonRow($("choices"), CHOICES.map((c) => ({ label: c.label, onPress: () => answer(c.id) })));
-const [nextButton] = buttonRow($("next"), [{ label: "", onPress: () => (isFinished(state) ? again() : update(next(state))) }]);
+const [nextButton] = buttonRow($("next"), [{ label: "", onPress: () => (isFinished(state) ? again() : (update(next(state)), refocus(choiceButtons))) }]);
 
 function update(s: State) {
   state = s;

@@ -34,7 +34,7 @@ describe("Retrofit plan (LH-23)", () => {
       "Year 3: R-21 walls and tight, 0.25 ACH air sealing, $5,500. Bill $536 a year.",
     ]);
     expect(statusText(s)).toBe("Plan finished. 10-year energy bills: $6,056 (best plan $6,056).");
-    expect(resultLines(s)).toEqual(["You found the best plan.", "Each year, buy the upgrades that lower the bill the most with the money you have: unspent money saves nothing, and every saving repeats in each later year."]);
+    expect(resultLines(s)).toEqual(["You found the best plan.", "Each year, choose the set of upgrades that gives the lowest bill for the money you have, not just the single biggest saver: unspent money saves nothing, and every saving repeats in each later year."]);
   });
 
   it("R2: the same final house in another order costs more", () => {
@@ -76,7 +76,26 @@ describe("Retrofit plan (LH-23)", () => {
       left = left.filter((p) => billOf(p[y]!) === low);
     }
     expect(left.map(tenYearBills)).toEqual([6056]);
-    expect(tenYearBills(play(R2).finished.map((f) => f.design))).toBe(6163); // R2 is the savings-per-dollar order
+  });
+
+  it("one step at a time, the rival rules do worse: biggest saver $6,857, savings per dollar $6,163 (= R2)", () => {
+    // Each year, keep buying the affordable next step that scores highest, then finish the year.
+    const greedy = (score: (saving: number, cost: number) => number) => {
+      let s = START_PLAN;
+      while (!isDone(s)) {
+        for (;;) {
+          const options = ALL_STEPS.filter((x) => canBuy(s, x.id)).map((x) => ({ x, value: score(billOf(s.design) - billOf(buy(s, x.id).design), x.cost) }));
+          if (!options.length) break;
+          s = buy(s, options.reduce((a, b) => (b.value > a.value ? b : a)).x.id);
+        }
+        s = finishYear(s);
+      }
+      return s;
+    };
+    expect(tenYearBills(greedy((saving) => saving).finished.map((f) => f.design))).toBe(6857);
+    const perDollar = greedy((saving, cost) => saving / cost);
+    expect(tenYearBills(perDollar.finished.map((f) => f.design))).toBe(6163);
+    expect(perDollar.finished.map((f) => f.design)).toEqual(play(R2).finished.map((f) => f.design));
   });
 
   it("money carries over, unaffordable steps are refused, and a year can start over", () => {

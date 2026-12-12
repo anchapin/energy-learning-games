@@ -1,6 +1,6 @@
 // SceneryStack build of Fast or Right?. Every number and sentence comes from the shared model (FR-9).
 import { FlowBox, VBox } from "scenerystack/scenery";
-import { button, createStatus, languageLink, live, mount, MUTED, optInControls, para, setText, TINY } from "../kit/sim";
+import { button, createStatus, languageLink, live, mount, MUTED, optInControls, para, refocus, setText, TINY } from "../kit/sim";
 import { ANALYTICS_ENABLED, createRecorder } from "../kit/analytics";
 import {
   CHOICES, choose, points, debriefText, DISCLAIMER, finalText, INTRO, isFinished, next, questionText, resultText, resultTone,
@@ -15,6 +15,7 @@ function answer(c: ChoiceId) {
   if (state.answered) return;
   const r = ROUNDS[state.roundIndex]!;
   update(choose(state, c));
+  refocus([...choiceButtons, nextButton, againButton]);
   rec.record("answer", { round: state.roundIndex + 1, r, choice: c, points: points(c, r), score: state.score });
 }
 let width = 0;
@@ -29,10 +30,14 @@ const status = createStatus();
 const choiceButtons = CHOICES.map((c) => button(c.label, () => answer(c.id)));
 // Groups wrap onto new rows on narrow screens (FR-8).
 const choices = new FlowBox({ orientation: "horizontal", wrap: true, spacing: 8, lineSpacing: 8, justify: "left", children: choiceButtons });
-const nextButton = button(T.ui.next, () => update(next(state)));
+const nextButton = button(T.ui.next, () => {
+  update(next(state));
+  refocus([nextButton, ...choiceButtons]);
+});
 const againButton = button(T.ui.again, () => {
   rec.record("restart", { finalScore: state.score });
   update(START);
+  refocus([againButton, ...choiceButtons]);
 });
 
 const content = new VBox({

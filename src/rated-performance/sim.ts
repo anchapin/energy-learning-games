@@ -2,7 +2,7 @@
 import { Property } from "scenerystack/axon";
 import { HBox, Text, VBox } from "scenerystack/scenery";
 import { VerticalAquaRadioButtonGroup } from "scenerystack/sun";
-import { button, createStatus, FONT, INK, languageLink, live, mount, MUTED, para, setText, TINY } from "../kit/sim";
+import { button, createStatus, FONT, INK, languageLink, live, mount, MUTED, para, refocus, setText, TINY } from "../kit/sim";
 import {
   bestText, DISCLAIMER, GROUPS, INTRO, modelLines, POINTS_TEXT, QUIZ, QUIZ_BUTTONS, quizFeedback, quizPrompt, quizScoreText, START,
   statusText, statusTone, unregulatedText, type Choice, type GroupKey, type QuizAnswer, type QuizId,
@@ -26,6 +26,7 @@ const nextInputButton = button(T.ui.nextInput, () => {
   quizIndex++;
   renderQuiz();
   requestLayout();
+  refocus([nextInputButton, ...answerButtons]);
 });
 const answered = () => QUIZ[quizIndex] !== undefined && answers[QUIZ[quizIndex]!.id] !== undefined;
 function answer(guess: QuizAnswer) {
@@ -37,6 +38,9 @@ function answer(guess: QuizAnswer) {
   setText(quizScoreLine, quizScoreText(answers));
   renderQuiz();
   requestLayout();
+  // After the last input the quiz closes, so focus moves on to the design's first choice.
+  const first = radioGroups[0];
+  refocus([...answerButtons, nextInputButton, ...(first ? [first.getButton(properties[keys[0]!].value)] : [])]);
 }
 function renderQuiz() {
   setText(quizPromptLine, quizPrompt(quizIndex));
@@ -49,6 +53,7 @@ function renderQuiz() {
 const keys = Object.keys(GROUPS) as GroupKey[];
 const properties = Object.fromEntries(keys.map((k) => [k, new Property(START[k])])) as Record<GroupKey, Property<number>>;
 const choice = (): Choice => Object.fromEntries(keys.map((k) => [k, properties[k].value])) as Choice;
+const radioGroups: VerticalAquaRadioButtonGroup<number>[] = [];
 const groupNode = (k: GroupKey) => {
   const g = GROUPS[k];
   const radios = new VerticalAquaRadioButtonGroup(
@@ -61,6 +66,7 @@ const groupNode = (k: GroupKey) => {
     { spacing: 6 },
   );
   radios.ariaLabel = g.name;
+  radioGroups.push(radios);
   return new VBox({ align: "left", spacing: 6, children: [new Text(g.name, { font: `bold ${FONT}`, fill: INK }), radios] });
 };
 const status = createStatus();

@@ -14,7 +14,7 @@ const W21 = "Walls: R-21 (+$3,000)";
 const WIN2 = "Windows: Double pane (+$6,000)";
 const AIR1 = "Air sealing: Sealed, 0.5 ACH (+$1,500)";
 const AIR2 = "Air sealing: Tight, 0.25 ACH (+$2,500)";
-const LESSON = "Each year, buy the upgrades that lower the bill the most with the money you have: unspent money saves nothing, and every saving repeats in each later year.";
+const LESSON = "Each year, choose the set of upgrades that gives the lowest bill for the money you have, not just the single biggest saver: unspent money saves nothing, and every saving repeats in each later year.";
 
 const text = (page: Page, t: string) => page.getByText(t, { exact: true });
 
@@ -63,6 +63,18 @@ for (const build of BUILDS) {
       await press(page, "Start this year over", "keyboard");
       await expect(page.getByRole("status")).toHaveText(START);
       await expect(page.getByRole("button", { name: AIR1, exact: true })).toBeEnabled();
+    });
+
+    test("keyboard focus is never lost when the pressed control disappears", async ({ page }) => {
+      const focusLost = () => page.evaluate(() => document.activeElement === document.body || document.activeElement === null);
+      // Buying R-13 hides it and leaves $2,000, so R-21 and double pane are disabled: focus moves to sealed air. Finishing swaps year buttons.
+      const focused = (label: string) => page.getByRole("button", { name: label, exact: true }).evaluate((b) => b === document.activeElement);
+      const lands = [[W13, AIR1], ["Finish year 1", "Finish year 2"], ["Finish year 2", "Finish year 3"], ["Finish year 3", "Plan again"], ["Plan again", "Finish year 1"]];
+      for (const [label, next] of lands) {
+        await keyboardPress(page, label!);
+        expect(await focusLost(), `focus lost after "${label}"`).toBe(false);
+        expect(await focused(next!), `focus after "${label}" should be on "${next}"`).toBe(true);
+      }
     });
 
     test("at 360 px nothing scrolls sideways and every control is on screen", async ({ page }) => {

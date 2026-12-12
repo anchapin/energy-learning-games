@@ -1,6 +1,6 @@
 // SceneryStack build of Retrofit plan. Every number and sentence comes from the shared model (LH-23).
-import { HBox, VBox } from "scenerystack/scenery";
-import { button, createStatus, FONT, INK, languageLink, live, mount, MUTED, para, setText, TINY } from "../kit/sim";
+import { HBox, VBox, type Node } from "scenerystack/scenery";
+import { button, createStatus, FONT, INK, languageLink, live, mount, MUTED, para, refocus, setText, TINY } from "../kit/sim";
 import {
   ALL_STEPS, buy, canBuy, DISCLAIMER, finishYear, INTRO, isDone, isNext, PLAN, restartYear, resultLines, START_PLAN, statusText, yearLines, type PlanState,
 } from "./model";
@@ -11,17 +11,18 @@ let state: PlanState = START_PLAN;
 let width = 0;
 
 const status = createStatus();
-const stepButtons = ALL_STEPS.map((step) => button(step.label, () => update(buy(state, step.id))));
+const stepButtons = ALL_STEPS.map((step, i) => button(step.label, () => press(stepButtons[i]!, () => buy(state, step.id))));
 const upgrades = new VBox({
   align: "left",
   spacing: 8,
   excludeInvisibleChildrenFromBounds: true,
   children: [para(T.ui.upgrades, `bold ${FONT}`, INK, "h2"), ...stepButtons],
 });
-const restartButton = button(T.ui.restart, () => update(restartYear(state)));
+const restartButton = button(T.ui.restart, () => press(restartButton, () => restartYear(state)));
 // One button per year (and "Plan again"), so each has a fixed accessible name; only the current one shows.
-const finishButtons = Array.from({ length: PLAN.years }, (_, i) => button(T.ui.finish(i + 1), () => update(finishYear(state))));
-const againButton = button(T.ui.again, () => update(START_PLAN));
+const finishButtons = Array.from({ length: PLAN.years }, (_, i) => button(T.ui.finish(i + 1), () => press(finishButtons[i]!, () => finishYear(state))));
+const againButton = button(T.ui.again, () => press(againButton, () => START_PLAN));
+const yearButtons = [...finishButtons, againButton];
 const yearRows = Array.from({ length: PLAN.years }, () => para(""));
 const result = para("");
 const lesson = para("");
@@ -70,4 +71,10 @@ function update(s: PlanState) {
   state = s;
   render();
   requestLayout();
+}
+/** A press can hide the pressed button; focus moves as in the prototype: the next affordable step, else the shown year button. */
+function press(pressed: Node, next: () => PlanState) {
+  update(next());
+  const i = stepButtons.indexOf(pressed as (typeof stepButtons)[number]);
+  refocus(i >= 0 ? [pressed, ...stepButtons.slice(i + 1), ...stepButtons.slice(0, i), ...yearButtons] : [pressed, ...yearButtons]);
 }

@@ -141,3 +141,16 @@ export const languageLink = (): RichText => {
   link.setPDOMAttribute("lang", LANGUAGE_T.lang); // screen readers read the label in its own language
   return link;
 };
+
+/**
+ * Call after a press. If the press hid or disabled the focused control (or focus was nowhere), focus moves to the
+ * first usable node in `candidates`, so keyboard players keep their place. Same rule as the plain-DOM refocus.
+ */
+export function refocus(candidates: readonly Node[]): void {
+  const usable = (n: Node) => n.enabled && n.getTrails().some((t) => t.isVisible());
+  const active = document.activeElement;
+  if (active && active !== document.body && !candidates.some((n) => n.focused)) return; // focus is elsewhere on purpose
+  if (candidates.some((n) => n.focused && usable(n))) return;
+  candidates.find(usable)?.focus();
+}
+
