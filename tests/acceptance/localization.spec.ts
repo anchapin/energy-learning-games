@@ -39,9 +39,9 @@ const GAMES = [
     path: "balance-point/",
     en: "Balance Point",
     es: "Punto de equilibrio",
-    status: /^Punto de equilibrio 23\.7°F\. Horas frías en 25 años: 36,426\. Año promedio: 7,925 kWh, \$1,224\. Costo a 15 años \$29,360\. Todavía no es el menor costo sin horas frías\.$/,
+    status: /^Punto de equilibrio 23\.7°F\. Horas frías en 25 años: 36,511\. Año promedio: 7,930 kWh, \$1,225\. Costo a 15 años \$29,375\. Todavía no es el menor costo sin horas frías\.$/,
     choose: { role: "radio" as const, name: "10 kW ($1,500)" },
-    after: /^Punto de equilibrio 23\.7°F\. Horas frías en 25 años: 2\. Año promedio: 11,275 kWh, \$1,742\. Costo a 15 años \$38,630\. Todavía no es el menor costo sin horas frías\.$/,
+    after: /^Punto de equilibrio 23\.7°F\. Horas frías en 25 años: 2\. Año promedio: 11,281 kWh, \$1,743\. Costo a 15 años \$38,645\. Todavía no es el menor costo sin horas frías\.$/,
   },
   {
     path: "portfolio-standard/",

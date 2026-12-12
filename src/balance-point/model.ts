@@ -1,6 +1,6 @@
 // Balance Point (#25, specs/balance-point.md): heat pump size and backup for a Minneapolis house. Pure; shared by both builds.
 import { PRICES } from "../leaky-house/model";
-import { TENTHS_C, YEARS_OBSERVED } from "./bins";
+import { HOURS_IN_PERIOD, TENTHS_C, YEARS_OBSERVED } from "./bins";
 import { T } from "./strings";
 
 // Illustrative (spec "Data").
@@ -16,7 +16,7 @@ const GAIN = 0.15; // COP gain at minimum speed over full output
 const CD = 0.25; // part-load degradation when the unit cycles below its minimum output
 /** Every observed hour as (°F, hours in 25 years). */
 const HOURS = TENTHS_C.map(([c, n]) => [((c / 10) * 9) / 5 + 32, n] as const);
-const SCALE = (8760 * YEARS_OBSERVED) / HOURS.reduce((s, [, n]) => s + n, 0); // fills the few missing hours pro rata
+const SCALE = HOURS_IN_PERIOD / HOURS.reduce((s, [, n]) => s + n, 0); // fills the few missing hours pro rata
 const BTU_PER_KWH = 3412;
 const PRICE = PRICES.states.find((s) => s.state === "MN")!.electricity_cents_per_kwh; // 2024 residential, cited in the data file
 export const TABLE_TEMPS = [-20, -5, 5, 15, 25, 35, 47] as const;
@@ -90,7 +90,9 @@ export const ALL_DESIGNS: readonly Design[] = SIZES.flatMap((size) => BACKUPS.ma
 export function bestDesign(): Design {
   return ALL_DESIGNS.filter((d) => evaluate(d).cold === 0).reduce((a, b) => (evaluate(b).total < evaluate(a).total ? b : a));
 }
-export const isBest = (d: Design) => evaluate(d).cold === 0 && evaluate(d).total === evaluate(bestDesign()).total;
+/** Designs within this of the cheapest count as co-best: the model is not precise to the last $100 over 15 years. */
+export const TOLERANCE = 100;
+export const isBest = (d: Design) => evaluate(d).cold === 0 && evaluate(d).total <= evaluate(bestDesign()).total + TOLERANCE;
 
 export const START: Design = Object.freeze({ size: SIZES[0], kw: BACKUPS[0] });
 export const SIZE_OPTIONS = SIZES.map((s) => T.sizeOption(num(s), usd(sizeCost(s))));
