@@ -57,7 +57,7 @@ const GAMES = [
     es: "Duelo de termostatos",
     status: /^Factura de gas de enero \$145, igual que sin reducción\. Horas frías con la familia despierta: 0\.0\. Todavía no es la factura más baja sin horas frías\.$/,
     choose: { role: "radio" as const, name: "Bomba de calor con resistencias de respaldo" },
-    after: /^Factura de electricidad de enero \$254, igual que sin reducción\. Horas frías con la familia despierta: 0\.0\. Resistencias encendidas 0\.0 horas\. Todavía no es la factura más baja sin horas frías\.$/,
+    after: /^Factura de electricidad de enero \$235, igual que sin reducción\. Horas frías con la familia despierta: 0\.0\. Resistencias encendidas 0\.0 horas\. La factura más baja sin horas frías, con \$2 de margen: la encontraste\.$/,
   },
   {
     path: "portfolio-standard/",
