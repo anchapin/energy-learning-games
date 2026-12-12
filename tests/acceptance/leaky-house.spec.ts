@@ -1,6 +1,6 @@
 // Acceptance suite for specs/leaky-house.md. Every build must pass it through its driver.
 import { expect, test, type Page } from "@playwright/test";
-import { clickAt, keyboardPress, optInAndDownload, rightMarginInk } from "./kit";
+import { clickAt, keyboardPress, expectOptInFits, optInAndDownload } from "./kit";
 import {
   AIR_SEALING,
   DATA_SOURCES_URL,
@@ -190,11 +190,7 @@ for (const driver of DRIVERS) {
       const d: Design = { wall: "r13", window: "triple", air: "tight" };
       for (const label of labelsFor("minneapolis", d)) await driver.pointerChoose(page, label);
       await expect(page.getByRole("status")).toHaveText(EXPECTED_STATUS.S6!);
-      // Nothing drawn is clipped at the right edge, with the opt-in record (the longest label) switched on.
-      const record = page.getByRole("checkbox", { name: /^Record my choices/ });
-      await record.focus();
-      await page.keyboard.press("Space");
-      await expect.poll(() => rightMarginInk(page)).toBe(0);
+      await expectOptInFits(page); // drawn label present, nothing clipped at the right edge
     });
 
     test("LH-10 shows par and awards stars by tier (F1-F3)", async ({ page }) => {
