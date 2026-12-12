@@ -69,6 +69,13 @@ export function resultText(choice: ChoiceId, r: number): string {
   );
 }
 
+/** Colour of the result box; it repeats what the text says. */
+export const resultTone = (choice: ChoiceId, r: number): "good" | "bad" | "neutral" =>
+  choice === "full" ? "neutral" : isRight(r) ? "good" : "bad";
+
+export const INTRO =
+  "A client asks six questions. For each, run the slow full simulation or ask the instant surrogate model, and say whether you trust it. A confident wrong answer costs the most.";
+
 export const scoreText = (score: number): string => `Score: ${signed(score)}`;
 export const finalText = (score: number): string => `Final score ${signed(score)} of ${BEST_SCORE}.`;
 
@@ -79,3 +86,17 @@ export const debriefText = (): string =>
 
 export const DISCLAIMER =
   "The full simulation here is a one-line heat-loss formula and the surrogate is a straight line fitted to it; neither is a real research model. Degree-days are a real climate normal; other values are illustrative.";
+
+// ---- Game state (shared by both builds)
+
+export type State = { readonly roundIndex: number; readonly score: number; readonly answered: ChoiceId | null };
+export const START: State = Object.freeze({ roundIndex: 0, score: 0, answered: null });
+export const isFinished = (s: State): boolean => s.answered !== null && s.roundIndex === ROUNDS.length - 1;
+
+/** Scores a choice for the current round; ignored once the round is answered. */
+export const choose = (s: State, c: ChoiceId): State =>
+  s.answered ? s : { ...s, score: s.score + points(c, ROUNDS[s.roundIndex]!), answered: c };
+
+/** Moves to the next round; ignored until the round is answered, and after the last round. */
+export const next = (s: State): State =>
+  !s.answered || isFinished(s) ? s : { roundIndex: s.roundIndex + 1, score: s.score, answered: null };

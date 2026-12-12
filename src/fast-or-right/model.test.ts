@@ -2,17 +2,23 @@ import { describe, expect, it } from "vitest";
 import {
   BEST_SCORE,
   CHOICES,
+  choose,
   cvrmse,
   debriefText,
   DISCLAIMER,
   finalText,
   full,
   inRange,
+  INTRO,
+  isFinished,
+  next,
   percentError,
   points,
   questionText,
   resultText,
+  resultTone,
   ROUNDS,
+  START,
   surrogate,
   TRAINING,
   TRAINING_TEXT,
@@ -148,5 +154,45 @@ describe("text (FR-1, FR-3, FR-4, FR-7)", () => {
 
   it("labels the three choices", () => {
     expect(CHOICES.map((c) => c.label)).toEqual(["Run full simulation", "Use surrogate, confident", "Use surrogate, flag as unsure"]);
+  });
+});
+
+describe("game state (FR-3, FR-4)", () => {
+  it("scores a choice once, then moves to the next round", () => {
+    let s = START;
+    s = choose(s, "confident");
+    expect(s).toEqual({ roundIndex: 0, score: 10, answered: "confident" });
+    expect(choose(s, "full")).toBe(s); // already answered: ignored
+    s = next(s);
+    expect(s).toEqual({ roundIndex: 1, score: 10, answered: null });
+    expect(next(s)).toBe(s); // not answered yet: ignored
+  });
+
+  it("finishes after the sixth answer, and restarts", () => {
+    let s = START;
+    for (let i = 0; i < 6; i++) {
+      s = choose(s, ROUNDS[i]! >= 11 && ROUNDS[i]! <= 21 ? "confident" : "full");
+      expect(isFinished(s)).toBe(i === 5);
+      if (i < 5) s = next(s);
+    }
+    expect(s.score).toBe(42);
+    expect(next(s)).toBe(s);
+    expect(START).toEqual({ roundIndex: 0, score: 0, answered: null });
+  });
+});
+
+describe("result tone and intro", () => {
+  it("is neutral for the full simulation, good when the surrogate is right, bad when wrong", () => {
+    expect(resultTone("full", 40)).toBe("neutral");
+    expect(resultTone("confident", 13)).toBe("good");
+    expect(resultTone("unsure", 13)).toBe("good");
+    expect(resultTone("confident", 40)).toBe("bad");
+    expect(resultTone("unsure", 9)).toBe("bad");
+  });
+
+  it("introduces the game", () => {
+    expect(INTRO).toBe(
+      "A client asks six questions. For each, run the slow full simulation or ask the instant surrogate model, and say whether you trust it. A confident wrong answer costs the most.",
+    );
   });
 });
