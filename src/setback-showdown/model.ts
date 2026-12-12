@@ -62,9 +62,9 @@ export function evaluate(p: Plan): Result {
         const need = UA * (T - tout) + (C * (S - T)) / DT;
         const q = Math.min(Math.max(need, 0), cap);
         if (S - T > STAGE) latched = true;
-        if (T >= S - 1e-9) latched = false;
         const strip = hp && latched ? Math.min(Math.max(need - q, 0), STRIP_KW * 3412) : 0;
         T += (DT * (q + strip - UA * (T - tout))) / C;
+        if (T >= S - 1e-9) latched = false; // released once the house reaches this step's setpoint
         used += hp ? (q * DT) / 3412 / copAt(tout, q / cap) : (q * DT) / AFUE / 1e6;
         heat += q * DT;
         strips += (strip * DT) / 3412;
