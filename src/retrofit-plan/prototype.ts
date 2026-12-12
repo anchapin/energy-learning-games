@@ -31,8 +31,10 @@ function update(s: PlanState) {
   restartButton!.hidden = isDone(s);
   finishButton!.textContent = isDone(s) ? T.ui.again : T.ui.finish(s.year);
   const lines = yearLines(s);
-  // Rebuild only when a year is added or the plan restarts: rebuilding a live list makes screen readers re-read it.
-  if ($("years").textContent !== lines.join("")) $("years").replaceChildren(...lines.map((line) => Object.assign(document.createElement("li"), { textContent: line })));
+  // Add only the new year's line (screen readers then read just that line); clear the list when the plan restarts.
+  const list = $("years");
+  if (list.children.length > lines.length) list.replaceChildren();
+  for (const line of lines.slice(list.children.length)) list.append(Object.assign(document.createElement("li"), { textContent: line }));
   const [result = "", lesson = ""] = resultLines(s);
   $("result").textContent = result;
   $("lesson").textContent = lesson;

@@ -2,6 +2,7 @@
 import "./kit.css";
 import { LANGUAGE_T, RECORD_T } from "./strings";
 import { askBeforeLosing, downloadText, type Recorder } from "./analytics";
+import { lastInputWasKeyboard } from "./input";
 
 export const $ = (id: string): HTMLElement => {
   const el = document.getElementById(id);
@@ -51,12 +52,12 @@ export function languageLink(container: HTMLElement): void {
 }
 
 /**
- * Call after a press. If the press hid or disabled the focused control, focus moves to the first usable control in
+ * Call after a press. If a keyboard press hid or disabled the focused control, focus moves to the first usable control in
  * `candidates`, so keyboard players keep their place instead of starting again from the top of the page.
  */
 export function refocus(candidates: readonly (HTMLElement | null)[]): void {
   const usable = (el: Element | null): el is HTMLElement =>
     el instanceof HTMLElement && el !== document.body && !(el as HTMLButtonElement).disabled && el.getClientRects().length > 0;
-  if (!usable(document.activeElement)) candidates.find(usable)?.focus();
+  if (lastInputWasKeyboard() && !usable(document.activeElement)) candidates.find(usable)?.focus();
 }
 

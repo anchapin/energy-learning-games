@@ -3,6 +3,7 @@ import { Display, Font, Node, Rectangle, RichText, VBox } from "scenerystack/sce
 import { Property } from "scenerystack/axon";
 import { Checkbox, TextPushButton } from "scenerystack/sun";
 import { askBeforeLosing, downloadText, type Recorder } from "./analytics";
+import { lastInputWasKeyboard } from "./input";
 import { LANGUAGE_T, RECORD_T } from "./strings";
 
 export const FONT = "16px system-ui, sans-serif";
@@ -143,11 +144,12 @@ export const languageLink = (): RichText => {
 };
 
 /**
- * Call after a press. If the press hid or disabled the focused control (or focus was nowhere), focus moves to the
+ * Call after a press. If a keyboard press hid or disabled the focused control (or focus was nowhere), focus moves to the
  * first usable node in `candidates`, so keyboard players keep their place. Same rule as the plain-DOM refocus.
  */
 export function refocus(candidates: readonly Node[]): void {
   const usable = (n: Node) => n.enabled && n.getTrails().some((t) => t.isVisible());
+  if (!lastInputWasKeyboard()) return; // pointer and touch presses leave focus alone
   const active = document.activeElement;
   if (active && active !== document.body && !candidates.some((n) => n.focused)) return; // focus is elsewhere on purpose
   if (candidates.some((n) => n.focused && usable(n))) return;
