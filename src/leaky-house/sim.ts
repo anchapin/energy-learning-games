@@ -5,7 +5,7 @@ import { Shape } from "scenerystack/kite";
 import { Vector2 } from "scenerystack/dot";
 import { ArrowNode } from "scenerystack/scenery-phet";
 import { Checkbox, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
-import { button, createStatus, FONT, INK, live, MAX_WIDTH, mount, MUTED, para, setText, SMALL, TINY } from "../kit/sim";
+import { button, createStatus, FONT, INK, live, MAX_WIDTH, mount, MUTED, para, setText, TINY } from "../kit/sim";
 import {
   AIR_SEALING, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, houseViewLabel, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS,
   levelById, NEXT_STEP_QUESTION, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS,
@@ -13,6 +13,7 @@ import {
 } from "./model";
 import { cueFor, playCue, soundOnByDefault } from "./sound";
 
+const SMALL = "14px system-ui, sans-serif";
 const COLORS = { walls: "#b45309", windows: "#2563eb", air: "#15803d", ink: INK, muted: MUTED };
 
 const levelProperty = new Property<LevelId>("denver");

@@ -1,4 +1,10 @@
 // Shared acceptance-test helpers for every game (#17): real keyboard and real pointer input, no test hooks.
+//
+// Pattern every game suite follows:
+// - One suite runs against every build (loop over the builds; add a per-build driver only where input differs,
+//   as Leaky House's radio groups do).
+// - Expected text is a hand-written oracle copied from the spec's tables, never computed by the model under test,
+//   and each value is checked against the raw formula outside the code before it goes in.
 import type { Page } from "@playwright/test";
 
 /** Real keyboard: Tab until the button has focus, then Enter. */
