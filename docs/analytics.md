@@ -6,6 +6,7 @@ Both games have a checkbox, **"Record my choices on this device (nothing is sent
 - **On:** the game keeps a list of the player's choices in the page's memory. It is never sent over the network, stored in cookies or local storage, or shared with any service.
 - **Download my record** saves the list as a JSON file on the player's device, for example to hand to a teacher or a study.
 - **Unchecking** the box, or closing or reloading the page, deletes the list.
+- **At most 5,000 events** are kept per session; later choices are not recorded.
 - **The one-file offline copy** ships without the feature.
 
 **No personal data.** There are no names, accounts, IP addresses, device or browser details, or clock times. Only the choices themselves and seconds since the box was checked are kept.

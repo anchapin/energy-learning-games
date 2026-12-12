@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRecorder, DOWNLOAD_LABEL, OPT_IN_LABEL } from "./analytics";
+import { createRecorder, DOWNLOAD_LABEL, MAX_EVENTS, OPT_IN_LABEL } from "./analytics";
 
 const clock = () => {
   let t = 1000;
@@ -46,6 +46,14 @@ describe("opt-in recorder (#18)", () => {
     rec.record("choose", { wall: "r13", nested: { a: 1 } as unknown as string, fn: (() => 1) as unknown as string });
     expect(rec.events[0]!.detail).toEqual({ wall: "r13" });
     expect(Object.keys(JSON.parse(rec.toJSON()))).toEqual(["schema", "game", "events"]);
+  });
+
+  it("keeps at most MAX_EVENTS events", () => {
+    const rec = createRecorder("leaky-house", clock().now);
+    rec.setOn(true);
+    for (let i = 0; i < MAX_EVENTS + 10; i++) rec.record("choose", { i });
+    expect(rec.events).toHaveLength(MAX_EVENTS);
+    expect(rec.events.at(-1)!.detail).toEqual({ i: MAX_EVENTS - 1 });
   });
 
   it("labels say nothing is sent", () => {

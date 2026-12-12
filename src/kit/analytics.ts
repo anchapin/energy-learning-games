@@ -3,6 +3,8 @@
 
 export const OPT_IN_LABEL = "Record my choices on this device (nothing is sent anywhere)";
 export const DOWNLOAD_LABEL = "Download my record";
+/** Bounded so a very long session can't exhaust memory; later events are not recorded. */
+export const MAX_EVENTS = 5000;
 
 /** False in the one-file offline export, which ships without the record (#15). */
 export const ANALYTICS_ENABLED: boolean = import.meta.env.VITE_ANALYTICS !== "off";
@@ -27,7 +29,7 @@ export function createRecorder(game: string, now: () => number = () => performan
       start = now();
     },
     record(event: string, detail: Record<string, unknown>) {
-      if (!on) return;
+      if (!on || events.length >= MAX_EVENTS) return;
       const kept = Object.fromEntries(Object.entries(detail).filter(([, v]) => primitive(v))) as Detail;
       events.push(Object.freeze({ n: events.length + 1, t: Math.round((now() - start) / 100) / 10, event, detail: Object.freeze(kept) }));
     },

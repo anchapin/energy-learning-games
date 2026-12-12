@@ -14,10 +14,12 @@ describe("analytics documentation (#18)", () => {
     const calls = sources.flatMap((s) => [...s.matchAll(/\.record\("([a-z-]+)",\s*\{([^}]*)\}/g)]);
     expect(calls.length).toBeGreaterThanOrEqual(5);
     for (const [, event, body] of calls) {
-      expect(doc, `event ${event}`).toContain(`| \`${event}\` |`);
-      const keys = [...body!.matchAll(/(?:^|,)\s*([a-zA-Z]+)\s*:/g)].map((m) => m[1]!);
+      const row = doc.split("\n").find((line) => line.startsWith(`| \`${event}\` |`));
+      expect(row, `event ${event} has a row`).toBeDefined();
+      // Each field (including shorthand like `r`) must be in that event's own row.
+      const keys = body!.split(",").map((part) => part.split(":")[0]!.trim()).filter((k) => /^[a-zA-Z]+$/.test(k));
       expect(keys.length, `${event} has detail fields`).toBeGreaterThan(0);
-      for (const key of keys) expect(doc, `${event}.${key}`).toContain(`\`${key}\``);
+      for (const key of keys) expect(row, `${event}.${key}`).toContain(`\`${key}\``);
     }
   });
 
