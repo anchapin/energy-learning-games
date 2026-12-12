@@ -54,20 +54,48 @@ export async function optInAndDownload(page: Page, play: () => Promise<void>): P
   return record;
 }
 
-/**
- * Ink drawn in the right page margin of every canvas (0 when nothing overflows). Canvas content that is wider than
- * the layout is clipped at the canvas edge without scrolling, so a scrollWidth check can't see it; this can.
- */
-export const rightMarginInk = (page: Page, marginCss = 16): Promise<number> =>
-  page.evaluate((margin) => {
+/** Count of painted canvas pixels inside a viewport rectangle (CSS px). Canvas content is in no DOM box, so this is how tests see it. */
+export const inkIn = (page: Page, rect: { x: number; y: number; width: number; height: number }): Promise<number> =>
+  page.evaluate((r) => {
     let ink = 0;
     for (const c of document.querySelectorAll("canvas")) {
       const ctx = c.getContext("2d");
-      const scale = c.width / c.getBoundingClientRect().width || 1;
-      const x0 = Math.floor(c.width - (margin - 2) * scale);
-      if (!ctx || x0 >= c.width || c.height === 0) continue;
-      const data = ctx.getImageData(x0, 0, c.width - x0, c.height).data;
+      const b = c.getBoundingClientRect();
+      if (!ctx || b.width === 0) continue;
+      const s = c.width / b.width;
+      const x0 = Math.max(0, Math.floor((r.x - b.left) * s)), y0 = Math.max(0, Math.floor((r.y - b.top) * s));
+      const x1 = Math.min(c.width, Math.ceil((r.x + r.width - b.left) * s)), y1 = Math.min(c.height, Math.ceil((r.y + r.height - b.top) * s));
+      if (x1 <= x0 || y1 <= y0) continue;
+      const data = ctx.getImageData(x0, y0, x1 - x0, y1 - y0).data;
       for (let i = 3; i < data.length; i += 4) if (data[i]! > 0) ink++;
     }
     return ink;
-  }, marginCss);
+  }, rect);
+
+/**
+ * Ink in the right page margin (0 when nothing overflows). Canvas content wider than the layout is clipped at the
+ * canvas edge without scrolling, so a scrollWidth check can't see it; this can.
+ */
+export const rightMarginInk = async (page: Page, marginCss = 16): Promise<number> => {
+  const { w, h } = await page.evaluate(() => ({ w: window.innerWidth, h: window.innerHeight }));
+  return inkIn(page, { x: w - marginCss + 2, y: 0, width: marginCss - 2, height: h });
+};
+
+/** The opt-in checkbox's label is painted (ink right of the box) and nothing spills into the right margin. */
+export async function expectOptInFits(page: Page): Promise<void> {
+  const record = page.getByRole("checkbox", { name: /^Record my choices/ });
+  await record.scrollIntoViewIfNeeded();
+  await record.focus();
+  await page.keyboard.press("Space");
+  if ((await page.locator("canvas").count()) === 0) {
+    // DOM build: the label is real text, so its box can be checked directly.
+    const label = page.getByText("Record my choices on this device (nothing is sent anywhere)", { exact: true });
+    await expect(label).toBeVisible();
+    const lb = (await label.boundingBox())!;
+    expect(lb.x + lb.width).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+    return;
+  }
+  const bb = (await record.boundingBox())!;
+  await expect.poll(() => inkIn(page, { x: bb.x + 32, y: bb.y, width: bb.width - 32, height: bb.height })).toBeGreaterThan(200);
+  await expect.poll(() => rightMarginInk(page)).toBe(0);
+}
