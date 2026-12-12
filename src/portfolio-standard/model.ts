@@ -14,17 +14,17 @@ const MMBTU_PER_MCF = 120.85 / 116.65; // same EIA coefficients as Leaky House
 
 // Illustrative (spec "Data"): state, floor area ft², site EUI kBtu/ft², electric share, tune-up $, deep retrofit $.
 export const BUILDINGS = Object.freeze([
-  { state: "GA", area: 50_000, eui: 80, electric: 0.8, tune: 50_000, deep: 450_000 },
-  { state: "WA", area: 40_000, eui: 60, electric: 0.5, tune: 40_000, deep: 360_000 },
-  { state: "CO", area: 60_000, eui: 110, electric: 0.5, tune: 60_000, deep: 720_000 },
-  { state: "MN", area: 30_000, eui: 95, electric: 0.4, tune: 30_000, deep: 240_000 },
-  { state: "AK", area: 20_000, eui: 150, electric: 0.4, tune: 20_000, deep: 140_000 },
+  { state: "GA", area: 50_000, eui: 80, electric: 0.8, tune: 50_000, deep: 1_250_000 },
+  { state: "WA", area: 40_000, eui: 60, electric: 0.5, tune: 40_000, deep: 1_200_000 },
+  { state: "CO", area: 60_000, eui: 110, electric: 0.5, tune: 60_000, deep: 2_100_000 },
+  { state: "MN", area: 30_000, eui: 95, electric: 0.4, tune: 30_000, deep: 750_000 },
+  { state: "AK", area: 20_000, eui: 150, electric: 0.4, tune: 20_000, deep: 600_000 },
 ] as const);
 export const RULES = Object.freeze({
   periods: [[1, 3], [4, 6], [7, 10]] as const,
   targets: [0.9, 0.8, 0.65] as const, // share of each building's starting EUI
-  fine: 0.1, // $ a year per kBtu over target
-  budget: 400_000, // per period, carries over
+  fine: 0.4, // $ a year per kBtu over target (set high on purpose: the standard is invented)
+  budget: 2_000_000, // per period, carries over
   cut: [0, 0.15, 0.4] as const, // EUI cut at none, tune-up, deep retrofit
 });
 export type Level = 0 | 1 | 2;

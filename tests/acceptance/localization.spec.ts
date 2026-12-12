@@ -39,9 +39,9 @@ const GAMES = [
     path: "portfolio-standard/",
     en: "Portfolio Standard",
     es: "Estándar de cartera",
-    status: /^Periodo 1 de 3 \(años 1–3\)\. Dinero disponible: \$400,000\. Meta: 90% del consumo inicial de energía de cada edificio\. Facturas de \$446,974 y multas de \$188,500 al año con lo elegido en este periodo\.$/,
+    status: /^Periodo 1 de 3 \(años 1–3\)\. Dinero disponible: \$2,000,000\. Límite: 90% del consumo inicial de energía de cada edificio\. Facturas de \$446,974 y multas de \$754,000 al año con lo elegido en este periodo\.$/,
     choose: { role: "button" as const, name: "Oficina en Atlanta: puesta a punto (+$50,000)" },
-    after: /^Periodo 1 de 3 \(años 1–3\)\. Dinero disponible: \$350,000\. Meta: 90% del consumo inicial de energía de cada edificio\. Facturas de \$430,601 y multas de \$148,500 al año con lo elegido en este periodo\.$/,
+    after: /^Periodo 1 de 3 \(años 1–3\)\. Dinero disponible: \$1,950,000\. Límite: 90% del consumo inicial de energía de cada edificio\. Facturas de \$430,601 y multas de \$594,000 al año con lo elegido en este periodo\.$/,
   },
 ];
 const BUILDS = [
