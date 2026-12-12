@@ -100,8 +100,7 @@ describe("Spanish (#31)", () => {
 
   it("L-4 no English words remain in Spanish text or tables", async () => {
     const all = await load("es");
-    const text = [...generated(all), ...tableStrings(all.lhT), ...tableStrings(all.frT), ...tableStrings(all.rpT), ...tableStrings(all.planT), ...tableStrings(all.psT), ...tableStrings(all.bpT), ...tableStrings(all.kit)];
-    const text = [...generated(all), ...tableStrings(all.lhT), ...tableStrings(all.frT), ...tableStrings(all.rpT), ...tableStrings(all.planT), ...tableStrings(all.psT), ...tableStrings(all.pkT), ...tableStrings(all.kit)];
+    const text = [...generated(all), ...tableStrings(all.lhT), ...tableStrings(all.frT), ...tableStrings(all.rpT), ...tableStrings(all.planT), ...tableStrings(all.psT), ...tableStrings(all.bpT), ...tableStrings(all.pkT), ...tableStrings(all.kit)];
     expect(text.filter((s) => ENGLISH.test(s) && !/^English$/.test(s))).toEqual([]);
   });
 
