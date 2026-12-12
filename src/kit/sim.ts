@@ -3,7 +3,6 @@ import { Display, Font, Node, Rectangle, RichText } from "scenerystack/scenery";
 import { TextPushButton } from "scenerystack/sun";
 
 export const FONT = "16px system-ui, sans-serif";
-export const SMALL = "14px system-ui, sans-serif";
 export const TINY = "13px system-ui, sans-serif";
 export const INK = "#1c1917";
 export const MUTED = "#57534e";

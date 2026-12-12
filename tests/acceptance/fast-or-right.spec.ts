@@ -16,11 +16,11 @@ const NEXT = "Next question";
 const QUESTION = (n: number, r: number) => `Round ${n} of 6. The client asks: what is the yearly wall heat loss with R-${r} walls?`;
 const BEST_RESULTS = [
   "Surrogate: 16.2 MMBtu/yr. Full simulation: 16.1 MMBtu/yr. 0.6% off, within 10%. Confident and right: +10 points.",
-  "Full simulation: 5.5 MMBtu/yr. Exact, but slow: +4 points.",
+  "Full simulation: 5.5 MMBtu/yr. Exact, but slow: +4 points. The surrogate would have said −6.2 MMBtu/yr, 212.7% off, not within 10%.",
   "Surrogate: 12.9 MMBtu/yr. Full simulation: 12.5 MMBtu/yr. 3.2% off, within 10%. Confident and right: +10 points.",
-  "Full simulation: 37.5 MMBtu/yr. Exact, but slow: +4 points.",
+  "Full simulation: 37.5 MMBtu/yr. Exact, but slow: +4 points. The surrogate would have said 22.9 MMBtu/yr, 38.9% off, not within 10%.",
   "Surrogate: 11.2 MMBtu/yr. Full simulation: 11.3 MMBtu/yr. 0.9% off, within 10%. Confident and right: +10 points.",
-  "Full simulation: 22.5 MMBtu/yr. Exact, but slow: +4 points.",
+  "Full simulation: 22.5 MMBtu/yr. Exact, but slow: +4 points. The surrogate would have said 19.5 MMBtu/yr, 13.3% off, not within 10%.",
 ];
 const BEST_PLAY = [CONFIDENT, FULL, CONFIDENT, FULL, CONFIDENT, FULL];
 const BEST_SCORES = [10, 14, 24, 28, 38, 42];
@@ -99,7 +99,9 @@ for (const build of BUILDS) {
       await page.reload();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       await clickAt(page, "button", FULL);
-      await expect(page.getByRole("status")).toHaveText("Full simulation: 16.1 MMBtu/yr. Exact, but slow: +4 points.");
+      await expect(page.getByRole("status")).toHaveText(
+        "Full simulation: 16.1 MMBtu/yr. Exact, but slow: +4 points. The surrogate would have said 16.2 MMBtu/yr, 0.6% off, within 10%.",
+      );
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
     });
   });

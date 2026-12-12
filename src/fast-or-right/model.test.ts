@@ -124,7 +124,12 @@ describe("text (FR-1, FR-3, FR-4, FR-7)", () => {
   });
 
   it("reveals each kind of result", () => {
-    expect(resultText("full", 13)).toBe("Full simulation: 16.1 MMBtu/yr. Exact, but slow: +4 points.");
+    expect(resultText("full", 13)).toBe(
+      "Full simulation: 16.1 MMBtu/yr. Exact, but slow: +4 points. The surrogate would have said 16.2 MMBtu/yr, 0.6% off, within 10%.",
+    );
+    expect(resultText("full", 40)).toBe(
+      "Full simulation: 5.5 MMBtu/yr. Exact, but slow: +4 points. The surrogate would have said −6.2 MMBtu/yr, 212.7% off, not within 10%.",
+    );
     expect(resultText("confident", 40)).toBe(
       "Surrogate: −6.2 MMBtu/yr. Full simulation: 5.5 MMBtu/yr. 212.7% off, not within 10%. Confident and wrong: −30 points.",
     );

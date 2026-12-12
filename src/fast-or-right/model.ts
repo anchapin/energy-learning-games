@@ -60,12 +60,16 @@ export function questionText(roundIndex: number): string {
 
 export function resultText(choice: ChoiceId, r: number): string {
   const p = points(choice, r);
-  if (choice === "full") return `Full simulation: ${signed(full(r), 1)} MMBtu/yr. Exact, but slow: ${pts(p)}.`;
   const right = isRight(r);
+  const offBy = `${pct(percentError(r))} off, ${right ? "within" : "not within"} 10%`;
+  if (choice === "full") {
+    // The surrogate's answer is still shown, so every round teaches whether it could have been trusted.
+    return `Full simulation: ${signed(full(r), 1)} MMBtu/yr. Exact, but slow: ${pts(p)}. The surrogate would have said ${signed(surrogate(r), 1)} MMBtu/yr, ${offBy}.`;
+  }
   const who = choice === "confident" ? "Confident" : "Flagged as unsure";
   return (
     `Surrogate: ${signed(surrogate(r), 1)} MMBtu/yr. Full simulation: ${signed(full(r), 1)} MMBtu/yr. ` +
-    `${pct(percentError(r))} off, ${right ? "within" : "not within"} 10%. ${who} and ${right ? "right" : "wrong"}: ${pts(p)}.`
+    `${offBy}. ${who} and ${right ? "right" : "wrong"}: ${pts(p)}.`
   );
 }
 
