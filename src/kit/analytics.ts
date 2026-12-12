@@ -50,3 +50,11 @@ export function downloadText(filename: string, text: string): void {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
+
+/** While a record holds choices, leaving the page (e.g. switching language) asks first: the record lives only in memory. */
+export function askBeforeLosing(rec: Recorder): void {
+  addEventListener("beforeunload", (e) => {
+    if (rec.on && rec.events.length) e.preventDefault();
+  });
+}
+

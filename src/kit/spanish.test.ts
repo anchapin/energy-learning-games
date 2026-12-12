@@ -67,6 +67,7 @@ describe("Spanish (#31)", () => {
     expect(es).toHaveLength(en.length);
     const mismatches = en.map((e, i) => [e, es[i]!] as const).filter(([e, s]) => JSON.stringify(e.match(NUMBERS)) !== JSON.stringify(s.match(NUMBERS)));
     expect(mismatches).toEqual([]);
+    expect(es.filter((s, i) => (s === "") !== (en[i] === ""))).toEqual([]); // no string emptied or added
     expect(es.filter((s, i) => s !== "" && s === en[i])).toEqual([]); // nothing left untranslated
   });
 
