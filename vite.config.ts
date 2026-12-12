@@ -11,6 +11,8 @@ export default defineConfig({
         sim: resolve(__dirname, "sim/leaky-house/index.html"),
         "fast-or-right-prototype": resolve(__dirname, "prototype/fast-or-right/index.html"),
         "fast-or-right-sim": resolve(__dirname, "sim/fast-or-right/index.html"),
+        "rated-performance-prototype": resolve(__dirname, "prototype/rated-performance/index.html"),
+        "rated-performance-sim": resolve(__dirname, "sim/rated-performance/index.html"),
       },
     },
   },

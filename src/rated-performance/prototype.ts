@@ -1,0 +1,59 @@
+// Plain-DOM prototype of Rated Performance. Every number and sentence comes from the shared model (RP-10).
+import { $, buttonRow, setStatus } from "../kit/dom";
+import {
+  bestText, DISCLAIMER, GROUPS, INTRO, modelLines, POINTS_TEXT, QUIZ, QUIZ_BUTTONS, quizFeedback, quizPrompt, quizScoreText, START,
+  statusText, statusTone, unregulatedText, type Choice, type GroupKey, type QuizAnswer, type QuizId,
+} from "./model";
+
+let choice: Choice = START;
+let quizIndex = 0;
+const answers: Partial<Record<QuizId, QuizAnswer>> = {};
+
+$("intro").textContent = INTRO;
+$("points-rule").textContent = POINTS_TEXT;
+$("note").textContent = DISCLAIMER;
+
+buttonRow($("quiz-buttons"), QUIZ_BUTTONS.map((b) => ({ label: b.label, onPress: () => answer(b.answer) })));
+function answer(guess: QuizAnswer) {
+  const q = QUIZ[quizIndex]!;
+  answers[q.id] = guess;
+  quizIndex++;
+  $("quiz-feedback").textContent = quizFeedback(q.id, guess);
+  $("quiz-score").textContent = quizScoreText(answers);
+  renderQuiz();
+}
+function renderQuiz() {
+  $("quiz-prompt").textContent = quizPrompt(quizIndex);
+  $("quiz-buttons").hidden = quizIndex >= QUIZ.length;
+}
+
+for (const key of Object.keys(GROUPS) as GroupKey[]) {
+  const g = GROUPS[key];
+  const box = document.createElement("div");
+  box.setAttribute("role", "radiogroup");
+  const title = Object.assign(document.createElement("span"), { className: "group-name", id: `g-${key}`, textContent: g.name });
+  box.setAttribute("aria-labelledby", title.id);
+  box.append(title);
+  g.options.forEach((o, i) => {
+    const input = Object.assign(document.createElement("input"), { type: "radio", name: key, checked: START[key] === i });
+    input.addEventListener("change", () => {
+      choice = { ...choice, [key]: i };
+      render();
+    });
+    const label = document.createElement("label");
+    label.append(input, ` ${o.label}`);
+    box.append(label);
+  });
+  $("groups").append(box);
+}
+
+function render() {
+  setStatus($("status"), statusText(choice), statusTone(choice));
+  const [b, p] = modelLines(choice);
+  $("baseline").textContent = b;
+  $("proposed").textContent = p;
+  $("unregulated").textContent = unregulatedText(choice);
+  $("best").textContent = bestText(choice);
+}
+renderQuiz();
+render();

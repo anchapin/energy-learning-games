@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rated Performance (prototype)</title>
+    <style>
+      .groups { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+      [role="radiogroup"] { display: flex; flex-direction: column; gap: 0.25rem; }
+      .group-name { font-weight: 600; }
+      label { cursor: pointer; }
+      .note { font-size: 0.875rem; color: #57534e; }
+    </style>
+  </head>
+  <body>
+    <h1>Rated Performance</h1>
+    <p id="intro"></p>
+    <h2>Part 1: set up the baseline</h2>
+    <p id="quiz-prompt" aria-live="polite"></p>
+    <div id="quiz-buttons"></div>
+    <p id="quiz-feedback" aria-live="polite"></p>
+    <p id="quiz-score" aria-live="polite"></p>
+    <h2>Part 2: design to earn points</h2>
+    <div class="groups" id="groups"></div>
+    <p role="status" id="status"></p>
+    <p id="baseline" aria-live="polite"></p>
+    <p id="proposed" aria-live="polite"></p>
+    <p id="unregulated" aria-live="polite"></p>
+    <p id="best" aria-live="polite"></p>
+    <p id="points-rule"></p>
+    <p class="note" id="note"></p>
+    <script type="module" src="../../src/rated-performance/prototype.ts"></script>
+  </body>
+</html>

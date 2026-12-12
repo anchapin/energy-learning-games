@@ -4,7 +4,7 @@ Small browser games that teach building-energy concepts by making the concept th
 
 The first game is **Leaky House**: choose wall insulation, windows and air sealing on a budget to bring a house's annual heating load under a target.
 
-The second is **Fast or Right?**: answer a client's questions with a slow full simulation or an instant surrogate model, and learn when the surrogate can be trusted (CVRMSE, extrapolation). Both models in it are toys: a one-line heat-loss formula and a straight line fitted to it. Specs: [leaky-house.md](specs/leaky-house.md), [fast-or-right.md](specs/fast-or-right.md). Shared building blocks live in `src/kit/` and `tests/acceptance/kit.ts`.
+The second is **Fast or Right?**: answer a client's questions with a slow full simulation or an instant surrogate model, and learn when the surrogate can be trusted (CVRMSE, extrapolation). Both models in it are toys: a one-line heat-loss formula and a straight line fitted to it. The third is **Rated Performance**: set up a baseline model by the rules, then design a building to earn points against it, and see why plug and process loads, the same in both models, shrink the percentage improvement. It is a simplified teaching version, not any official rating method. Specs: [leaky-house.md](specs/leaky-house.md), [fast-or-right.md](specs/fast-or-right.md), [rated-performance.md](specs/rated-performance.md). Shared building blocks live in `src/kit/` and `tests/acceptance/kit.ts`.
 
 **Privacy:** both games have an opt-in, local-only record of choices for class studies: off by default, never sent anywhere, and downloadable as JSON by the player. [docs/analytics.md](docs/analytics.md) lists exactly what it contains.
 
