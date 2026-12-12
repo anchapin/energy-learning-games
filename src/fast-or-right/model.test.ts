@@ -112,6 +112,11 @@ describe("text (FR-1, FR-3, FR-4, FR-7)", () => {
     expect(TRAINING_TEXT).toBe("The surrogate was trained on walls from R-11 to R-21.");
   });
 
+  it("rejects a round index outside 0..5", () => {
+    expect(questionText(5)).toMatch(/^Round 6 of 6\./);
+    for (const bad of [6, -1, 1.5]) expect(() => questionText(bad)).toThrow(RangeError);
+  });
+
   it("reveals each kind of result", () => {
     expect(resultText("full", 13)).toBe("Full simulation: 16.1 MMBtu/yr. Exact, but slow: +4 points.");
     expect(resultText("confident", 40)).toBe(
