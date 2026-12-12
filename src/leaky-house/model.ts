@@ -81,18 +81,18 @@ export const SYSTEMS = deepFreeze([
   { id: "hp-high", label: T.options.system[2]!, copHeat: 3.5, copCool: 4.5, cost: 14000 },
 ] as const satisfies readonly SystemOption[]);
 export const LEVELS = deepFreeze([
-  { id: "atlanta", name: T.levels.atlanta!.name, station: "USW00013874", hdd: 2530.9, budget: 14000, target: 30 },
-  { id: "seattle", name: T.levels.seattle!.name, station: "USW00024233", hdd: 4375.8, budget: 10000, target: 55 },
-  { id: "denver", name: T.levels.denver!.name, station: "USW00003017", hdd: 5862.0, budget: 15000, target: 60 },
-  { id: "minneapolis", name: T.levels.minneapolis!.name, station: "USW00014922", hdd: 7399.0, budget: 22000, target: 60 },
-  { id: "fairbanks", name: T.levels.fairbanks!.name, station: "USW00026411", hdd: 13419.8, budget: 19000, target: 115 },
+  { id: "atlanta", name: T.levels.atlanta.name, station: "USW00013874", hdd: 2530.9, budget: 14000, target: 30 },
+  { id: "seattle", name: T.levels.seattle.name, station: "USW00024233", hdd: 4375.8, budget: 10000, target: 55 },
+  { id: "denver", name: T.levels.denver.name, station: "USW00003017", hdd: 5862.0, budget: 15000, target: 60 },
+  { id: "minneapolis", name: T.levels.minneapolis.name, station: "USW00014922", hdd: 7399.0, budget: 22000, target: 60 },
+  { id: "fairbanks", name: T.levels.fairbanks.name, station: "USW00026411", hdd: 13419.8, budget: 19000, target: 115 },
 ] as const satisfies readonly Level[]);
 /** Later levels add paths (#20, LH-21); same stations as the cities above. */
 export const PROGRESSION = deepFreeze([
-  { id: "minneapolis-attic", name: T.levels["minneapolis-attic"]!.name, label: T.levels["minneapolis-attic"]!.label!, station: "USW00014922", hdd: 7399.0, budget: 21000, target: 67, paths: ["walls", "windows", "air", "roof"] },
-  { id: "denver-basement", name: T.levels["denver-basement"]!.name, label: T.levels["denver-basement"]!.label!, station: "USW00003017", hdd: 5862.0, budget: 9500, target: 102, paths: ["walls", "windows", "air", "roof", "foundation"] },
-  { id: "atlanta-summer", name: T.levels["atlanta-summer"]!.name, label: T.levels["atlanta-summer"]!.label!, station: "USW00013874", hdd: 2530.9, cdd: 2051.0, budget: 14500, target: 55, paths: ["walls", "windows", "air", "roof"] },
-  { id: "denver-heat-pump", name: T.levels["denver-heat-pump"]!.name, label: T.levels["denver-heat-pump"]!.label!, station: "USW00003017", hdd: 5862.0, cdd: 849.5, budget: 13500, target: 54, paths: ["walls", "windows", "air", "roof", "foundation"], system: true },
+  { id: "minneapolis-attic", name: T.levels["minneapolis-attic"].name, label: T.levels["minneapolis-attic"].label, station: "USW00014922", hdd: 7399.0, budget: 21000, target: 67, paths: ["walls", "windows", "air", "roof"] },
+  { id: "denver-basement", name: T.levels["denver-basement"].name, label: T.levels["denver-basement"].label, station: "USW00003017", hdd: 5862.0, budget: 9500, target: 102, paths: ["walls", "windows", "air", "roof", "foundation"] },
+  { id: "atlanta-summer", name: T.levels["atlanta-summer"].name, label: T.levels["atlanta-summer"].label, station: "USW00013874", hdd: 2530.9, cdd: 2051.0, budget: 14500, target: 55, paths: ["walls", "windows", "air", "roof"] },
+  { id: "denver-heat-pump", name: T.levels["denver-heat-pump"].name, label: T.levels["denver-heat-pump"].label, station: "USW00003017", hdd: 5862.0, cdd: 849.5, budget: 13500, target: 54, paths: ["walls", "windows", "air", "roof", "foundation"], system: true },
 ] as const satisfies readonly Level[]);
 export const ALL_LEVELS: readonly Level[] = Object.freeze([...LEVELS, ...PROGRESSION]);
 

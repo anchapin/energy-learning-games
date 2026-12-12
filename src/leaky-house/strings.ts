@@ -22,7 +22,7 @@ export const en = {
     "denver-basement": { name: "Denver", label: "Denver: basement" },
     "atlanta-summer": { name: "Atlanta", label: "Atlanta: summer" },
     "denver-heat-pump": { name: "Denver", label: "Denver: heat pump" },
-  } as Record<string, { name: string; label?: string }>,
+  },
   // noun: after an option label ("R-13 walls"); title: a heading; name: mid-sentence.
   paths: {
     walls: { noun: "walls", title: "Walls", name: "walls", plural: true },
