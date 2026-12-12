@@ -7,13 +7,16 @@ import { expect, test } from "@playwright/test";
 
 const EXPORT = "leaky-house-offline.html";
 
-test("offline export plays S2 by keyboard with no network and no machine paths or analytics", async ({ browser, request }) => {
+test("offline export plays S2 by keyboard with no network and no machine paths or analytics", async ({ browser, baseURL }) => {
   let file = resolve(import.meta.dirname, "../../dist", EXPORT);
   if (process.env.PW_BASE_URL) {
-    const res = await request.get(EXPORT); // the copy teachers download from the site
-    expect(res.ok()).toBe(true);
+    // Download the copy teachers get from the site, through the browser (it trusts the same certificates they do).
+    const online = await browser.newPage();
+    const res = await online.goto(new URL(EXPORT, baseURL).href);
+    expect(res?.ok()).toBe(true);
     file = join(mkdtempSync(join(tmpdir(), "offline-")), EXPORT);
-    writeFileSync(file, await res.body());
+    writeFileSync(file, await res!.body());
+    await online.close();
   }
   const html = readFileSync(file, "utf8");
   expect(html).not.toMatch(/<script[^>]*\ssrc=|<link[^>]*\shref=/); // one file: nothing loaded from elsewhere
