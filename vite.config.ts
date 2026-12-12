@@ -13,6 +13,8 @@ export default defineConfig({
         "fast-or-right-sim": resolve(__dirname, "sim/fast-or-right/index.html"),
         "rated-performance-prototype": resolve(__dirname, "prototype/rated-performance/index.html"),
         "rated-performance-sim": resolve(__dirname, "sim/rated-performance/index.html"),
+        "retrofit-plan-prototype": resolve(__dirname, "prototype/retrofit-plan/index.html"),
+        "retrofit-plan-sim": resolve(__dirname, "sim/retrofit-plan/index.html"),
       },
     },
   },
