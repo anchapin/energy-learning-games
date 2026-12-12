@@ -5,7 +5,8 @@
 //   as Leaky House's radio groups do).
 // - Expected text is a hand-written oracle copied from the spec's tables, never computed by the model under test,
 //   and each value is checked against the raw formula outside the code before it goes in.
-import type { Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { expect, type Page } from "@playwright/test";
 
 /** Real keyboard: Tab until the button has focus, then Enter. */
 export const keyboardPress = async (page: Page, label: string) => {
@@ -32,3 +33,23 @@ export const clickAt = async (page: Page, role: "radio" | "button" | "checkbox",
   if (x < 0 || y < 0 || x >= vp.width || y >= vp.height) throw new Error(`${label} is at (${x}, ${y}), outside the viewport`);
   await page.mouse.click(x, y);
 };
+
+/** Opt-in record (#18): unchecked by default; while recording, no request leaves the page; the download is JSON. */
+export async function optInAndDownload(page: Page, play: () => Promise<void>): Promise<{ game: string; events: { event: string; detail: Record<string, unknown> }[] }> {
+  const box = page.getByRole("checkbox", { name: "Record my choices on this device (nothing is sent anywhere)", exact: true });
+  await expect(box).not.toBeChecked();
+  await expect(page.getByRole("button", { name: "Download my record", exact: true })).toHaveCount(0);
+  const requests: string[] = [];
+  page.on("request", (r) => !r.url().startsWith("blob:") && requests.push(r.url()));
+  await box.focus();
+  await page.keyboard.press("Space");
+  await expect(box).toBeChecked();
+  await play();
+  const [download] = await Promise.all([page.waitForEvent("download"), keyboardPress(page, "Download my record")]);
+  const record = JSON.parse(readFileSync((await download.path())!, "utf8"));
+  expect(requests).toEqual([]);
+  await box.focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Download my record", exact: true })).toHaveCount(0);
+  return record;
+}

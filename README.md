@@ -6,6 +6,8 @@ The first game is **Leaky House**: choose wall insulation, windows and air seali
 
 The second is **Fast or Right?**: answer a client's questions with a slow full simulation or an instant surrogate model, and learn when the surrogate can be trusted (CVRMSE, extrapolation). Both models in it are toys: a one-line heat-loss formula and a straight line fitted to it. Specs: [leaky-house.md](specs/leaky-house.md), [fast-or-right.md](specs/fast-or-right.md). Shared building blocks live in `src/kit/` and `tests/acceptance/kit.ts`.
 
+**Privacy:** both games have an opt-in, local-only record of choices for class studies: off by default, never sent anywhere, and downloadable as JSON by the player. [docs/analytics.md](docs/analytics.md) lists exactly what it contains.
+
 > **Status:** each game has a plain-HTML prototype and a SceneryStack build that pass the same spec suite. It is still an experiment: heating degree-days are real NOAA climate normals, but insulation values, air leakage and costs are illustrative teaching values, and it has not been tested with learners.
 >
 > This is a personal project. It is not a product of, or endorsed by, any national laboratory or the U.S. Department of Energy.

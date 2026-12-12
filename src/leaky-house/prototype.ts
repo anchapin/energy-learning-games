@@ -1,9 +1,10 @@
 // Plain-DOM prototype of Leaky House. All numbers and text come from the shared model (LH-8).
 import {
   AIR_SEALING, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, houseViewLabel, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS, levelById,
-  NEXT_STEP_QUESTION, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS, type Design, type LevelId,
+  fewestUpgradesToWin, NEXT_STEP_QUESTION, nextStepBest, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS, type Design, type LevelId,
 } from "./model";
-import { $, buttonRow, setStatus } from "../kit/dom";
+import { $, buttonRow, optInControls, setStatus } from "../kit/dom";
+import { ANALYTICS_ENABLED, createRecorder } from "../kit/analytics";
 import { cueFor, playCue, soundOnByDefault } from "./sound";
 
 // House view (LH-17): same geometry as the SceneryStack build.
@@ -23,6 +24,8 @@ function arrowPoints(x: number, y: number, dx: number, dy: number, len: number):
 }
 
 const soundBox = document.getElementById("sound") as HTMLInputElement;
+const rec = createRecorder("leaky-house"); // opt-in, local only (LH-20, docs/analytics.md)
+if (ANALYTICS_ENABLED) optInControls($("record"), rec, "leaky-house-record.json");
 soundBox.checked = soundOnByDefault(matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 let levelId: LevelId = "denver";
@@ -61,7 +64,9 @@ for (const g of GROUPS) {
         design = { ...design, [g.key]: o.id };
         nextGuess = null;
       }
-      const after = evaluate(design, levelById(levelId)).outcome;
+      const res = evaluate(design, levelById(levelId));
+      const after = res.outcome;
+      rec.record("choose", { level: levelId, wall: design.wall, window: design.window, air: design.air, outcome: after, load: res.loss.total, cost: res.cost });
       if (soundBox.checked) playCue(cueFor(before, after));
       render();
     });
@@ -76,14 +81,22 @@ $("note").textContent = DISCLAIMER;
 $("predict-q").textContent = PREDICTION_QUESTION;
 buttonRow(
   $("predict-buttons"),
-  [1, 2, 3].map((n) => ({ label: `${n} upgrade${n === 1 ? "" : "s"}`, onPress: () => ((guess = n), render()) })),
+  [1, 2, 3].map((n) => ({ label: `${n} upgrade${n === 1 ? "" : "s"}`, onPress: () => {
+    guess = n;
+    rec.record("predict", { level: levelId, guess: n, right: n === fewestUpgradesToWin(levelById(levelId)) });
+    render();
+  } })),
 );
 $("next-q").textContent = NEXT_STEP_QUESTION;
 buttonRow(
   $("next-buttons"),
   ([["walls", "Walls"], ["windows", "Windows"], ["air", "Air leaks"]] as const).map(([key, label]) => ({
     label,
-    onPress: () => ((nextGuess = key), render()),
+    onPress: () => {
+      nextGuess = key;
+      rec.record("predict-next", { level: levelId, guess: key, right: key === nextStepBest(design, levelById(levelId)) });
+      render();
+    },
   })),
 );
 $("terms").replaceChildren(...GLOSSARY.map((line) => Object.assign(document.createElement("li"), { textContent: line })));

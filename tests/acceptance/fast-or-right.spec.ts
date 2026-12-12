@@ -1,6 +1,6 @@
 // Acceptance suite for specs/fast-or-right.md. Both builds must pass it; input is real keyboard or real pointer.
 import { expect, test, type Page } from "@playwright/test";
-import { clickAt, keyboardPress } from "./kit";
+import { clickAt, keyboardPress, optInAndDownload } from "./kit";
 
 const BUILDS = [
   { name: "prototype", path: "prototype/fast-or-right/" },
@@ -83,6 +83,19 @@ for (const build of BUILDS) {
         "Surrogate: 19.5 MMBtu/yr. Full simulation: 22.5 MMBtu/yr. 13.3% off, not within 10%. Flagged as unsure and wrong: −5 points.",
       );
       await expect(text(page, "Score: 16")).toHaveCount(1); // four full runs (+16), R-19 unsure and right (+5), R-9 unsure and wrong (−5)
+    });
+
+    test("FR-10 opt-in record: off by default, local only, downloadable", async ({ page }) => {
+      const record = await optInAndDownload(page, async () => {
+        await keyboardPress(page, FULL);
+        await keyboardPress(page, NEXT);
+        await keyboardPress(page, CONFIDENT);
+      });
+      expect(record.game).toBe("fast-or-right");
+      expect(record.events.map((e) => [e.event, e.detail])).toEqual([
+        ["answer", { round: 1, r: 13, choice: "full", points: 4, score: 4 }],
+        ["answer", { round: 2, r: 40, choice: "confident", points: -30, score: -26 }],
+      ]);
     });
 
     test("FR-7 says it is not a real research model", async ({ page }) => {

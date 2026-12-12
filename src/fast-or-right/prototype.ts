@@ -1,17 +1,31 @@
 // Plain-DOM prototype of Fast or Right?. Every number and sentence comes from the shared model (FR-9).
-import { $, buttonRow, setStatus } from "../kit/dom";
+import { $, buttonRow, optInControls, setStatus } from "../kit/dom";
+import { ANALYTICS_ENABLED, createRecorder } from "../kit/analytics";
 import {
-  CHOICES, choose, debriefText, DISCLAIMER, finalText, INTRO, isFinished, next, questionText, resultText, resultTone, ROUNDS,
-  scoreText, START, TRAINING_TEXT, type State,
+  CHOICES, choose, points, debriefText, DISCLAIMER, finalText, INTRO, isFinished, next, questionText, resultText, resultTone, ROUNDS,
+  scoreText, START, TRAINING_TEXT, type ChoiceId, type State,
 } from "./model";
 
 let state: State = START;
+const rec = createRecorder("fast-or-right"); // opt-in, local only (FR-10, docs/analytics.md)
+if (ANALYTICS_ENABLED) optInControls($("record"), rec, "fast-or-right-record.json");
+
+function answer(c: ChoiceId) {
+  if (state.answered) return;
+  const r = ROUNDS[state.roundIndex]!;
+  update(choose(state, c));
+  rec.record("answer", { round: state.roundIndex + 1, r, choice: c, points: points(c, r), score: state.score });
+}
+function again() {
+  rec.record("restart", { finalScore: state.score });
+  update(START);
+}
 
 $("intro").textContent = INTRO;
 $("training").textContent = TRAINING_TEXT;
 $("note").textContent = DISCLAIMER;
-const choiceButtons = buttonRow($("choices"), CHOICES.map((c) => ({ label: c.label, onPress: () => update(choose(state, c.id)) })));
-const [nextButton] = buttonRow($("next"), [{ label: "", onPress: () => update(isFinished(state) ? START : next(state)) }]);
+const choiceButtons = buttonRow($("choices"), CHOICES.map((c) => ({ label: c.label, onPress: () => answer(c.id) })));
+const [nextButton] = buttonRow($("next"), [{ label: "", onPress: () => (isFinished(state) ? again() : update(next(state))) }]);
 
 function update(s: State) {
   state = s;

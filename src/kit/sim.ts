@@ -1,6 +1,8 @@
 // Shared SceneryStack pieces for the games' final builds (#17). Only what every game needs lives here.
-import { Display, Font, Node, Rectangle, RichText } from "scenerystack/scenery";
-import { TextPushButton } from "scenerystack/sun";
+import { Display, Font, Node, Rectangle, RichText, VBox } from "scenerystack/scenery";
+import { Property } from "scenerystack/axon";
+import { Checkbox, TextPushButton } from "scenerystack/sun";
+import { DOWNLOAD_LABEL, downloadText, OPT_IN_LABEL, type Recorder } from "./analytics";
 
 export const FONT = "16px system-ui, sans-serif";
 export const TINY = "13px system-ui, sans-serif";
@@ -103,4 +105,19 @@ export function mount(content: Node, onLayout: (width: number) => void): { reque
     }
   });
   return { requestLayout: () => (pending = true) };
+}
+
+/** The opt-in record controls (#18): an unchecked checkbox, and a download button shown only while recording. */
+export function optInControls(rec: Recorder, filename: string, onChange: () => void): Node {
+  const on = new Property(false);
+  const download = button(DOWNLOAD_LABEL, () => downloadText(filename, rec.toJSON()));
+  download.visible = false;
+  on.lazyLink((value) => {
+    rec.setOn(value);
+    download.visible = value;
+    onChange();
+  });
+  const label = para(OPT_IN_LABEL, FONT, INK, "span");
+  const box = new Checkbox(on, label, { accessibleName: OPT_IN_LABEL, positionInPDOM: true });
+  return new VBox({ align: "left", spacing: 8, children: [box, download] });
 }

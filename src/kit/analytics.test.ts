@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { createRecorder, DOWNLOAD_LABEL, OPT_IN_LABEL } from "./analytics";
+
+const clock = () => {
+  let t = 1000;
+  return { now: () => t, advance: (ms: number) => (t += ms) };
+};
+
+describe("opt-in recorder (#18)", () => {
+  it("is off by default and records nothing until the player opts in", () => {
+    const c = clock();
+    const rec = createRecorder("leaky-house", c.now);
+    expect(rec.on).toBe(false);
+    rec.record("choose", { wall: "r13" });
+    expect(rec.events).toEqual([]);
+  });
+
+  it("records events in order with seconds since opting in", () => {
+    const c = clock();
+    const rec = createRecorder("fast-or-right", c.now);
+    rec.setOn(true);
+    c.advance(1500);
+    rec.record("answer", { round: 1, choice: "full" });
+    c.advance(2340);
+    rec.record("answer", { round: 2, choice: "confident" });
+    expect(rec.events).toEqual([
+      { n: 1, t: 1.5, event: "answer", detail: { round: 1, choice: "full" } },
+      { n: 2, t: 3.8, event: "answer", detail: { round: 2, choice: "confident" } },
+    ]);
+    expect(JSON.parse(rec.toJSON())).toEqual({ schema: 1, game: "fast-or-right", events: rec.events });
+  });
+
+  it("opting out deletes the record and stops recording", () => {
+    const rec = createRecorder("leaky-house", clock().now);
+    rec.setOn(true);
+    rec.record("choose", { wall: "r13" });
+    rec.setOn(false);
+    expect(rec.events).toEqual([]);
+    rec.record("choose", { wall: "r21" });
+    expect(rec.events).toEqual([]);
+  });
+
+  it("keeps only primitive details, so nothing about the device or person can ride along", () => {
+    const rec = createRecorder("leaky-house", clock().now);
+    rec.setOn(true);
+    rec.record("choose", { wall: "r13", nested: { a: 1 } as unknown as string, fn: (() => 1) as unknown as string });
+    expect(rec.events[0]!.detail).toEqual({ wall: "r13" });
+    expect(Object.keys(JSON.parse(rec.toJSON()))).toEqual(["schema", "game", "events"]);
+  });
+
+  it("labels say nothing is sent", () => {
+    expect(OPT_IN_LABEL).toBe("Record my choices on this device (nothing is sent anywhere)");
+    expect(DOWNLOAD_LABEL).toBe("Download my record");
+  });
+});

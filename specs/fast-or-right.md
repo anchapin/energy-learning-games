@@ -44,5 +44,6 @@ The best total is 42: the confident surrogate inside the range and the full simu
 - **FR-5 Model bounds (tested in the model).** Inside the training range the surrogate's CVRMSE is under 10%. Outside it, the percent error grows with distance from the range.
 - **FR-6 Scenario.** Trusting the surrogate inside the range scores more than the full simulation. Trusting it outside the range scores less than the full simulation. Playing the best strategy scores 42.
 - **FR-7 Not a real model.** The screen says: "The full simulation here is a one-line heat-loss formula and the surrogate is a straight line fitted to it; neither is a real research model. Degree-days are a real climate normal; other values are illustrative."
+- **FR-10 Opt-in record (#18).** The same opt-in checkbox and download as Leaky House LH-20, recording each answer and each restart (see [docs/analytics.md](../docs/analytics.md)).
 - **FR-8 Small screens.** At 360 px wide there is no horizontal scrolling, and the game is playable by pointer.
 - **FR-9 Same model, two builds.** The prototype and the SceneryStack build use this model for every number and sentence and pass one acceptance suite.

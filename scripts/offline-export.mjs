@@ -13,6 +13,7 @@ try {
     configFile: false,
     base: "./",
     logLevel: "warn",
+    define: { "import.meta.env.VITE_ANALYTICS": JSON.stringify("off") }, // the offline copy ships without the record (#15, #18)
     build: {
       outDir: out,
       emptyOutDir: true,

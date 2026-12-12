@@ -20,6 +20,7 @@ test("offline export plays S2 by keyboard with no network and no machine paths o
   }
   const html = readFileSync(file, "utf8");
   expect(html).not.toMatch(/<script[^>]*\ssrc=|<link[^>]*\shref=/); // one file: nothing loaded from elsewhere
+  expect(html).not.toContain("Record my choices"); // the opt-in record (#18) is left out of the offline copy
   expect(html).not.toMatch(/\/Users\/|\/home\/[a-z]|[A-Z]:\\Users|gtag\(|google-analytics|googletagmanager|sendBeacon|plausible\.io|segment\.(io|com)/);
 
   const context = await browser.newContext({ offline: true });
