@@ -107,3 +107,16 @@ export async function narrowViewport(page: Page, width = 360): Promise<void> {
     .poll(() => page.evaluate((w) => [...document.querySelectorAll("canvas")].every((c) => c.getBoundingClientRect().width <= w), width))
     .toBe(true);
 }
+
+/** Every radio, button and checkbox lies fully inside the viewport's width (nothing clipped at either edge). */
+export async function expectControlsOnScreen(page: Page, width = 360): Promise<void> {
+  for (const role of ["radio", "button", "checkbox"] as const) {
+    for (const el of await page.getByRole(role).all()) {
+      const bb = await el.boundingBox();
+      if (!bb) continue; // hidden
+      const name = `${role} ${(await el.getAttribute("aria-label")) ?? (await el.textContent())}`;
+      expect(bb.x, name).toBeGreaterThanOrEqual(0);
+      expect(bb.x + bb.width, name).toBeLessThanOrEqual(width);
+    }
+  }
+}
