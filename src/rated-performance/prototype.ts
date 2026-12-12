@@ -1,5 +1,5 @@
 // Plain-DOM prototype of Rated Performance. Every number and sentence comes from the shared model (RP-10).
-import { $, buttonRow, languageLink, setStatus } from "../kit/dom";
+import { $, buttonRow, languageLink, refocus, setStatus } from "../kit/dom";
 import {
   bestText, DISCLAIMER, GROUPS, INTRO, modelLines, POINTS_TEXT, QUIZ, QUIZ_BUTTONS, quizFeedback, quizPrompt, quizScoreText, START,
   statusText, statusTone, unregulatedText, type Choice, type GroupKey, type QuizAnswer, type QuizId,
@@ -20,7 +20,7 @@ $("points-rule").textContent = POINTS_TEXT;
 $("note").textContent = DISCLAIMER;
 
 const answerButtons = buttonRow($("quiz-buttons"), QUIZ_BUTTONS.map((b) => ({ label: b.label, onPress: () => answer(b.answer) })));
-buttonRow($("quiz-next"), [{ label: T.ui.nextInput, onPress: () => (quizIndex++, renderQuiz()) }]);
+const [nextInputButton] = buttonRow($("quiz-next"), [{ label: T.ui.nextInput, onPress: () => (quizIndex++, renderQuiz(), refocus(answerButtons)) }]);
 const answered = () => QUIZ[quizIndex] !== undefined && answers[QUIZ[quizIndex]!.id] !== undefined;
 function answer(guess: QuizAnswer) {
   const q = QUIZ[quizIndex];
@@ -30,6 +30,8 @@ function answer(guess: QuizAnswer) {
   $("quiz-feedback").textContent = quizFeedback(q.id, guess);
   $("quiz-score").textContent = quizScoreText(answers);
   renderQuiz();
+  // After the last input the quiz closes, so focus moves on to the design's first choice.
+  refocus([nextInputButton!, $("groups").querySelector<HTMLElement>("input:checked")]);
 }
 function renderQuiz() {
   $("quiz-prompt").textContent = quizPrompt(quizIndex);

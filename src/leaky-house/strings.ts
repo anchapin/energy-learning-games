@@ -241,7 +241,7 @@ export const es: Strings = {
   houseViewItem: (title, first, value) => `${first ? title : title.toLowerCase()} ${value}`,
 
   moneyNote:
-    "Las facturas usan precios residenciales promedio del estado en 2024. El CO₂ usa un factor de combustión para el gas y la tasa de las centrales eléctricas del estado en 2024 para la electricidad. Las eficiencias del calentador de gas (80%) y del aire acondicionado viejo son ilustrativas; el costo a 20 años mantiene los precios de 2024, sin descuento.",
+    "Las facturas usan precios residenciales promedio del estado en 2024. El CO₂ usa un factor de combustión para el gas y la tasa de las centrales eléctricas del estado en 2024 para la electricidad. Las eficiencias del calentador de gas (80%) y del aire acondicionado viejo son ilustrativas; el costo a 20 años mantiene los precios de 2024, sin tasa de descuento.",
   moneyBill: (bill, start) => `Factura anual de energía: ${bill} (casa actual ${start}).`,
   moneyCo2: (co2, start) => `CO₂ anual: ${co2} toneladas métricas (casa actual ${start}).`,
   moneyNoUpgrades: "Todavía no hay mejoras.",

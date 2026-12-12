@@ -16,6 +16,8 @@ export const keyboardPress = async (page: Page, label: string) => {
     await page.keyboard.press("Tab");
   }
   await page.keyboard.press("Enter");
+  // A press that hides or disables its own button must move focus somewhere useful, not drop it to the page.
+  await expect.poll(() => page.evaluate(() => document.activeElement !== null && document.activeElement !== document.body), { message: `focus lost after pressing "${label}"` }).toBe(true);
 };
 
 /**

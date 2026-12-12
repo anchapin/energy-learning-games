@@ -49,3 +49,14 @@ export function languageLink(container: HTMLElement): void {
   const a = Object.assign(document.createElement("a"), { href: LANGUAGE_T.href, textContent: LANGUAGE_T.label, lang: LANGUAGE_T.lang });
   container.replaceChildren(a);
 }
+
+/**
+ * Call after a press. If the press hid or disabled the focused control, focus moves to the first usable control in
+ * `candidates`, so keyboard players keep their place instead of starting again from the top of the page.
+ */
+export function refocus(candidates: readonly (HTMLElement | null)[]): void {
+  const usable = (el: Element | null): el is HTMLElement =>
+    el instanceof HTMLElement && el !== document.body && !(el as HTMLButtonElement).disabled && el.getClientRects().length > 0;
+  if (!usable(document.activeElement)) candidates.find(usable)?.focus();
+}
+

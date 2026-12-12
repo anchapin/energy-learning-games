@@ -13,7 +13,7 @@ export const en = {
   foundBest: "You found the best plan.",
   bestYear: (year: number, upgrades: string) => `year ${year}: ${upgrades}`,
   bestPlan: (years: string[]) => `The best plan: ${years.join("; ")}.`,
-  lesson: "Each year, buy the upgrades that lower the bill the most with the money you have: unspent money saves nothing, and every saving repeats in each later year.",
+  lesson: "Each year, choose the set of upgrades that gives the lowest bill for the money you have, not just the single biggest saver: unspent money saves nothing, and every saving repeats in each later year.",
   disclaimer:
     "Bills are the Denver house's yearly energy bill at 2024 state-average prices (sources in the project's spec), held flat with no discounting. Insulation values, air leakage, costs and the furnace efficiency are illustrative.",
   ui: {
@@ -30,18 +30,18 @@ export type Strings = typeof en;
 // US Spanish, informal; numbers, units and $ amounts as in English (specs/localization.md).
 export const es: Strings = {
   intro:
-    "Tienes $6,000 al año durante tres años para mejorar la casa de Denver; el dinero que no gastes se acumula. Cada mejora baja la factura desde el año en que la compras. Elige el orden que mantenga más bajas las facturas de energía de 10 años.",
+    "Tienes $6,000 al año durante tres años para mejorar la casa de Denver; el dinero que no gastes se acumula. Cada mejora baja la factura desde el año en que la compras. Elige el orden que haga más bajo lo que pagas de energía en 10 años.",
   status: (year, of, money, bill) => `Año ${year} de ${of}. Dinero disponible: ${money}. Factura con las mejoras de este año: ${bill} al año.`,
-  statusDone: (total, best) => `Plan terminado. Facturas de energía de 10 años: ${total} (mejor plan ${best}).`,
+  statusDone: (total, best) => `Plan terminado. Total de facturas de energía en 10 años: ${total} (mejor plan ${best}).`,
   step: (group, label, cost) => `${group}: ${label} (+${cost})`,
   yearLine: (year, upgrades, spent, bill) => `Año ${year}: ${upgrades}, ${spent}. Factura ${bill} al año.`,
   noUpgrades: "sin mejoras",
   foundBest: "Encontraste el mejor plan.",
   bestYear: (year, upgrades) => `año ${year}: ${upgrades}`,
   bestPlan: (years) => `El mejor plan: ${years.join("; ")}.`,
-  lesson: "Cada año, compra las mejoras que más bajan la factura con el dinero que tienes: el dinero sin gastar no ahorra nada, y cada ahorro se repite en cada año siguiente.",
+  lesson: "Cada año, elige el conjunto de mejoras que deja la factura más baja con el dinero que tienes, no solo la mejora que más ahorra: el dinero sin gastar no ahorra nada, y cada ahorro se repite en cada año siguiente.",
   disclaimer:
-    "Las facturas son la factura anual de energía de la casa de Denver a precios promedio del estado en 2024 (fuentes en la especificación del proyecto), sin cambios y sin descuento. Los valores de aislamiento, las fugas de aire, los costos y la eficiencia del calentador son ilustrativos.",
+    "Las facturas son la factura anual de energía de la casa de Denver a precios promedio del estado en 2024 (fuentes en la especificación del proyecto), sin cambios de precio y sin tasa de descuento. Los valores de aislamiento, las fugas de aire, los costos y la eficiencia del calentador son ilustrativos.",
   ui: {
     title: "Plan de mejoras",
     prototypeTitle: "Plan de mejoras (prototipo)",
