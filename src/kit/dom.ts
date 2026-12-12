@@ -1,6 +1,7 @@
 // Shared plain-DOM pieces for the games' prototypes (#17).
 import "./kit.css";
-import { DOWNLOAD_LABEL, downloadText, OPT_IN_LABEL, type Recorder } from "./analytics";
+import { LANGUAGE_T, RECORD_T } from "./strings";
+import { downloadText, type Recorder } from "./analytics";
 
 export const $ = (id: string): HTMLElement => {
   const el = document.getElementById(id);
@@ -31,13 +32,19 @@ export function setStatus(el: HTMLElement, text: string, tone: Tone): void {
 export function optInControls(container: HTMLElement, rec: Recorder, filename: string): void {
   const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: false });
   const label = document.createElement("label");
-  label.append(box, ` ${OPT_IN_LABEL}`);
+  label.append(box, ` ${RECORD_T.optIn}`);
   const row = document.createElement("div");
-  buttonRow(row, [{ label: DOWNLOAD_LABEL, onPress: () => downloadText(filename, rec.toJSON()) }]);
+  buttonRow(row, [{ label: RECORD_T.download, onPress: () => downloadText(filename, rec.toJSON()) }]);
   row.hidden = true;
   box.addEventListener("change", () => {
     rec.setOn(box.checked);
     row.hidden = !box.checked;
   });
   container.replaceChildren(label, row);
+}
+
+/** Link to this page in the other language (#31), in that language. */
+export function languageLink(container: HTMLElement): void {
+  const a = Object.assign(document.createElement("a"), { href: LANGUAGE_T.href, textContent: LANGUAGE_T.label, lang: LANGUAGE_T.lang });
+  container.replaceChildren(a);
 }

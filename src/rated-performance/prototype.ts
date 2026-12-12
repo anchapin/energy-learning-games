@@ -1,5 +1,5 @@
 // Plain-DOM prototype of Rated Performance. Every number and sentence comes from the shared model (RP-10).
-import { $, buttonRow, setStatus } from "../kit/dom";
+import { $, buttonRow, languageLink, setStatus } from "../kit/dom";
 import {
   bestText, DISCLAIMER, GROUPS, INTRO, modelLines, POINTS_TEXT, QUIZ, QUIZ_BUTTONS, quizFeedback, quizPrompt, quizScoreText, START,
   statusText, statusTone, unregulatedText, type Choice, type GroupKey, type QuizAnswer, type QuizId,
@@ -11,6 +11,7 @@ let quizIndex = 0;
 const answers: Partial<Record<QuizId, QuizAnswer>> = {};
 
 document.title = T.ui.prototypeTitle;
+languageLink($("language"));
 $("title").textContent = T.ui.title;
 $("part1").textContent = T.ui.part1;
 $("part2").textContent = T.ui.part2;

@@ -1,5 +1,6 @@
 // Every player-facing string in Fast or Right? (#31): the model and both builds read text only from here.
 // Numbers arrive already formatted.
+import { pick } from "../kit/locale";
 
 export const en = {
   choices: { full: "Run full simulation", confident: "Use surrogate, confident", unsure: "Use surrogate, flag as unsure" },
@@ -29,4 +30,33 @@ export const en = {
   },
 };
 export type Strings = typeof en;
-export const T: Strings = en;
+
+// US Spanish, informal; numbers, units and $ amounts as in English (specs/localization.md).
+export const es: Strings = {
+  choices: { full: "Correr la simulación completa", confident: "Usar el sustituto, con confianza", unsure: "Usar el sustituto, marcar como dudoso" },
+  points: (signed) => `${signed} puntos`,
+  training: (min, max) => `El modelo sustituto se entrenó con paredes de R-${min} a R-${max}.`,
+  question: (n, of, r) => `Ronda ${n} de ${of}. El cliente pregunta: ¿cuál es la pérdida anual de calor por las paredes con paredes R-${r}?`,
+  offBy: (pct, within) => `${pct} de diferencia, ${within ? "dentro" : "fuera"} del 10%`,
+  resultFull: (full, points, surrogate, offBy) =>
+    `Simulación completa: ${full} MMBtu/año. Exacta, pero lenta: ${points}. El sustituto habría dicho ${surrogate} MMBtu/año, ${offBy}.`,
+  who: { confident: "Con confianza", unsure: "Marcado como dudoso" },
+  resultSurrogate: (surrogate, full, offBy, who, right, points) =>
+    `Sustituto: ${surrogate} MMBtu/año. Simulación completa: ${full} MMBtu/año. ${offBy}. ${who} y ${right ? "correcto" : "incorrecto"}: ${points}.`,
+  intro:
+    "Un cliente hace seis preguntas. Para cada una, corre la simulación completa (lenta) o pregunta al modelo sustituto (instantáneo), y di si confías en él. Una respuesta equivocada con confianza es la que más cuesta.",
+  score: (score) => `Puntaje: ${score}`,
+  final: (score, best) => `Puntaje final ${score} de ${best}.`,
+  debrief: (inside, outside) =>
+    `Dentro de su rango de entrenamiento, el CVRMSE del sustituto es ${inside}. En las preguntas de este juego fuera del rango, es ${outside}.`,
+  disclaimer:
+    "Aquí la simulación completa es una fórmula de pérdida de calor de una línea y el sustituto es una recta ajustada a ella; ninguno es un modelo de investigación real. Los grados-día son una normal climática real; los demás valores son ilustrativos.",
+  ui: {
+    title: "¿Rápido o correcto?",
+    prototypeTitle: "¿Rápido o correcto? (prototipo)",
+    choosePrompt: "Elige cómo responder esta pregunta.",
+    next: "Siguiente pregunta",
+    again: "Jugar de nuevo",
+  },
+};
+export const T: Strings = pick({ en, es });

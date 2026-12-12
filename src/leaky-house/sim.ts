@@ -5,7 +5,7 @@ import { Shape } from "scenerystack/kite";
 import { Vector2 } from "scenerystack/dot";
 import { ArrowNode } from "scenerystack/scenery-phet";
 import { Checkbox, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
-import { button, createStatus, FONT, INK, live, MAX_WIDTH, mount, MUTED, optInControls, para, setText, TINY } from "../kit/sim";
+import { button, createStatus, FONT, INK, languageLink, live, MAX_WIDTH, mount, MUTED, optInControls, para, setText, TINY } from "../kit/sim";
 import { ANALYTICS_ENABLED, createRecorder } from "../kit/analytics";
 import {
   AIR_SEALING, ALL_LEVELS, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, FOUNDATIONS, houseViewLabel, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY,
@@ -83,6 +83,7 @@ const group = <T extends string>(name: string, property: Property<T>, options: r
 };
 
 // Sound (LH-19): one cue per choice; a level switch sets several properties, so batch them in a microtask.
+document.title = T.ui.title;
 const rec = createRecorder("leaky-house"); // opt-in, local only (LH-20, docs/analytics.md)
 const soundProperty = new Property(soundOnByDefault(matchMedia("(prefers-reduced-motion: reduce)").matches));
 const outcomeNow = () => evaluate(currentDesign(), levelById(levelProperty.value)).outcome;
@@ -227,6 +228,7 @@ const content = new VBox({
       spacing: 16,
       children: [
         para(T.ui.title, `bold 30px system-ui, sans-serif`, COLORS.ink, "h1"),
+        languageLink(),
         new VBox({
           align: "left",
           children: [

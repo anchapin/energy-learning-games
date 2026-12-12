@@ -1,6 +1,6 @@
 // SceneryStack build of Fast or Right?. Every number and sentence comes from the shared model (FR-9).
 import { FlowBox, VBox } from "scenerystack/scenery";
-import { button, createStatus, live, mount, MUTED, optInControls, para, setText, TINY } from "../kit/sim";
+import { button, createStatus, languageLink, live, mount, MUTED, optInControls, para, setText, TINY } from "../kit/sim";
 import { ANALYTICS_ENABLED, createRecorder } from "../kit/analytics";
 import {
   CHOICES, choose, points, debriefText, DISCLAIMER, finalText, INTRO, isFinished, next, questionText, resultText, resultTone,
@@ -8,6 +8,7 @@ import {
 } from "./model";
 import { T } from "./strings";
 
+document.title = T.ui.title;
 let state: State = START;
 const rec = createRecorder("fast-or-right"); // opt-in, local only (FR-10, docs/analytics.md)
 function answer(c: ChoiceId) {
@@ -39,6 +40,7 @@ const content = new VBox({
   spacing: 16,
   children: [
     para(T.ui.title, "bold 30px system-ui, sans-serif", undefined, "h1"),
+    languageLink(),
     para(INTRO),
     para(TRAINING_TEXT),
     question,
