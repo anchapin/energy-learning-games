@@ -39,7 +39,7 @@ Both games have a checkbox, **"Record my choices on this device (nothing is sent
 
 | Event | When | Detail |
 |---|---|---|
-| `choose` | A level or an option is chosen | `level`, `wall`, `window`, `air`, `roof` and `foundation` (only on levels with those paths), `outcome` (`win`, `too-leaky`, `over-budget`), `load` (MMBtu/yr), `cost` ($) |
+| `choose` | A level or an option is chosen | `level`, `wall`, `window`, `air`, `roof` and `foundation` (only on levels with those paths), `system` (`furnace`, `hp`, `hp-high`; only on the heat-pump level), `outcome` (`win`, `too-leaky`, `over-budget`), `load` (MMBtu/yr), `cost` ($) |
 | `predict` | The fewest-upgrades prediction is answered | `level`, `guess` (1–3), `right` |
 | `predict-next` | The next-upgrade prediction is answered | `level`, `guess` (`walls`, `windows`, `air`, and `roof` or `foundation` on levels with those paths), `right` |
 

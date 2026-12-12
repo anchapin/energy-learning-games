@@ -49,9 +49,33 @@ These are illustrative teaching values, like the other options. Each path's loss
 | Minneapolis: attic | walls, windows, air, roof | 7,399.0 (same station as Minneapolis) | $21,000 | 67 MMBtu/yr | $16,500: R-13, double pane, tight, R-30 |
 | Denver: basement | walls, windows, air, roof, foundation | 5,862.0 (same station as Denver) | $9,500 | 102 MMBtu/yr | $7,000: tight air sealing and R-10 foundation |
 
+### Cooling and the heat pump
+
+Cooling levels also count heat that comes in during warm weather through the same paths: each path's cooling load is `UA × CDD × 24 / 1,000,000`, where CDD is the station's 1991–2020 annual cooling degree-day normal (base 65 °F, `ANN-CLDD-NORMAL`, in the same data file). Each path's heating and cooling loads are rounded to 0.1 separately. The path's number on screen is their sum, the level's heating and cooling loads are the sums over paths, and the total is the sum of the path numbers. **On screen:** this cooling counts only heat through the envelope; sun and internal gains, which cause most of a real house's cooling load, are left out.
+
+On the heat-pump level the player also chooses a heating and cooling system, and the target is yearly electricity use: `round(heating load ÷ heating COP) + round(cooling load ÷ cooling COP)`, each rounded to 0.1 MMBtu/yr. The efficiencies and costs are illustrative.
+
+| System | Heating COP | Cooling COP | Cost |
+|---|---|---|---|
+| Electric furnace and old AC (existing) | 1.0 | 2.5 | $0 |
+| Heat pump | 2.5 | 3.5 | $9,000 |
+| High-efficiency heat pump | 3.5 | 4.5 | $14,000 |
+
+| Level (radio label) | Paths | Degree-days | Budget | Target | Par |
+|---|---|---|---|---|---|
+| Atlanta: summer | walls, windows, air, roof (a slab house: no basement) | HDD 2,530.9, CDD 2,051.0 | $14,500 | 55 MMBtu/yr of heating and cooling load | $11,500: R-13, double pane, sealed |
+| Denver: heat pump | all five, plus System | HDD 5,862.0, CDD 849.5 | $13,500 | 54 MMBtu/yr of electricity | $10,500: sealed and heat pump |
+
+On these levels:
+- The outcome line gives the split, for example "Still too leaky. Heating and cooling load 98.1 MMBtu/yr (heating 54.2, cooling 43.9; target 55). Cost $0 of $14,500 budget." On the heat-pump level it reads "Still uses too much energy. Electricity use 150.6 MMBtu/yr (target 54); load: heating 142.4, cooling 20.6 MMBtu/yr. Cost $0 of $13,500 budget.".
+- The house view's name says "heat-flow arrows (heating and cooling)", and the debrief says the house "moves the most heat" through a path, because the arrows and path numbers include cooling.
+- On the heat-pump level the bar shows electricity use, split across paths in proportion to their loads, so the target line is in the same unit as the target. The next-upgrade question (LH-15) still compares envelope paths by load.
+- The note under the game states the cooling simplification above.
+- The terms list adds cooling degree-days and COP.
+
 Rules every progression level meets, on top of LH-5 and LH-10 (unit-tested):
 - The cheapest winning design is unique, so "You found it" (LH-12) can't be wrong.
-- Par upgrades the path the level adds.
+- Par upgrades the path the level adds (on the heat-pump level, the system).
 - The fewest upgrades that can win is 1, 2 or 3, so one of the LH-13 buttons is right.
 - No two paths tie for the largest one-step saving (LH-15), on any design.
 - No two paths tie for the largest loss in the existing house, or in any winning design, so the debrief names one path.
@@ -75,13 +99,13 @@ Rules every progression level meets, on top of LH-5 and LH-10 (unit-tested):
 - **LH-12 Debrief (#10).** After a win, a debrief names the path through which the existing house loses the most heat in that climate (with its share of the total), the largest remaining heat-loss path in the player's design with its value, and the cheapest winning design for the level with its cost. If the player is at par it says so. Nothing shows before a win.
 - **LH-13 Predict first (#7).** Each level asks "Predict: what is the fewest upgrades that can hit the target here?" with buttons for 1, 2 and 3. Answering shows whether the guess is right and the answer; play never waits for it, and switching levels clears it. The answer comes from the model and differs between levels (2 in Atlanta, Seattle and Denver; 3 in Minneapolis and Fairbanks).
 - **LH-15 Predict the next upgrade (#7).** Before each upgrade the game asks "Predict before your next upgrade: one step up on which path shrinks its heat loss most?" with buttons Walls, Windows and Air leaks. Answering reveals whether the guess is right and every path's one-step saving, for example at the Denver start: "Right: one step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2, air leaks 20.2)." Any change to the design or level clears the answer so the question applies to the next upgrade. Paths already at their best option are left out. When all three are at their best, the question is replaced by "Every path is at its best option." Play never waits for an answer.
-- **LH-14 Terms.** A short glossary right after the introduction, before the controls that use the terms, explains R-value, U-value, ACH, MMBtu and heating degree-days.
+- **LH-14 Terms.** A short glossary right after the introduction, before the controls that use the terms, explains R-value, U-value, ACH, MMBtu and heating degree-days, then cooling degree-days and COP for the later levels.
 - **LH-16 Data sources.** Each build links to this spec's Levels section, where the climate data is cited, as "Data sources", reachable with Tab.
 - **LH-17 House view (#13).** A drawing of the house has one heat-loss arrow per path: walls out of the side wall, windows out of the window, air leaks out of the roof. Each arrow's length is the path's heat loss divided by the largest path of the existing house on that level, times a fixed maximum, so the arrows shrink as upgrades land and never exceed the maximum. The drawing is an image whose accessible name carries the same numbers as the breakdown: "House view: heat-loss arrows. Walls 31.5, windows 42.2, air leaks 40.5 MMBtu/yr." (Denver start). The numbers are also in the breakdown text, so nothing is shown only as graphics.
 - **LH-18 Descriptions (#14).** Every line that changes after a choice (change line, outcome, stars, debrief and both prediction answers) is a polite live region, so a screen reader announces what changed without moving focus. The outcome line keeps role status.
 - **LH-19 Sound (#14).** A short cue plays after each choice: a rising three-note cue when the design becomes a win, one note otherwise. A "Sound" checkbox turns cues on and off by keyboard or pointer. It starts on, except when the system asks for reduced motion, where it starts off. Every cue repeats information already in the outcome text.
 - **LH-20 Opt-in record (#18).** A checkbox "Record my choices on this device (nothing is sent anywhere)" starts unchecked. Checking it starts a record of choices (see [docs/analytics.md](../docs/analytics.md)), and "Download my record" saves it as a JSON file. Unchecking it deletes the record. No network request is made, no personal data is recorded, and the offline export does not include the feature.
-- **LH-21 Progression (#20).** The Level group also lists the progression levels by their radio labels. A level shows radio groups only for its own paths ("Roof", "Foundation"), and the breakdown, bar, house view (a roof arrow up from the attic and a foundation arrow out of the basement wall), next-upgrade buttons and record cover the same paths. Every other rule (LH-2 to LH-20) applies to these levels unchanged, with the existing house being the first option on every path.
+- **LH-21 Progression (#20).** The Level group also lists the progression levels by their radio labels. A level shows radio groups only for its own paths ("Roof", "Foundation", and "System" on the heat-pump level), and the breakdown, bar, house view (a roof arrow up from the attic and a foundation arrow out of the basement wall), next-upgrade buttons and record cover the same paths. Every other rule (LH-2 to LH-20) applies to these levels unchanged, with the existing house being the first option on every path.
 - **LH-9 Small screens.** On a 360 px wide screen nothing needs horizontal scrolling, and every control can still be operated by pointer.
 - **LH-8 Same model.** For the same level and design, every build shows the same numbers and outcome text.
 
@@ -104,6 +128,10 @@ Progression scenarios (paths in order walls, windows, air, roof, foundation):
 | P2 | Minneapolis: attic | R-13, double, tight, R-30 | Target met!, cost $16,500, 3 of 3 stars |
 | P3 | Denver: basement | existing house | Still too leaky, total 142.4 (foundation 16.9) |
 | P4 | Denver: basement | R-7, single, tight, R-11, R-10 | Target met!, cost $7,000, 3 of 3 stars |
+| P5 | Atlanta: summer | existing house | Still too leaky, total 98.1 (heating 54.2, cooling 43.9) |
+| P6 | Atlanta: summer | R-13, double, sealed, R-11 | Target met!, total 54.7, cost $11,500, 3 of 3 stars |
+| P7 | Denver: heat pump | existing house | Still uses too much energy, electricity 150.6 |
+| P8 | Denver: heat pump | R-7, single, sealed, R-11, uninsulated, heat pump | Target met!, electricity 53.9, cost $10,500, 3 of 3 stars |
 
 Feedback scenarios (Denver, par $11,500):
 
