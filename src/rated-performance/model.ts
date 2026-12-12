@@ -106,7 +106,7 @@ export const POINTS_TEXT = "Points: 5% better earns 1 point, 10% 2, 15% 3, 20% 4
 export const INTRO =
   "Rating systems often award energy points by comparing two models of one building: a baseline built by fixed rules, and your proposed design. First set up the baseline, then design to earn points within the budget.";
 export const DISCLAIMER =
-  "A simplified teaching version in the style of a performance-rating method, not any official method or rating system. It compares energy use, not energy cost, and counts heating, lighting and plug loads only. The heating degree-days are a real 1991–2020 climate normal (sources in the project's spec); reference values, efficiencies, costs and point thresholds are illustrative.";
+  "A simplified teaching version in the style of a performance-rating method, not any official method or rating system. It compares energy use, not energy cost, and counts heating, lighting and plug loads only. The heating degree-days are a real 1991–2020 climate normal (sources in the project's spec); every other value, including floor area, lighting hours, plug loads, reference values, efficiencies, costs and point thresholds, is illustrative.";
 
 // ---- Part 1: baseline rules (RP-1)
 export type QuizAnswer = "reference" | "same";

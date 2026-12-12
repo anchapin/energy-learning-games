@@ -18,15 +18,19 @@ const quizPromptLine = para("", `bold ${FONT}`);
 const quizFeedbackLine = para("");
 const quizScoreLine = para("");
 live(quizPromptLine, quizFeedbackLine, quizScoreLine);
-const quizButtons = new HBox({
-  spacing: 8,
-  children: QUIZ_BUTTONS.map((b) => button(b.label, () => answer(b.answer))),
+const answerButtons = QUIZ_BUTTONS.map((b) => button(b.label, () => answer(b.answer)));
+const quizButtons = new HBox({ spacing: 8, children: answerButtons });
+const nextInputButton = button("Next input", () => {
+  quizIndex++;
+  renderQuiz();
+  requestLayout();
 });
+const answered = () => QUIZ[quizIndex] !== undefined && answers[QUIZ[quizIndex]!.id] !== undefined;
 function answer(guess: QuizAnswer) {
   const q = QUIZ[quizIndex];
-  if (!q) return;
+  if (!q || answers[q.id]) return; // one answer per input: a double-click must not answer the next one
   answers[q.id] = guess;
-  quizIndex++;
+  if (quizIndex === QUIZ.length - 1) quizIndex++;
   setText(quizFeedbackLine, quizFeedback(q.id, guess));
   setText(quizScoreLine, quizScoreText(answers));
   renderQuiz();
@@ -35,6 +39,8 @@ function answer(guess: QuizAnswer) {
 function renderQuiz() {
   setText(quizPromptLine, quizPrompt(quizIndex));
   quizButtons.visible = quizIndex < QUIZ.length;
+  for (const b of answerButtons) b.enabled = !answered();
+  nextInputButton.visible = answered();
 }
 
 // Part 2: proposed design (RP-2)
@@ -73,6 +79,7 @@ const content = new VBox({
     quizButtons,
     quizFeedbackLine,
     quizScoreLine,
+    nextInputButton,
     para("Part 2: design to earn points", H2, INK, "h2"),
     ...keys.map(groupNode),
     status.node,

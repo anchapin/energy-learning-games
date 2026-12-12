@@ -84,10 +84,16 @@ for (const build of BUILDS) {
       await keyboardPress(page, "Reference value");
       await expect(text(page, "Right: this is a regulated input, so the baseline uses the method's fixed reference value for walls and every design is measured against the same yardstick.")).toBeVisible();
       await expect(text(page, "Baseline rules: 1 of 6 right.")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Reference value", exact: true })).toBeDisabled();
+      await keyboardPress(page, "Next input");
       await expect(text(page, "Input 2 of 6: Windows. What does the baseline model use?")).toBeVisible();
       await keyboardPress(page, "Same as proposed");
       await expect(text(page, "Not quite: this is a regulated input, so the baseline uses the method's fixed reference value for windows. Copying the design would let the design grade itself.")).toBeVisible();
-      for (const label of ["Reference value", "Reference value", "Reference value"]) await keyboardPress(page, label);
+      for (let i = 0; i < 3; i++) {
+        await keyboardPress(page, "Next input");
+        await keyboardPress(page, "Reference value");
+      }
+      await keyboardPress(page, "Next input");
       await expect(text(page, "Baseline rules: 4 of 6 right.")).toBeVisible();
       await expect(text(page, "Input 6 of 6: Plug and process loads. What does the baseline model use?")).toBeVisible();
       // Pointer last: the SceneryStack build ignores a key press that follows pointer clicks within about a second.
@@ -97,6 +103,16 @@ for (const build of BUILDS) {
       await expect(text(page, "Baseline rules: 5 of 6 right.")).toBeVisible();
       await expect(text(page, "Baseline set up: all six inputs answered.")).toBeVisible();
       await expect(page.getByRole("button", { name: "Reference value", exact: true })).toBeHidden();
+      await expect(page.getByRole("button", { name: "Next input", exact: true })).toBeHidden();
+    });
+
+    test("RP-1 a double-click answers one input only (regression)", async ({ page }) => {
+      const target = page.getByRole("button", { name: "Reference value", exact: true });
+      const box = (await target.boundingBox())!;
+      await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(text(page, "Baseline rules: 1 of 6 right.")).toBeVisible();
+      await expect(text(page, "Input 1 of 6: Walls. What does the baseline model use?")).toBeVisible();
+      await expect(text(page, "Right: this is a regulated input, so the baseline uses the method's fixed reference value for walls and every design is measured against the same yardstick.")).toBeVisible();
     });
 
     test("RP-7 says it is a simplified teaching version", async ({ page }) => {
@@ -114,11 +130,12 @@ for (const build of BUILDS) {
 }
 
 test("RP-7 no built file names a rating system or standard", () => {
+  test.skip(!!process.env.PW_BASE_URL, "scans the local build; the deployed run has none");
   const files: string[] = [];
   const walk = (dir: string) => readdirSync(dir).forEach((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : files.push(join(dir, f))));
   walk("dist");
   const hits = files
     .filter((f) => /\.(html|js|css)$/.test(f))
-    .filter((f) => /\bLEED\b|ASHRAE|90\.1-20|Appendix G|ENERGY STAR|USGBC|\bIECC\b/.test(readFileSync(f, "utf8")));
+    .filter((f) => /\bLEED\b|ASHRAE|90\.1-20|Appendix G|ENERGY STAR|USGBC|\bIECC\b/i.test(readFileSync(f, "utf8")));
   expect(hits).toEqual([]);
 });
