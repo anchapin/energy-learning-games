@@ -27,6 +27,14 @@ const GAMES = [
     choose: { role: "radio" as const, name: "COP 3.0 (+$2,500)" },
     after: /^0 de 5 puntos\. Propuesto 59\.9 MMBtu\/año frente a la línea base 64\.0: 6\.4% mejor|^1 de 5 puntos\. /,
   },
+  {
+    path: "retrofit-plan/",
+    en: "Retrofit plan",
+    es: "Plan de mejoras",
+    status: /^Año 1 de 3\. Dinero disponible: \$6,000\. Factura con las mejoras de este año: \$1,458 al año\.$/,
+    choose: { role: "button" as const, name: "Paredes: R-13 (+$4,000)" },
+    after: /^Año 1 de 3\. Dinero disponible: \$2,000\. Factura con las mejoras de este año: \$1,277 al año\.$/,
+  },
 ];
 const BUILDS = [
   { name: "prototype", dir: "prototype/", canvas: false },
@@ -102,7 +110,7 @@ for (const game of GAMES) {
       });
 
       test("L-3 switching language asks before dropping an unsaved record (regression)", async ({ page }) => {
-        test.skip(game.path === "rated-performance/", "this game has no record");
+        test.skip(game.path === "rated-performance/" || game.path === "retrofit-plan/", "this game has no record");
         await page.goto(`${build.dir}${game.path}`);
         await expect(page.getByRole("status")).not.toBeEmpty();
         const box = page.getByRole("checkbox", { name: "Record my choices on this device (nothing is sent anywhere)", exact: true });

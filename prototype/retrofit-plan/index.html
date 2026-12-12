@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+    <style>
+      #steps { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+      .note { font-size: 0.875rem; color: #57534e; }
+    </style>
+  </head>
+  <body>
+    <h1 id="title"></h1>
+    <p id="language"></p>
+    <p id="intro"></p>
+    <div role="status" id="status"></div>
+    <section role="group" aria-labelledby="upgrades-title">
+      <h2 id="upgrades-title"></h2>
+      <div id="steps"></div>
+    </section>
+    <div id="year-buttons"></div>
+    <ul id="years" aria-live="polite"></ul>
+    <p id="result" aria-live="polite"></p>
+    <p id="lesson" aria-live="polite"></p>
+    <p class="note" id="note"></p>
+    <script type="module" src="../../src/retrofit-plan/prototype.ts"></script>
+  </body>
+</html>
