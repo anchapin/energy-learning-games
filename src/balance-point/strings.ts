@@ -10,7 +10,7 @@ export const en = {
   backupOption: (kw: number, cost: string) => (kw === 0 ? `None (${cost})` : `${kw} kW (${cost})`),
   status: (bp: string, cold: string, kwh: string, bill: string, total: string) =>
     `Balance point ${bp}°F. Cold hours in 25 years: ${cold}. Average year: ${kwh} kWh, ${bill}. 15-year cost ${total}.`,
-  found: "Lowest cost with no cold hours: you found it.",
+  found: "Lowest cost with no cold hours, within $100: you found it.",
   notYet: "Not yet the lowest cost with no cold hours.",
   row: (t: number, load: string, cap: string, backup: string, short: boolean) =>
     `At ${t}°F: the house needs ${load} Btu/h; the heat pump gives ${cap} and the backup ${backup}.${short ? " Short." : ""}`,
@@ -18,7 +18,7 @@ export const en = {
   lesson:
     "Go up a size only while 15 years of bill savings beat the extra cost; each size up saves less than the one before. Then add just enough backup to cover the coldest hours on record, and no more.",
   disclaimer:
-    "Temperatures are every hourly reading from 2000 to 2024 at the Minneapolis–St. Paul airport (coldest −27.9°F); the bill is for the average year. Electricity is at the 2024 Minnesota residential average price, held flat with no discounting. The house, the heat pump's capacity and efficiency curves, and all costs are illustrative.",
+    "Temperatures are the hourly readings from 2000 to 2024 at the Minneapolis–St. Paul airport (coldest −27.9°F); the bill is for the average year. Electricity is at the 2024 Minnesota residential average price, held flat with no discounting. The house, the heat pump's capacity and efficiency curves, and all costs are illustrative.",
   ui: { title: "Balance Point", prototypeTitle: "Balance Point (prototype)" },
 };
 export type Strings = typeof en;
@@ -33,7 +33,7 @@ export const es: Strings = {
   backupOption: (kw, cost) => (kw === 0 ? `Ninguna (${cost})` : `${kw} kW (${cost})`),
   status: (bp, cold, kwh, bill, total) =>
     `Punto de equilibrio ${bp}°F. Horas frías en 25 años: ${cold}. Año promedio: ${kwh} kWh, ${bill}. Costo a 15 años ${total}.`,
-  found: "El menor costo sin horas frías: lo encontraste.",
+  found: "El menor costo sin horas frías, con $100 de margen: lo encontraste.",
   notYet: "Todavía no es el menor costo sin horas frías.",
   row: (t, load, cap, backup, short) =>
     `A ${t}°F: la casa necesita ${load} Btu/h; la bomba de calor da ${cap} y el respaldo ${backup}.${short ? " Falta calor." : ""}`,
@@ -41,7 +41,7 @@ export const es: Strings = {
   lesson:
     "Sube de tamaño solo mientras el ahorro de 15 años en la factura supere el costo extra; cada tamaño más grande ahorra menos que el anterior. Luego agrega solo el respaldo necesario para cubrir las horas más frías registradas, y nada más.",
   disclaimer:
-    "Las temperaturas son todas las lecturas por hora de 2000 a 2024 en el aeropuerto de Minneapolis–St. Paul (la más fría, −27.9°F); la factura es la del año promedio. La electricidad está al precio residencial promedio de Minnesota en 2024, sin cambios de precio y sin tasa de descuento. La casa, las curvas de capacidad y eficiencia de la bomba de calor y todos los costos son ilustrativos.",
+    "Las temperaturas son las lecturas por hora de 2000 a 2024 en el aeropuerto de Minneapolis–St. Paul (la más fría, −27.9°F); la factura es la del año promedio. La electricidad está al precio residencial promedio de Minnesota en 2024, sin cambios de precio y sin tasa de descuento. La casa, las curvas de capacidad y eficiencia de la bomba de calor y todos los costos son ilustrativos.",
   ui: { title: "Punto de equilibrio", prototypeTitle: "Punto de equilibrio (prototipo)" },
 };
 export const T: Strings = pick({ en, es });

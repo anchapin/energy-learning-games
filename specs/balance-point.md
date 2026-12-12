@@ -11,13 +11,16 @@ Audience: early-career energy modelers and building-science students.
 | Every hourly air temperature from 2000 to 2024 at Minneapolis–St. Paul airport (USAF-WBAN 726580-14922): the routine hourly report (FM-15), one per clock hour | NOAA NCEI Global Hourly (Integrated Surface Database), public domain: `https://noaa-global-hourly-pds.s3.amazonaws.com/<year>/72658014922.csv`, the NOAA Open Data copy of `https://www.ncei.noaa.gov/data/global-hourly/access/`, retrieved 2026-12-12 |
 | Electricity price, Minnesota residential 2024: 15.45 ¢/kWh | already in `data/eia-2024-prices-emissions.json` (EIA) |
 
-**The readings.** The 218,391 readings, between 8,603 and 8,782 a year, are stored as the number of hours at each temperature as recorded (0.1°C, so nothing is lost) in `data/noaa-msp-hourly-2000-2024-bins.json`. The file also records the filter used.
-- **Dropped:** duplicate reports within an hour and readings that are missing or failed quality control.
+**The readings.** Each routine hourly report (FM-15) with a valid temperature is assigned to the nearest clock hour (UTC). Most reports are filed at :53. Where two reports fall on the same hour, the closer one is kept (733 cases); 34 readings are missing or failed quality control.
+- **Total:** 218,872 readings, between 8,717 and 8,782 a year.
+- **Storage:** the number of hours at each temperature as recorded (0.1°C, so nothing is lost), in `data/noaa-msp-hourly-2000-2024-bins.json`.
+- **Rebuilding:** `scripts/bin_isd_hourly.py` rebuilds the file from the 25 downloaded CSVs.
 - **Left out:** years before 2000, because their hourly record is incomplete.
 - A test keeps the model's copy equal to the file.
+- An independent rebuild by the reviewer, using the nearest-hour rule, matched this count exactly. The first rule, the first report in each hour, kept late-filed readings and dropped valid :53 ones.
 
 **How the readings are used.**
-- **Energy:** the average year. The few missing hours are filled pro rata, giving 7,343 heating degree-days at 65°F.
+- **Energy:** the average year. The few missing hours are filled pro rata over the 219,144 hours of 2000–2024, leap days included, giving 7,348 heating degree-days at 65°F.
 - **Comfort:** counts the hours in all 25 years when the house would have been cold, down to −27.9°F.
 - The first version used hourly climate normals instead. An independent review showed that normals average away every cold snap: the normal year never goes below 12°F. That made backup energy and the size lesson an artifact.
 
@@ -33,22 +36,29 @@ The bill is the average year's kWh × price, held flat for 15 years with no disc
 
 ## Lesson (unit-tested)
 
-Of the 20 designs, 9 have no cold hours in 25 years. The cheapest over 15 years is **36,000 Btu/h with 10 kW backup: $37,665**, balance point 9.2°F. **30,000 Btu/h with 10 kW is only $10 behind.**
+Of the 20 designs, 9 have no cold hours in 25 years.
+- **Cheapest over 15 years:** 36,000 Btu/h with 10 kW backup, **$37,665**, balance point 9.2°F.
+- **Runner-up:** 30,000 Btu/h with 10 kW, only $10 behind.
+- **Next:** $500 further.
 
-**Size steps.** Bills by size, with enough backup, are $1,742, $1,595, $1,511, $1,462 and $1,433 a year. Over 15 years each step up saves less: $2,205, $1,260, $735, $435. Each step costs $1,250. So the steps up to 36,000 pay for themselves, though the last one only by $10, and the steps beyond don't.
+The model is not precise to $10, so **designs within $100 of the cheapest count as best**. Exactly these two do, and the status line says so ("within $100").
 
-**Backup.** Each size needs 10 kW to cover the coldest hours on record. 5 kW leaves 45 to 3,305 cold hours, depending on size. 15 kW changes nothing but the cost.
+**Size steps.** Bills by size, with enough backup, are $1,743, $1,595, $1,511, $1,463 and $1,434 a year. Over 15 years each step up saves less: $2,220, $1,260, $720, $435. Each step costs $1,250. So the steps up to 36,000 pay for themselves, though the last one only by $10, and the steps beyond don't.
 
-**Sensitivity** (checked with the oracle, not on screen). With no part-load COP gain, 30,000 Btu/h with 10 kW wins. With a 30% gain, or a minimum speed of 20% or 40%, 36,000 with 10 kW wins. The robust results hold in every case: 10 kW of backup, a balance point between about 9 and 16°F, and smaller savings with each size up. That is why the lesson states the rule and doesn't name a size.
+**Backup.** Every size except 24,000 needs 10 kW to cover the coldest hours on record; 24,000 needs 15 kW (10 kW leaves 2 cold hours). 5 kW leaves 45 to 3,311 cold hours, depending on size. 15 kW changes nothing but the cost.
+
+**Sensitivity** (checked with the oracle, not on screen). Which of the two co-best designs is cheapest is noise:
+- **30,000 wins:** with an electricity price 1% lower (15.3¢), a cycling factor of 0.4, or no part-load COP gain.
+- **36,000 wins:** with a 30% gain, or a minimum speed of 20% or 40%. The results that hold in every case are 10 kW of backup, a balance point between about 9 and 16°F, and smaller savings with each size up. That is why the lesson states the rule without naming a size, and why both designs count as best.
 
 Lesson text: "Go up a size only while 15 years of bill savings beat the extra cost; each size up saves less than the one before. Then add just enough backup to cover the coldest hours on record, and no more."
 
 ## BP-1 Play
 
 - **Controls:** two radio groups, Heat pump size (24,000 / 30,000 / 36,000 / 42,000 / 48,000 Btu/h at 47°F, with cost) and Backup heat (none / 5 / 10 / 15 kW, with cost). They start at 24,000 and none.
-- **Status line** (`role="status"`): "Balance point B°F. Cold hours in 25 years: H. Average year: K kWh, $X. 15-year cost $T." The cost is followed by "Lowest cost with no cold hours: you found it." when the design is the best one, or by "Not yet the lowest cost with no cold hours." otherwise.
+- **Status line** (`role="status"`): "Balance point B°F. Cold hours in 25 years: H. Average year: K kWh, $X. 15-year cost $T." The cost is followed by "Lowest cost with no cold hours, within $100: you found it." when the design is one of the two best, or by "Not yet the lowest cost with no cold hours." otherwise.
 - **Table** (text, not a picture): at −20, −5, 5, 15, 25, 35 and 47°F it lists the heating load, the heat pump's capacity and the backup. A row is marked "short" where capacity plus backup is less than the load.
-- **Lesson:** shown while the best design is selected.
+- **Lesson:** shown while one of the two best designs is selected.
 
 ## BP-2 Both builds, keyboard and pointer, 360 px, Spanish
 
@@ -58,12 +68,12 @@ As for the other games. Nothing is recorded.
 
 | ID | Design | Balance point | Cold hours in 25 years | kWh (average year) | Bill | 15-year cost |
 |---|---|---|---|---|---|---|
-| B1 | 24,000, none | 23.7°F | 36,426 | 7,925 | $1,224 | $29,360 (cold) |
-| B2 | 24,000, 10 kW | 23.7°F | 2 | 11,275 | $1,742 | $38,630 (cold) |
-| B3 | 36,000, 10 kW | 9.2°F | 0 | 9,778 | $1,511 | $37,665 (best) |
-| B4 | 30,000, 10 kW | 16.1°F | 0 | 10,320 | $1,595 | $37,675 |
-| B5 | 36,000, 5 kW | 9.2°F | 334 | 9,767 | $1,509 | $37,135 (cold) |
-| B6 | 48,000, 10 kW | −1.7°F | 0 | 9,276 | $1,433 | $38,995 |
+| B1 | 24,000, none | 23.7°F | 36,511 | 7,930 | $1,225 | $29,375 (cold) |
+| B2 | 24,000, 10 kW | 23.7°F | 2 | 11,281 | $1,743 | $38,645 (cold) |
+| B3 | 36,000, 10 kW | 9.2°F | 0 | 9,783 | $1,511 | $37,665 (best) |
+| B4 | 30,000, 10 kW | 16.1°F | 0 | 10,326 | $1,595 | $37,675 (best, within $100) |
+| B5 | 36,000, 5 kW | 9.2°F | 334 | 9,772 | $1,510 | $37,150 (cold) |
+| B6 | 48,000, 10 kW | −1.7°F | 0 | 9,281 | $1,434 | $39,010 |
 
 ## Must not happen
 
