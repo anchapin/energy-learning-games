@@ -8,9 +8,9 @@ const CODE = [...GAMES.flatMap((g) => ["model", "sim", "prototype"].map((f) => `
 const PAGES = GAMES.map((g) => `prototype/${g}/index.html`);
 
 // Literals that are code, not text: fonts, media queries, selectors, paths, file names, colours, error messages.
-const TECHNICAL = /px|system-ui|prefers-|input\[|^#[0-9a-f]{3,8}$|\.(json|ts)$|^\.{1,2}\/|^scenerystack/;
+const TECHNICAL = /\d+px|system-ui|prefers-|input\[|^#[0-9a-f]{3,8}$|\.(json|ts)$|^\.{1,2}\/|^scenerystack/;
 // shortcut: a lone lower-case word (e.g. `${n} upgrade${s}`) passes, since ids and class names look the same; review new templates by eye.
-const looksLikeText = (s: string) => !TECHNICAL.test(s) && (/[A-Za-z]{2,}[,.:;!?]? [A-Za-z]{2,}/.test(s) || /(^|[^-\w])[A-Z][a-z]{2,}/.test(s));
+const looksLikeText = (s: string) => !TECHNICAL.test(s) && (/\p{L}{2,}[,.:;!?]? \p{L}{2,}/u.test(s) || /(^|[^-\w])\p{Lu}\p{Ll}{2,}/u.test(s) || /(?=\p{L})[^\x00-\x7F]/u.test(s));
 
 export function textLiterals(source: string): string[] {
   const code = source
@@ -25,7 +25,7 @@ export function textLiterals(source: string): string[] {
 export function pageText(html: string): string[] {
   const body = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, "");
   const nodes = [...body.matchAll(/>([^<]+)</g)].map((m) => m[1]!.trim()).filter(Boolean);
-  const attrs = [...body.matchAll(/\b(?:aria-label|title|alt|placeholder)="([^"]+)"/g)].map((m) => m[1]!);
+  const attrs = [...body.matchAll(/\b(?:aria-label|title|alt|placeholder|value)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)].map((m) => m[1] ?? m[2] ?? m[3] ?? "").filter(Boolean);
   return [...nodes, ...attrs];
 }
 
@@ -37,5 +37,7 @@ describe("player-facing strings live in the string tables (#31)", () => {
     expect(textLiterals(`const a = "Sound"; const b = \`Score: \${n} of \${max}\`; const c = 'Next question';`)).toEqual(["Sound", "Score:   of  ", "Next question"]);
     expect(textLiterals(`const f = "bold 16px system-ui, sans-serif"; throw new Error(\`Unknown level: \${id}\`); // Some comment`)).toEqual([]);
     expect(pageText(`<h1>Leaky House</h1><p id="x"></p><title>T</title><button aria-label="Go">`)).toEqual(["Leaky House", "T", "Go"]);
+    expect(pageText(`<input value='Start'><img alt=House>`)).toEqual(["Start", "House"]);
+    expect(textLiterals(`const a = "Énergie"; const b = "能源"; const c = "run tests"; const d = "12px";`)).toEqual(["Énergie", "能源", "run tests"]);
   });
 });
