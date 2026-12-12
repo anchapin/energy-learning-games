@@ -51,8 +51,12 @@ const pts = (p: number) => `${p > 0 ? "+" : ""}${signed(p)} points`;
 const pct = (e: number) => `${(e * 100).toFixed(1)}%`;
 
 export const TRAINING_TEXT = `The surrogate was trained on walls from R-${TRAINING.min} to R-${TRAINING.max}.`;
-export const questionText = (round: number): string =>
-  `Round ${round + 1} of ${ROUNDS.length}. The client asks: what is the yearly wall heat loss with R-${ROUNDS[round]} walls?`;
+/** roundIndex is zero-based (0..5). */
+export function questionText(roundIndex: number): string {
+  const r = ROUNDS[roundIndex];
+  if (!Number.isInteger(roundIndex) || r === undefined) throw new RangeError(`No round at index ${roundIndex}`);
+  return `Round ${roundIndex + 1} of ${ROUNDS.length}. The client asks: what is the yearly wall heat loss with R-${r} walls?`;
+}
 
 export function resultText(choice: ChoiceId, r: number): string {
   const p = points(choice, r);
