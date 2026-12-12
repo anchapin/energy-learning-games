@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Leaky House (prototype)</title>
     <style>
-      body { font: 16px/1.4 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1c1917; }
       .groups { display: flex; flex-wrap: wrap; gap: 1.5rem; }
       [role="radiogroup"] { display: flex; flex-direction: column; gap: 0.25rem; }
       .group-name { font-weight: 600; }
@@ -16,17 +15,9 @@
       .target { position: absolute; top: -6px; bottom: -6px; width: 3px; background: #1c1917; }
       ul.breakdown { list-style: none; padding: 0; margin: 0.5rem 0; }
       .swatch { display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.4em; vertical-align: -0.05em; }
-      [role="status"] { font-weight: 600; padding: 0.75rem 1rem; border-radius: 6px; background: #fef2f2; color: #991b1b; }
-      [role="status"][data-outcome="win"] { background: #f0fdf4; color: #166534; }
-      .note { font-size: 0.875rem; color: #57534e; }
       .predict { border: 1px solid #e7e5e4; border-radius: 6px; padding: 0.5rem 1rem; margin-bottom: 1rem; }
-      .predict-buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-      .predict-buttons[hidden] { display: none; }
-      .predict button { font: inherit; padding: 0.35rem 0.8rem; border-radius: 6px; border: 1px solid #a8a29e; background: #fff; cursor: pointer; }
       .question, .par { font-weight: 600; }
       .change { font-style: italic; }
-      /* Empty live regions stay in the accessibility tree so their first text is announced (LH-18). */
-      .feedback p:empty, #predict-feedback:empty, #next-feedback:empty { margin: 0; }
       .terms-title { font-size: 1rem; margin-bottom: 0.25rem; }
       .terms { font-size: 0.875rem; color: #44403c; padding-left: 1.2rem; }
     </style>
@@ -39,12 +30,12 @@
     <ul class="terms" id="terms"></ul>
     <section class="predict" role="group" aria-labelledby="predict-q">
       <p id="predict-q" class="question"></p>
-      <div class="predict-buttons" id="predict-buttons"></div>
+      <div id="predict-buttons"></div>
       <p id="predict-feedback" aria-live="polite"></p>
     </section>
     <section class="predict" role="group" aria-labelledby="next-q">
       <p id="next-q" class="question" aria-live="polite"></p>
-      <div class="predict-buttons" id="next-buttons"></div>
+      <div id="next-buttons"></div>
       <p id="next-feedback" aria-live="polite"></p>
     </section>
     <p class="par" id="par"></p>

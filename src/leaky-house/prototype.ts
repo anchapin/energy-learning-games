@@ -3,6 +3,7 @@ import {
   AIR_SEALING, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, houseViewLabel, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS, levelById,
   NEXT_STEP_QUESTION, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS, type Design, type LevelId,
 } from "./model";
+import { $, buttonRow, setStatus } from "../kit/dom";
 import { cueFor, playCue, soundOnByDefault } from "./sound";
 
 // House view (LH-17): same geometry as the SceneryStack build.
@@ -30,7 +31,6 @@ let previous: Design | null = null; // design before the last single change (LH-
 let guess: number | null = null; // prediction (LH-13); cleared on level switch
 let nextGuess: PathKey | null = null; // next-upgrade prediction (LH-15); cleared on any change
 
-const $ = (id: string) => document.getElementById(id)!;
 
 type Group = { name: string; key: "level" | keyof Design; options: readonly { id: string; label: string }[] };
 const GROUPS: Group[] = [
@@ -74,23 +74,18 @@ for (const g of GROUPS) {
 $("note").textContent = DISCLAIMER;
 ($("sources") as HTMLAnchorElement).href = DATA_SOURCES_URL;
 $("predict-q").textContent = PREDICTION_QUESTION;
-for (const n of [1, 2, 3]) {
-  const b = Object.assign(document.createElement("button"), { type: "button", textContent: `${n} upgrade${n === 1 ? "" : "s"}` });
-  b.addEventListener("click", () => {
-    guess = n;
-    render();
-  });
-  $("predict-buttons").append(b);
-}
+buttonRow(
+  $("predict-buttons"),
+  [1, 2, 3].map((n) => ({ label: `${n} upgrade${n === 1 ? "" : "s"}`, onPress: () => ((guess = n), render()) })),
+);
 $("next-q").textContent = NEXT_STEP_QUESTION;
-for (const [key, label] of [["walls", "Walls"], ["windows", "Windows"], ["air", "Air leaks"]] as const) {
-  const b = Object.assign(document.createElement("button"), { type: "button", textContent: label, id: `next-${key}` });
-  b.addEventListener("click", () => {
-    nextGuess = key;
-    render();
-  });
-  $("next-buttons").append(b);
-}
+buttonRow(
+  $("next-buttons"),
+  ([["walls", "Walls"], ["windows", "Windows"], ["air", "Air leaks"]] as const).map(([key, label]) => ({
+    label,
+    onPress: () => ((nextGuess = key), render()),
+  })),
+);
 $("terms").replaceChildren(...GLOSSARY.map((line) => Object.assign(document.createElement("li"), { textContent: line })));
 
 function render() {
@@ -129,7 +124,6 @@ function render() {
     $(`arrow-${k}`).setAttribute("points", arrowPoints(a.x, a.y, a.dx, a.dy, ARROW_MAX * f[k]));
   }
   $("house").setAttribute("aria-label", houseViewLabel(r.loss));
-  $("status").textContent = outcomeText(r, level);
-  $("status").dataset.outcome = r.outcome;
+  setStatus($("status"), outcomeText(r, level), r.outcome === "win" ? "good" : "bad");
 }
 render();

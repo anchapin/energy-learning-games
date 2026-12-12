@@ -1,0 +1,107 @@
+// Shared SceneryStack pieces for the games' final builds (#17). Only what every game needs lives here.
+import { Display, Font, Node, Rectangle, RichText } from "scenerystack/scenery";
+import { TextPushButton } from "scenerystack/sun";
+
+export const FONT = "16px system-ui, sans-serif";
+export const SMALL = "14px system-ui, sans-serif";
+export const TINY = "13px system-ui, sans-serif";
+export const INK = "#1c1917";
+export const MUTED = "#57534e";
+export const MAX_WIDTH = 760;
+export const MARGIN = 16;
+
+const wrapped: RichText[] = [];
+const liveLines = new Set<RichText>();
+
+/** Visible, wrapping text that is also in the accessibility tree as the given tag. */
+export function para(text: string, font = FONT, fill = INK, tagName = "p"): RichText {
+  const t = new RichText(text, { font, fill, lineWrap: MAX_WIDTH, tagName, innerContent: text });
+  wrapped.push(t);
+  return t;
+}
+
+/** Marks lines that change after a choice as polite live regions; they stay in the accessibility tree while empty. */
+export function live(...lines: RichText[]): void {
+  for (const t of lines) {
+    t.setPDOMAttribute("aria-live", "polite");
+    liveLines.add(t);
+  }
+}
+
+/** Sets drawn and accessible text together. Empty non-live lines leave the layout and the accessibility tree. */
+export function setText(t: RichText, text: string): void {
+  t.string = text;
+  t.innerContent = text;
+  if (!liveLines.has(t)) t.visible = text !== "";
+}
+
+/** A push button whose accessible element sits over the drawn button, so pointer tests and assistive tech find it. */
+export const button = (label: string, listener: () => void): TextPushButton =>
+  new TextPushButton(label, {
+    font: new Font({ size: 16, family: "system-ui, sans-serif" }),
+    accessibleName: label,
+    positionInPDOM: true,
+    listener,
+  });
+
+const TONES = {
+  good: { ink: "#166534", fill: "#f0fdf4" },
+  bad: { ink: "#991b1b", fill: "#fef2f2" },
+  neutral: { ink: INK, fill: "#f5f5f4" },
+} as const;
+export type Tone = keyof typeof TONES;
+
+/** A role=status line in a coloured box (the colour repeats what the text says). */
+export function createStatus() {
+  const box = new Rectangle(0, 0, MAX_WIDTH, 44, { cornerRadius: 6 });
+  const text = new RichText("", { font: `bold ${FONT}`, tagName: "p", ariaRole: "status", lineWrap: MAX_WIDTH - 32 });
+  return {
+    node: new Node({ children: [box, text] }),
+    set(value: string, tone: Tone, width: number) {
+      text.string = value;
+      text.innerContent = value;
+      text.lineWrap = width - 32;
+      text.fill = TONES[tone].ink;
+      box.fill = TONES[tone].fill;
+      box.setRect(0, 0, width, text.height + 24);
+      text.left = 16;
+      text.centerY = box.centerY;
+    },
+  };
+}
+
+/**
+ * Mounts `content` in a responsive canvas Display with an accessibility tree, and re-fits it after every
+ * requestLayout() and window resize: `onLayout(width)` runs first so the game can size its own parts.
+ */
+export function mount(content: Node, onLayout: (width: number) => void): { requestLayout: () => void } {
+  content.x = MARGIN;
+  content.y = 24;
+  const root = new Node({
+    renderer: "canvas", // no duplicate SVG text in the DOM; the accessible copy lives in the PDOM
+    children: [content],
+  });
+  const display = new Display(root, { width: MAX_WIDTH + 2 * MARGIN, height: 720, backgroundColor: "#ffffff", accessibility: true });
+  document.body.appendChild(display.domElement);
+  // The positioned PDOM is position:fixed; a no-op transform makes the display its containing block, so it scrolls with the page.
+  display.domElement.style.transform = "translateZ(0)";
+  display.initializeEvents();
+
+  const layout = () => {
+    const w = Math.max(240, Math.min(MAX_WIDTH, window.innerWidth - 2 * MARGIN));
+    for (const t of wrapped) t.lineWrap = w;
+    onLayout(w);
+    display.setWidthHeight(w + 2 * MARGIN, Math.ceil(content.bottom + 24));
+    display.updateDisplay();
+  };
+  let pending = true; // any change can rewrap text, so re-fit the canvas height on the next frame
+  window.addEventListener("resize", () => (pending = true));
+  layout();
+  display.updateOnRequestAnimationFrame(() => {
+    if (pending) {
+      pending = false;
+      layout();
+    }
+  });
+  return { requestLayout: () => (pending = true) };
+}
