@@ -19,6 +19,8 @@ export default defineConfig({
         "portfolio-standard-sim": resolve(__dirname, "sim/portfolio-standard/index.html"),
         "balance-point-prototype": resolve(__dirname, "prototype/balance-point/index.html"),
         "balance-point-sim": resolve(__dirname, "sim/balance-point/index.html"),
+        "peak-shaver-prototype": resolve(__dirname, "prototype/peak-shaver/index.html"),
+        "peak-shaver-sim": resolve(__dirname, "sim/peak-shaver/index.html"),
       },
     },
   },
