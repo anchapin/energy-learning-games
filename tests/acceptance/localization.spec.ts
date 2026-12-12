@@ -68,6 +68,14 @@ const GAMES = [
     after: /^Diagnósticos correctos: 1 de 4\. Correctos al primer intento: 1\.$/,
   },
   {
+    path: "air-loop-builder/",
+    en: "Air Loop Builder",
+    es: "Constructor de sistemas de aire",
+    status: /^Tres días típicos cuestan \$76\.43: enfriamiento \$30\.00, calefacción \$22\.93, ventilador \$23\.50\. Horas-zona fuera de 70–75°F: 0 de 108\. Todavía no es el costo más bajo con todas las zonas cómodas\.$/,
+    choose: { role: "radio" as const, name: "VAV con recalentamiento" },
+    after: /^Tres días típicos cuestan \$51\.06: enfriamiento \$20\.68, calefacción \$10\.55, ventilador \$19\.83\. Horas-zona fuera de 70–75°F: 0 de 108\. Todavía no es el costo más bajo con todas las zonas cómodas\.$/,
+  },
+  {
     path: "portfolio-standard/",
     en: "Portfolio Standard",
     es: "Estándar de cartera",
@@ -152,7 +160,7 @@ for (const game of GAMES) {
       });
 
       test("L-3 switching language asks before dropping an unsaved record (regression)", async ({ page }) => {
-        test.skip(game.path === "rated-performance/" || game.path === "retrofit-plan/" || game.path === "portfolio-standard/" || game.path === "balance-point/" || game.path === "peak-shaver/" || game.path === "setback-showdown/" || game.path === "fault-finder/", "this game has no record");
+        test.skip(game.path === "rated-performance/" || game.path === "retrofit-plan/" || game.path === "portfolio-standard/" || game.path === "balance-point/" || game.path === "peak-shaver/" || game.path === "setback-showdown/" || game.path === "fault-finder/" || game.path === "air-loop-builder/", "this game has no record");
         await page.goto(`${build.dir}${game.path}`);
         await expect(page.getByRole("status")).not.toBeEmpty();
         const box = page.getByRole("checkbox", { name: "Record my choices on this device (nothing is sent anywhere)", exact: true });

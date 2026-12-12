@@ -25,6 +25,8 @@ export default defineConfig({
         "setback-showdown-sim": resolve(__dirname, "sim/setback-showdown/index.html"),
         "fault-finder-prototype": resolve(__dirname, "prototype/fault-finder/index.html"),
         "fault-finder-sim": resolve(__dirname, "sim/fault-finder/index.html"),
+        "air-loop-builder-prototype": resolve(__dirname, "prototype/air-loop-builder/index.html"),
+        "air-loop-builder-sim": resolve(__dirname, "sim/air-loop-builder/index.html"),
       },
     },
   },
