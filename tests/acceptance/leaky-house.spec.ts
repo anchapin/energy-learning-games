@@ -4,6 +4,7 @@ import { clickAt, keyboardPress, expectOptInFits, optInAndDownload, rightMarginI
 import {
   AIR_SEALING,
   DATA_SOURCES_URL,
+  MONEY_SOURCES_URL,
   GLOSSARY,
   MORE_TERMS,
   NEXT_STEP_QUESTION,
@@ -435,7 +436,17 @@ for (const driver of DRIVERS) {
       await expect(page.getByRole("heading", { name: "Money and carbon" })).toHaveCount(1);
       await expect(page.getByText("Yearly energy bill: $1,458 (existing house $1,458).", { exact: true })).toBeVisible();
       await expect(page.getByText("No upgrades yet.", { exact: true })).toBeVisible();
-      for (const label of ["R-13", "Double pane", "Sealed, 0.5 ACH"]) await driver.keyboardChoose(page, label);
+      // After each choice, the bill and the upgrade line change (oracle values).
+      const steps: [string, string, string][] = [
+        ["R-13", "Yearly energy bill: $1,277 (existing house $1,458).", "Upgrades: $4,000, saving $181 a year: simple payback 22.1 years."],
+        ["Double pane", "Yearly energy bill: $1,007 (existing house $1,458).", "Upgrades: $10,000, saving $451 a year: simple payback 22.2 years."],
+        ["Sealed, 0.5 ACH", "Yearly energy bill: $749 (existing house $1,458).", "Upgrades: $11,500, saving $709 a year: simple payback 16.2 years."],
+      ];
+      for (const [label, bill, upgrades] of steps) {
+        await driver.keyboardChoose(page, label);
+        await expect(page.getByText(bill, { exact: true })).toBeVisible();
+        await expect(page.getByText(upgrades, { exact: true })).toBeVisible();
+      }
       for (const line of [
         "Yearly energy bill: $749 (existing house $1,458).",
         "Yearly CO₂: 3.9 metric tons (existing house 7.6).",
@@ -445,7 +456,8 @@ for (const driver of DRIVERS) {
       ]) {
         await expect(page.getByText(line, { exact: true })).toBeVisible();
       }
-      await expect(page.getByText(/^Bills and CO₂ use 2024 state-average residential prices/)).toBeVisible();
+      await expect(page.getByText(/^Bills use 2024 state-average residential prices\./)).toBeVisible();
+      await expect(page.getByRole("link", { name: "Price and emission sources", exact: true })).toHaveAttribute("href", MONEY_SOURCES_URL);
     });
 
     test("LH-7 states the simplifications", async ({ page }) => {

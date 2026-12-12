@@ -1,6 +1,6 @@
 // Plain-DOM prototype of Leaky House. All numbers and text come from the shared model (LH-8).
 import {
-  AIR_SEALING, ALL_LEVELS, arrowFractions, barMax, barValues, disclaimerFor, introLines, MONEY_NOTE, moneyLines, MORE_TERMS, nextStepQuestion, SYSTEMS, breakdownLines, changeText, DATA_SOURCES_URL, FOUNDATIONS, houseViewLabel, debriefText, DISCLAIMER, evaluate, GLOSSARY, levelById, pathsOf, ROOFS, startDesign,
+  AIR_SEALING, ALL_LEVELS, arrowFractions, barMax, barValues, disclaimerFor, introLines, MONEY_NOTE, MONEY_SOURCES_URL, moneyLines, MORE_TERMS, nextStepQuestion, SYSTEMS, breakdownLines, changeText, DATA_SOURCES_URL, FOUNDATIONS, houseViewLabel, debriefText, DISCLAIMER, evaluate, GLOSSARY, levelById, pathsOf, ROOFS, startDesign,
   fewestUpgradesToWin, NEXT_STEP_QUESTION, nextStepBest, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS, type Design, type LevelId,
 } from "./model";
 import { $, buttonRow, optInControls, setStatus } from "../kit/dom";
@@ -106,6 +106,7 @@ const nextButtons = buttonRow(
   })),
 );
 $("money-note").textContent = MONEY_NOTE;
+($("money-sources") as HTMLAnchorElement).href = MONEY_SOURCES_URL;
 $("terms").replaceChildren(...[...GLOSSARY, ...MORE_TERMS].map((line) => Object.assign(document.createElement("li"), { textContent: line })));
 
 function render() {

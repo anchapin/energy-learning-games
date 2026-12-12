@@ -1,7 +1,7 @@
 // Money and carbon (#21, LH-22). Expected values hand-copied from an independent oracle of the spec's formulas.
 import { describe, expect, it } from "vitest";
 import data from "../../data/eia-2024-prices-emissions.json";
-import { ALL_LEVELS, allDesigns, PRICES, evaluate, levelById, MONEY_NOTE, money, moneyLines, MORE_TERMS, parDesign, startDesign, type Design } from "./model";
+import { ALL_LEVELS, allDesigns, PRICES, evaluate, levelById, MONEY_NOTE, MONEY_SOURCES_URL, money, moneyLines, MORE_TERMS, parDesign, startDesign, type Design } from "./model";
 
 const denver = levelById("denver");
 const d = (wall: string, window: string, air: string) => ({ wall, window, air }) as Design;
@@ -65,8 +65,9 @@ describe("money and carbon (LH-22)", () => {
 
   it("states its sources and assumptions, and explains simple payback", () => {
     expect(MONEY_NOTE).toBe(
-      "Bills and CO₂ use 2024 state-average residential prices and power-plant emission rates (sources in the project's spec). The furnace and old AC efficiencies are illustrative, and prices are held at 2024 levels.",
+      "Bills use 2024 state-average residential prices. CO₂ uses a combustion factor for gas and the state's 2024 power-plant rate for electricity. The gas furnace (80% efficient) and old AC efficiencies are illustrative; the 20-year cost holds prices at 2024 levels with no discounting.",
     );
+    expect(MONEY_SOURCES_URL).toMatch(/specs\/leaky-house\.md#money-and-carbon-21$/);
     expect(MORE_TERMS.at(-1)).toBe("Simple payback: the years it takes for the yearly bill savings to repay the upgrade cost.");
   });
 });

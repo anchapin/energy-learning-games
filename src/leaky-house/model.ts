@@ -461,7 +461,9 @@ const designWords = (d: Design, level: Level) =>
   ]);
 
 export const MONEY_NOTE =
-  "Bills and CO₂ use 2024 state-average residential prices and power-plant emission rates (sources in the project's spec). The furnace and old AC efficiencies are illustrative, and prices are held at 2024 levels.";
+  "Bills use 2024 state-average residential prices. CO₂ uses a combustion factor for gas and the state's 2024 power-plant rate for electricity. The gas furnace (80% efficient) and old AC efficiencies are illustrative; the 20-year cost holds prices at 2024 levels with no discounting.";
+/** Where the price and emission data is cited (LH-22). */
+export const MONEY_SOURCES_URL = "https://github.com/anchapin/energy-learning-games/blob/main/specs/leaky-house.md#money-and-carbon-21";
 
 export function moneyLines(d: Design, level: Level): string[] {
   const m = money(d, level);

@@ -9,7 +9,7 @@ import { button, createStatus, FONT, INK, live, MAX_WIDTH, mount, MUTED, optInCo
 import { ANALYTICS_ENABLED, createRecorder } from "../kit/analytics";
 import {
   AIR_SEALING, ALL_LEVELS, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, FOUNDATIONS, houseViewLabel, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY,
-  barMax, barValues, disclaimerFor, introLines, MONEY_NOTE, moneyLines, MORE_TERMS, nextStepQuestion, pathsOf, ROOFS, startDesign, SYSTEMS, type FoundationId, type RoofId, type SystemId,
+  barMax, barValues, disclaimerFor, introLines, MONEY_NOTE, MONEY_SOURCES_URL, moneyLines, MORE_TERMS, nextStepQuestion, pathsOf, ROOFS, startDesign, SYSTEMS, type FoundationId, type RoofId, type SystemId,
   fewestUpgradesToWin, levelById, NEXT_STEP_QUESTION, nextStepBest, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS,
   type AirId, type Design, type LevelId, type WallId, type WindowId,
 } from "./model";
@@ -251,6 +251,12 @@ const content = new VBox({
         para("Money and carbon", `bold ${FONT}`, COLORS.ink, "h2"),
         new VBox({ align: "left", spacing: 4, children: moneyRows }),
         para(MONEY_NOTE, TINY, COLORS.muted),
+        new RichText('<a href="{{sources}}">Price and emission sources</a>', {
+          font: TINY,
+          links: { sources: MONEY_SOURCES_URL },
+          linkFill: "#1d4ed8",
+          tagName: "p",
+        }),
         disclaimer,
         new RichText('<a href="{{sources}}">Data sources</a>', {
           font: TINY,
