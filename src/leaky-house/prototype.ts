@@ -1,6 +1,6 @@
 // Plain-DOM prototype of Leaky House. All numbers and text come from the shared model (LH-8).
 import {
-  AIR_SEALING, ALL_LEVELS, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, FOUNDATIONS, houseViewLabel, debriefText, DISCLAIMER, evaluate, GLOSSARY, levelById, pathsOf, ROOFS, startDesign,
+  AIR_SEALING, ALL_LEVELS, arrowFractions, barMax, barValues, disclaimerFor, MORE_TERMS, SYSTEMS, breakdownLines, changeText, DATA_SOURCES_URL, FOUNDATIONS, houseViewLabel, debriefText, DISCLAIMER, evaluate, GLOSSARY, levelById, pathsOf, ROOFS, startDesign,
   fewestUpgradesToWin, NEXT_STEP_QUESTION, nextStepBest, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS, type Design, type LevelId,
 } from "./model";
 import { $, buttonRow, optInControls, setStatus } from "../kit/dom";
@@ -37,7 +37,7 @@ let guess: number | null = null; // prediction (LH-13); cleared on level switch
 let nextGuess: PathKey | null = null; // next-upgrade prediction (LH-15); cleared on any change
 
 
-type Group = { name: string; key: "level" | keyof Design; path?: PathKey; options: readonly { id: string; label: string }[] };
+type Group = { name: string; key: "level" | keyof Design; path?: PathKey | "system"; options: readonly { id: string; label: string }[] };
 const GROUPS: Group[] = [
   { name: "Level", key: "level", options: ALL_LEVELS.map((l) => ({ id: l.id, label: l.label ?? l.name })) },
   { name: "Walls", key: "wall", path: "walls", options: WALLS },
@@ -45,8 +45,9 @@ const GROUPS: Group[] = [
   { name: "Air sealing", key: "air", path: "air", options: AIR_SEALING },
   { name: "Roof", key: "roof", path: "roof", options: ROOFS },
   { name: "Foundation", key: "foundation", path: "foundation", options: FOUNDATIONS },
+  { name: "System", key: "system", path: "system", options: SYSTEMS },
 ];
-const pathGroups = new Map<PathKey, HTMLElement>(); // shown only on levels with that path (LH-21)
+const pathGroups = new Map<PathKey | "system", HTMLElement>(); // shown only on levels with that path or choice (LH-21)
 
 for (const g of GROUPS) {
   const box = document.createElement("div");
@@ -72,7 +73,7 @@ for (const g of GROUPS) {
       }
       const res = evaluate(design, levelById(levelId));
       const after = res.outcome;
-      rec.record("choose", { level: levelId, wall: design.wall, window: design.window, air: design.air, roof: design.roof, foundation: design.foundation, outcome: after, load: res.loss.total, cost: res.cost });
+      rec.record("choose", { level: levelId, wall: design.wall, window: design.window, air: design.air, roof: design.roof, foundation: design.foundation, system: design.system, outcome: after, load: res.loss.total, cost: res.cost });
       if (soundBox.checked) playCue(cueFor(before, after));
       render();
     });
@@ -82,7 +83,6 @@ for (const g of GROUPS) {
   }
   $("groups").append(box);
 }
-$("note").textContent = DISCLAIMER;
 ($("sources") as HTMLAnchorElement).href = DATA_SOURCES_URL;
 $("predict-q").textContent = PREDICTION_QUESTION;
 buttonRow(
@@ -106,7 +106,7 @@ const nextButtons = buttonRow(
     },
   })),
 );
-$("terms").replaceChildren(...GLOSSARY.map((line) => Object.assign(document.createElement("li"), { textContent: line })));
+$("terms").replaceChildren(...[...GLOSSARY, ...MORE_TERMS].map((line) => Object.assign(document.createElement("li"), { textContent: line })));
 
 function render() {
   const level = levelById(levelId);
@@ -115,13 +115,14 @@ function render() {
   document.querySelectorAll<HTMLInputElement>("input[type=radio]").forEach((i) => (i.checked = checked[i.name] === i.value));
 
   const paths = pathsOf(level);
-  for (const [k, box] of pathGroups) box.hidden = !paths.includes(k);
+  for (const [k, box] of pathGroups) box.hidden = k === "system" ? !level.system : !paths.includes(k);
   NEXT_KEYS.forEach(([k], i) => (nextButtons[i]!.hidden = !paths.includes(k)));
   // Bar scale fits the worst case of the current level so the target line stays put.
-  const max = evaluate(startDesign(level), level).loss.total;
+  const max = barMax(level);
   const pct = (v: number) => `${(100 * v) / max}%`;
+  const bar = barValues(r, level);
   $("bars").replaceChildren(
-    ...paths.map((k) => Object.assign(document.createElement("span"), { className: k, style: `width:${pct(r.loss[k]!)}` })),
+    ...paths.map((k) => Object.assign(document.createElement("span"), { className: k, style: `width:${pct(bar[k]!)}` })),
     Object.assign(document.createElement("i"), { className: "target", style: `left:${pct(level.target)}` }),
   );
   const swatches = [...paths, ""];
@@ -150,7 +151,8 @@ function render() {
   $("basement").setAttribute("display", basement ? "inline" : "none"); // SVG ignores the hidden attribute
   $("house").setAttribute("viewBox", `0 0 320 ${basement ? 315 : 275}`);
   $("house").setAttribute("height", basement ? "315" : "275");
-  $("house").setAttribute("aria-label", houseViewLabel(r.loss));
+  $("house").setAttribute("aria-label", houseViewLabel(r.loss, level));
+  $("note").textContent = disclaimerFor(level);
   setStatus($("status"), outcomeText(r, level), r.outcome === "win" ? "good" : "bad");
 }
 render();

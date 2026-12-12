@@ -13,11 +13,23 @@ export type Level = {
   readonly target: number;
   readonly label?: string; // radio label when it differs from the city name (progression levels, #20)
   readonly paths?: readonly PathKey[]; // defaults to walls, windows and air
+  readonly cdd?: number; // cooling degree-day normal: present on cooling levels only
+  readonly system?: true; // the player also chooses a heating and cooling system; the target is electricity use
 };
 export type PathKey = "walls" | "windows" | "air" | "roof" | "foundation";
-export type HeatLoss = { walls: number; windows: number; air: number; roof?: number; foundation?: number; total: number }; // MMBtu/yr
+// MMBtu/yr. On cooling levels each path is heating plus cooling, and `heating` and `cooling` give the split.
+export type HeatLoss = {
+  walls: number;
+  windows: number;
+  air: number;
+  roof?: number;
+  foundation?: number;
+  total: number;
+  heating?: number;
+  cooling?: number;
+};
 export type Outcome = "win" | "too-leaky" | "over-budget";
-export type Result = { loss: HeatLoss; cost: number; outcome: Outcome };
+export type Result = { loss: HeatLoss; cost: number; outcome: Outcome; energy?: number }; // energy: electricity, MMBtu/yr
 
 function deepFreeze<T>(value: T): T {
   if (value && typeof value === "object") {
@@ -61,6 +73,12 @@ export const FOUNDATIONS = deepFreeze([
   { id: "r10", label: "R-10", u: 0.06, cost: 3000 },
   { id: "r20", label: "R-20", u: 0.035, cost: 6000 },
 ] as const satisfies readonly EnvelopeOption[]);
+export type SystemOption = Option & { readonly copHeat: number; readonly copCool: number };
+export const SYSTEMS = deepFreeze([
+  { id: "furnace", label: "Electric furnace and old AC (existing)", copHeat: 1.0, copCool: 2.5, cost: 0 },
+  { id: "hp", label: "Heat pump", copHeat: 2.5, copCool: 3.5, cost: 9000 },
+  { id: "hp-high", label: "High-efficiency heat pump", copHeat: 3.5, copCool: 4.5, cost: 14000 },
+] as const satisfies readonly SystemOption[]);
 export const LEVELS = deepFreeze([
   { id: "atlanta", name: "Atlanta", station: "USW00013874", hdd: 2530.9, budget: 14000, target: 30 },
   { id: "seattle", name: "Seattle", station: "USW00024233", hdd: 4375.8, budget: 10000, target: 55 },
@@ -72,6 +90,8 @@ export const LEVELS = deepFreeze([
 export const PROGRESSION = deepFreeze([
   { id: "minneapolis-attic", name: "Minneapolis", label: "Minneapolis: attic", station: "USW00014922", hdd: 7399.0, budget: 21000, target: 67, paths: ["walls", "windows", "air", "roof"] },
   { id: "denver-basement", name: "Denver", label: "Denver: basement", station: "USW00003017", hdd: 5862.0, budget: 9500, target: 102, paths: ["walls", "windows", "air", "roof", "foundation"] },
+  { id: "atlanta-summer", name: "Atlanta", label: "Atlanta: summer", station: "USW00013874", hdd: 2530.9, cdd: 2051.0, budget: 14500, target: 55, paths: ["walls", "windows", "air", "roof"] },
+  { id: "denver-heat-pump", name: "Denver", label: "Denver: heat pump", station: "USW00003017", hdd: 5862.0, cdd: 849.5, budget: 13500, target: 54, paths: ["walls", "windows", "air", "roof", "foundation"], system: true },
 ] as const satisfies readonly Level[]);
 export const ALL_LEVELS: readonly Level[] = Object.freeze([...LEVELS, ...PROGRESSION]);
 
@@ -80,6 +100,7 @@ export type WindowId = (typeof WINDOWS)[number]["id"];
 export type AirId = (typeof AIR_SEALING)[number]["id"];
 export type RoofId = (typeof ROOFS)[number]["id"];
 export type FoundationId = (typeof FOUNDATIONS)[number]["id"];
+export type SystemId = (typeof SYSTEMS)[number]["id"];
 export type LevelId = (typeof LEVELS)[number]["id"] | (typeof PROGRESSION)[number]["id"];
 export type Design = {
   readonly wall: WallId;
@@ -87,6 +108,7 @@ export type Design = {
   readonly air: AirId;
   readonly roof?: RoofId;
   readonly foundation?: FoundationId;
+  readonly system?: SystemId;
 };
 
 export const DEFAULT_DESIGN: Design = deepFreeze({ wall: WALLS[0].id, window: WINDOWS[0].id, air: AIR_SEALING[0].id });
@@ -127,44 +149,77 @@ const optionOf = (p: PathKey, d: Design): Option => {
 /** The paths a design has options for, in display order. */
 const pathsInDesign = (d: Design) => (Object.keys(PATH) as PathKey[]).filter((p) => d[PATH[p].key] !== undefined);
 
-export function heatLoss(d: Design, hdd: number, paths: readonly PathKey[] = pathsInDesign(d)): HeatLoss {
+const round1 = (x: number) => Math.round(x * 10) / 10;
+const sum = (xs: number[]) => round1(xs.reduce((a, b) => a + b, 0));
+
+/** With cdd, each path is its heating plus cooling load (each rounded first) and the split is returned too. */
+export function heatLoss(d: Design, hdd: number, paths: readonly PathKey[] = pathsInDesign(d), cdd = 0): HeatLoss {
   // Each path is rounded to 0.1 and the total is their sum, so the numbers on screen always add up (LH-3).
-  const toMMBtu = (ua: number) => Math.round((ua * hdd * 24) / 1e5) / 10;
-  const loss = Object.fromEntries(paths.map((p) => [p, toMMBtu(PATH[p].ua(optionOf(p, d)))])) as Record<PathKey, number>;
-  const total = Math.round(paths.reduce((sum, p) => sum + loss[p], 0) * 10) / 10;
-  return { ...loss, total } as HeatLoss;
+  const toMMBtu = (ua: number, dd: number) => Math.round((ua * dd * 24) / 1e5) / 10;
+  const ua = (p: PathKey) => PATH[p].ua(optionOf(p, d));
+  if (!cdd) {
+    const loss = Object.fromEntries(paths.map((p) => [p, toMMBtu(ua(p), hdd)])) as Record<PathKey, number>;
+    return { ...loss, total: sum(paths.map((p) => loss[p])) } as HeatLoss;
+  }
+  const heat = paths.map((p) => toMMBtu(ua(p), hdd));
+  const cool = paths.map((p) => toMMBtu(ua(p), cdd));
+  const loss = Object.fromEntries(paths.map((p, i) => [p, round1(heat[i]! + cool[i]!)])) as Record<PathKey, number>;
+  return { ...loss, total: sum(paths.map((p) => loss[p])), heating: sum(heat), cooling: sum(cool) } as HeatLoss;
 }
-const levelLoss = (d: Design, level: Level) => heatLoss(d, level.hdd, pathsOf(level));
+const levelLoss = (d: Design, level: Level) => heatLoss(d, level.hdd, pathsOf(level), level.cdd);
+
+const systemOf = (d: Design): SystemOption => find(SYSTEMS, d.system ?? SYSTEMS[0].id, "system");
+/** Yearly electricity use on the heat-pump level: each season's load over its COP, rounded, then summed. */
+const electricity = (loss: HeatLoss, s: SystemOption) =>
+  round1(round1((loss.heating ?? loss.total) / s.copHeat) + round1((loss.cooling ?? 0) / s.copCool));
+/** The number the target applies to: electricity use on the heat-pump level, otherwise the total load. */
+const metricOf = (r: Result) => r.energy ?? r.loss.total;
 
 const costOver = (d: Design, paths: readonly PathKey[]) => paths.reduce((sum, p) => sum + optionOf(p, d).cost, 0);
-/** Sum of the chosen options' costs, over every path the design has. */
-export const costOf = (d: Design): number => costOver(d, pathsInDesign(d));
+/** Sum of the chosen options' costs, over every path (and the system) the design has. */
+export const costOf = (d: Design): number => costOver(d, pathsInDesign(d)) + (d.system ? systemOf(d).cost : 0);
 
 /** The existing house: the first option on every path of the level (LH-2). */
-export const startDesign = (level: Level): Design =>
-  Object.fromEntries(pathsOf(level).map((p) => [PATH[p].key, PATH[p].opts[0]!.id])) as unknown as Design;
+export const startDesign = (level: Level): Design => ({
+  ...(Object.fromEntries(pathsOf(level).map((p) => [PATH[p].key, PATH[p].opts[0]!.id])) as unknown as Design),
+  ...(level.system ? { system: SYSTEMS[0].id } : {}),
+});
 
 export function evaluate(d: Design, level: Level): Result {
   const loss = levelLoss(d, level);
-  const cost = costOver(d, pathsOf(level)); // an option for a path the level lacks has no effect, so it costs nothing
-  const outcome: Outcome = cost > level.budget ? "over-budget" : loss.total > level.target ? "too-leaky" : "win";
-  return { loss, cost, outcome };
+  // An option for a path the level lacks has no effect, so it costs nothing.
+  const cost = costOver(d, pathsOf(level)) + (level.system ? systemOf(d).cost : 0);
+  const energy = level.system ? electricity(loss, systemOf(d)) : undefined;
+  const metric = energy ?? loss.total;
+  const outcome: Outcome = cost > level.budget ? "over-budget" : metric > level.target ? "too-leaky" : "win";
+  return energy === undefined ? { loss, cost, outcome } : { loss, cost, outcome, energy };
 }
 
 /** Every combination of options on the level's paths (the original 27 by default). */
-export const allDesigns = (level?: Level): Design[] =>
-  (level ? pathsOf(level) : BASE_PATHS).reduce<Design[]>(
-    (designs, p) => designs.flatMap((d) => PATH[p].opts.map((o) => ({ ...d, [PATH[p].key]: o.id }))),
+export const allDesigns = (level?: Level): Design[] => {
+  const designs = (level ? pathsOf(level) : BASE_PATHS).reduce<Design[]>(
+    (all, p) => all.flatMap((d) => PATH[p].opts.map((o) => ({ ...d, [PATH[p].key]: o.id }))),
     [{} as Design],
   );
+  return level?.system ? designs.flatMap((d) => SYSTEMS.map((s) => ({ ...d, system: s.id }))) : designs;
+};
 
 const HEADLINE: Record<Outcome, string> = { win: "Target met!", "too-leaky": "Still too leaky.", "over-budget": "Over budget." };
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 export const mmbtu = (n: number) => n.toFixed(1);
 
-export const outcomeText = (r: Result, level: Level): string =>
-  `${HEADLINE[r.outcome]} Heating load ${mmbtu(r.loss.total)} MMBtu/yr (target ${level.target}). ` +
-  `Cost ${usd(r.cost)} of ${usd(level.budget)} budget.`;
+export const outcomeText = (r: Result, level: Level): string => {
+  const cost = `Cost ${usd(r.cost)} of ${usd(level.budget)} budget.`;
+  const { heating = 0, cooling = 0 } = r.loss;
+  if (r.energy !== undefined) {
+    const headline = r.outcome === "too-leaky" ? "Still uses too much energy." : HEADLINE[r.outcome];
+    return `${headline} Electricity use ${mmbtu(r.energy)} MMBtu/yr (target ${level.target}); load: heating ${mmbtu(heating)}, cooling ${mmbtu(cooling)} MMBtu/yr. ${cost}`;
+  }
+  if (level.cdd) {
+    return `${HEADLINE[r.outcome]} Heating and cooling load ${mmbtu(r.loss.total)} MMBtu/yr (heating ${mmbtu(heating)}, cooling ${mmbtu(cooling)}; target ${level.target}). ${cost}`;
+  }
+  return `${HEADLINE[r.outcome]} Heating load ${mmbtu(r.loss.total)} MMBtu/yr (target ${level.target}). ${cost}`;
+};
 
 const pathsIn = (loss: HeatLoss) => (Object.keys(PATH) as PathKey[]).filter((p) => loss[p] !== undefined);
 
@@ -203,11 +258,15 @@ export function starsText(r: Result, level: Level): string {
 
 export function changeText(prev: Design | null, next: Design, level: Level): string {
   if (!prev) return "Change one option to see what it costs per MMBtu/yr saved.";
-  const changed = pathsOf(level).find((p) => prev[PATH[p].key] !== next[PATH[p].key]) ?? pathsOf(level)[0]!;
-  const name = `${optionOf(changed, next).label} ${PATH[changed].noun}`;
-  const dCost = costOf(next) - costOf(prev);
-  // Difference of the shown totals, so it matches the numbers on screen.
-  const dLoad = Math.round((levelLoss(prev, level).total - levelLoss(next, level).total) * 10) / 10;
+  const changed = pathsOf(level).find((p) => prev[PATH[p].key] !== next[PATH[p].key]);
+  const name =
+    !changed && prev.system !== next.system
+      ? systemOf(next).label
+      : `${optionOf(changed ?? pathsOf(level)[0]!, next).label} ${PATH[changed ?? pathsOf(level)[0]!].noun}`;
+  const [a, b] = [evaluate(prev, level), evaluate(next, level)];
+  const dCost = b.cost - a.cost;
+  // Difference of the shown numbers the target applies to, so it matches the screen.
+  const dLoad = round1(metricOf(a) - metricOf(b));
   if (dLoad === 0) return `${name}: no change in heating load.`;
   if (dLoad > 0) {
     return `${name}: ${usd(dCost)} more, saves ${mmbtu(dLoad)} MMBtu/yr: ${usd(Math.round(dCost / dLoad))} per MMBtu/yr saved.`;
@@ -223,15 +282,20 @@ export function debriefText(d: Design, level: Level): string {
   const r = evaluate(d, level);
   if (r.outcome !== "win") return "";
   const largest = (loss: HeatLoss) => pathsOf(level).reduce((a, b) => (loss[b]! > loss[a]! ? b : a));
+  // On cooling levels the path numbers include heat coming in, so say "moves" rather than "loses".
+  const [moves, remaining] = level.cdd ? ["moves the most heat (heating and cooling)", "heat flow"] : ["loses the most heat", "heat loss"];
   const biggest = largest(r.loss);
   const start = levelLoss(startDesign(level), level);
   const startBiggest = largest(start);
   const par = parDesign(level);
-  const parWords = listWords(pathsOf(level).map((p, i) => `${i ? lower(optionOf(p, par).label) : optionOf(p, par).label} ${PATH[p].noun}`));
+  const parWords = listWords([
+    ...pathsOf(level).map((p, i) => `${i ? lower(optionOf(p, par).label) : optionOf(p, par).label} ${PATH[p].noun}`),
+    ...(level.system ? [lower(systemOf(par).label)] : []),
+  ]);
   return (
-    `Debrief: the existing house in ${level.name} loses the most heat through ${PATH[startBiggest].name} ` +
+    `Debrief: the existing house in ${level.name} ${moves} through ${PATH[startBiggest].name} ` +
     `(${mmbtu(start[startBiggest]!)} of ${mmbtu(start.total)} MMBtu/yr). ` +
-    `Your biggest remaining heat loss is ${PATH[biggest].name} (${mmbtu(r.loss[biggest]!)} MMBtu/yr). ` +
+    `Your biggest remaining ${remaining} is ${PATH[biggest].name} (${mmbtu(r.loss[biggest]!)} MMBtu/yr). ` +
     `The cheapest winning design here is ${parWords}, for ${usd(costOf(par))}.` +
     (r.cost === costOf(par) ? " You found it." : "")
   );
@@ -239,7 +303,8 @@ export function debriefText(d: Design, level: Level): string {
 
 export const fewestUpgradesToWin = (level: Level): number => {
   const start = startDesign(level);
-  const upgradesIn = (d: Design) => pathsOf(level).filter((p) => d[PATH[p].key] !== start[PATH[p].key]).length;
+  const upgradesIn = (d: Design) =>
+    pathsOf(level).filter((p) => d[PATH[p].key] !== start[PATH[p].key]).length + (d.system !== start.system ? 1 : 0);
   return Math.min(...winningDesigns(level).map(upgradesIn));
 };
 
@@ -251,6 +316,17 @@ export function predictionText(level: Level, guess: number): string {
     ? `Right: ${upgrades(n)} is the fewest that can win in ${level.name}.`
     : `Not quite: the fewest that can win in ${level.name} is ${upgrades(n)}.`;
 }
+
+/** Terms for the cooling and heat-pump levels, listed after GLOSSARY (LH-14). */
+export const MORE_TERMS: readonly string[] = Object.freeze([
+  "Cooling degree-days: how much warmer than 65 °F it is, and for how long, over a year.",
+  "COP: coefficient of performance, the heat a system moves per unit of electricity it uses; higher is better.",
+]);
+
+const COOLING_DISCLAIMER =
+  "Simplified model: heating and cooling through the walls, windows, roof, foundation and air leaks only, with no sun or internal gains, which cause most of a real house's cooling load. Heating and cooling degree-days are real 1991–2020 climate normals (sources in the project's spec); insulation values, air leakage, system efficiencies and costs are illustrative, not measured data.";
+/** The note under the game for this level: cooling levels state the cooling simplification. */
+export const disclaimerFor = (level: Level): string => (level.cdd ? COOLING_DISCLAIMER : DISCLAIMER);
 
 export const GLOSSARY: readonly string[] = Object.freeze([
   "R-value: resistance to heat flow through insulation; higher insulates better.",
@@ -309,5 +385,13 @@ export function arrowFractions(loss: HeatLoss, level: Level): Partial<Record<Pat
   return Object.fromEntries(pathsOf(level).map((p) => [p, loss[p]! / max]));
 }
 
-export const houseViewLabel = (loss: HeatLoss): string =>
-  `House view: heat-loss arrows. ${pathsIn(loss).map((p, i) => `${i ? PATH[p].title.toLowerCase() : PATH[p].title} ${mmbtu(loss[p]!)}`).join(", ")} MMBtu/yr.`;
+/** Bar segment per path, in the unit of the level's target: electricity split by load on the heat-pump level. */
+export function barValues(r: Result, level: Level): Partial<Record<PathKey, number>> {
+  const scale = r.energy === undefined ? 1 : r.energy / r.loss.total;
+  return Object.fromEntries(pathsOf(level).map((p) => [p, r.loss[p]! * scale]));
+}
+/** Bar length that fits the existing house on this level, so the target line stays put. */
+export const barMax = (level: Level): number => metricOf(evaluate(startDesign(level), level));
+
+export const houseViewLabel = (loss: HeatLoss, level?: Level): string =>
+  `House view: ${level?.cdd ? "heat-flow arrows (heating and cooling)" : "heat-loss arrows"}. ${pathsIn(loss).map((p, i) => `${i ? PATH[p].title.toLowerCase() : PATH[p].title} ${mmbtu(loss[p]!)}`).join(", ")} MMBtu/yr.`;

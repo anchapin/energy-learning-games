@@ -5,6 +5,7 @@ import {
   AIR_SEALING,
   DATA_SOURCES_URL,
   GLOSSARY,
+  MORE_TERMS,
   NEXT_STEP_QUESTION,
   PREDICTION_QUESTION,
   breakdownLines,
@@ -43,7 +44,7 @@ const keyboardChoose = async (page: Page, label: string) => {
     await page.keyboard.press("Tab");
   }
   for (let i = 0; !(await target.isChecked()); i++) {
-    if (i > 5) throw new Error(`Arrow keys never checked "${label}"`);
+    if (i > 9) throw new Error(`Arrow keys never checked "${label}"`); // the Level group has nine options
     await page.keyboard.press("ArrowDown");
   }
 };
@@ -127,6 +128,10 @@ const PROGRESSION_STATUS = {
   P2: "Target met! Heating load 67.0 MMBtu/yr (target 67). Cost $16,500 of $21,000 budget.",
   P3: "Still too leaky. Heating load 142.4 MMBtu/yr (target 102). Cost $0 of $9,500 budget.",
   P4: "Target met! Heating load 101.9 MMBtu/yr (target 102). Cost $7,000 of $9,500 budget.",
+  P5: "Still too leaky. Heating and cooling load 98.1 MMBtu/yr (heating 54.2, cooling 43.9; target 55). Cost $0 of $14,500 budget.",
+  P6: "Target met! Heating and cooling load 54.7 MMBtu/yr (heating 30.2, cooling 24.5; target 55). Cost $11,500 of $14,500 budget.",
+  P7: "Still uses too much energy. Electricity use 150.6 MMBtu/yr (target 54); load: heating 142.4, cooling 20.6 MMBtu/yr. Cost $0 of $13,500 budget.",
+  P8: "Target met! Electricity use 53.9 MMBtu/yr (target 54); load: heating 122.2, cooling 17.6 MMBtu/yr. Cost $10,500 of $13,500 budget.",
 };
 
 for (const driver of DRIVERS) {
@@ -265,7 +270,7 @@ for (const driver of DRIVERS) {
     });
 
     test("LH-14 explains the terms", async ({ page }) => {
-      for (const line of GLOSSARY) await expect(page.getByText(line, { exact: true })).toHaveCount(1);
+      for (const line of [...GLOSSARY, ...MORE_TERMS]) await expect(page.getByText(line, { exact: true })).toHaveCount(1);
     });
 
     test("ships no test hook (L13)", async ({ page }) => {
@@ -382,6 +387,37 @@ for (const driver of DRIVERS) {
       await expect(page.getByRole("status")).toHaveText(PROGRESSION_STATUS.P4);
       await driver.pointerPress(page, "Foundation");
       await expect(page.getByText(/^(Right|Not quite): one step up on /)).toHaveCount(1);
+      for (const role of ["radio", "button", "checkbox"] as const) {
+        for (const el of await page.getByRole(role).all()) {
+          const bb = await el.boundingBox();
+          if (bb) expect(bb.x + bb.width, `${role} ${await el.getAttribute("aria-label") ?? await el.textContent()}`).toBeLessThanOrEqual(360);
+        }
+      }
+      await expect.poll(() => rightMarginInk(page)).toBe(0);
+    });
+
+    test("LH-21 cooling level: P5, P6 by keyboard, with the cooling note", async ({ page }) => {
+      const group = (name: string) => page.getByRole("radiogroup", { name, exact: true });
+      await driver.keyboardChoose(page, "Atlanta: summer");
+      await expect(page.getByRole("status")).toHaveText(PROGRESSION_STATUS.P5);
+      await expect(group("Roof")).toHaveCount(1);
+      await expect(group("Foundation")).toHaveCount(0);
+      await expect(group("System")).toHaveCount(0);
+      await expect(page.getByText(/^Simplified model: heating and cooling through the walls/)).toBeVisible();
+      await expect(page.getByText(/^Simplified model: heating only/)).toBeHidden();
+      await expect(page.getByRole("img", { name: /^House view: heat-flow arrows \(heating and cooling\)\. Walls 24\.6,/ })).toHaveCount(1);
+      for (const label of ["R-13", "Double pane", "Sealed, 0.5 ACH"]) await driver.keyboardChoose(page, label);
+      await expect(page.getByRole("status")).toHaveText(PROGRESSION_STATUS.P6);
+      await expect(page.getByText("3 of 3 stars: you matched par.", { exact: true })).toHaveCount(1);
+    });
+
+    test("LH-21 heat-pump level: P7, P8 by pointer on a 360px screen, every control on screen", async ({ page }) => {
+      await narrowViewport(page);
+      await driver.pointerChoose(page, "Denver: heat pump");
+      await expect(page.getByRole("status")).toHaveText(PROGRESSION_STATUS.P7);
+      await expect(page.getByRole("radiogroup", { name: "System", exact: true })).toHaveCount(1);
+      for (const label of ["Sealed, 0.5 ACH", "Heat pump"]) await driver.pointerChoose(page, label);
+      await expect(page.getByRole("status")).toHaveText(PROGRESSION_STATUS.P8);
       for (const role of ["radio", "button", "checkbox"] as const) {
         for (const el of await page.getByRole(role).all()) {
           const bb = await el.boundingBox();

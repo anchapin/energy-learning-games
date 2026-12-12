@@ -9,7 +9,7 @@ import { button, createStatus, FONT, INK, live, MAX_WIDTH, mount, MUTED, optInCo
 import { ANALYTICS_ENABLED, createRecorder } from "../kit/analytics";
 import {
   AIR_SEALING, ALL_LEVELS, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, FOUNDATIONS, houseViewLabel, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY,
-  pathsOf, ROOFS, startDesign, type FoundationId, type RoofId,
+  barMax, barValues, disclaimerFor, MORE_TERMS, pathsOf, ROOFS, startDesign, SYSTEMS, type FoundationId, type RoofId, type SystemId,
   fewestUpgradesToWin, levelById, NEXT_STEP_QUESTION, nextStepBest, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS,
   type AirId, type Design, type LevelId, type WallId, type WindowId,
 } from "./model";
@@ -25,6 +25,7 @@ const windowProperty = new Property<WindowId>(DEFAULT_DESIGN.window);
 const airProperty = new Property<AirId>(DEFAULT_DESIGN.air);
 const roofProperty = new Property<RoofId>(ROOFS[0].id);
 const foundationProperty = new Property<FoundationId>(FOUNDATIONS[0].id);
+const systemProperty = new Property<SystemId>(SYSTEMS[0].id);
 const levelPaths = () => pathsOf(levelById(levelProperty.value));
 
 let previous: Design | null = null; // design before the last single change (LH-11); null at level start
@@ -37,8 +38,9 @@ const currentDesign = (): Design => ({
   air: airProperty.value,
   ...(levelPaths().includes("roof") ? { roof: roofProperty.value } : {}),
   ...(levelPaths().includes("foundation") ? { foundation: foundationProperty.value } : {}),
+  ...(levelById(levelProperty.value).system ? { system: systemProperty.value } : {}),
 });
-const designProperties = [wallProperty, windowProperty, airProperty, roofProperty, foundationProperty] as Property<string>[];
+const designProperties = [wallProperty, windowProperty, airProperty, roofProperty, foundationProperty, systemProperty] as Property<string>[];
 
 // LH-2: every level starts with the existing house; the change line and prediction start over too.
 levelProperty.lazyLink(() => {
@@ -49,6 +51,7 @@ levelProperty.lazyLink(() => {
   airProperty.value = DEFAULT_DESIGN.air;
   roofProperty.value = ROOFS[0].id;
   foundationProperty.value = FOUNDATIONS[0].id;
+  systemProperty.value = SYSTEMS[0].id;
   resetting = false;
   guessProperty.value = null;
 });
@@ -58,6 +61,7 @@ windowProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesig
 airProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), air: old }));
 roofProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), roof: old }));
 foundationProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), foundation: old }));
+systemProperty.lazyLink((_v, old) => !resetting && (previous = { ...currentDesign(), system: old }));
 
 const group = <T extends string>(name: string, property: Property<T>, options: readonly { id: T; label: string }[]) => {
   const heading = new Text(name, { font: `bold ${FONT}`, fill: COLORS.ink });
@@ -93,7 +97,7 @@ for (const p of [levelProperty, ...designProperties] as Property<string>[]) {
       if (soundProperty.value) playCue(cueFor(cuedOutcome, now));
       const d = currentDesign();
       const res = evaluate(d, levelById(levelProperty.value));
-      rec.record("choose", { level: levelProperty.value, wall: d.wall, window: d.window, air: d.air, roof: d.roof, foundation: d.foundation, outcome: res.outcome, load: res.loss.total, cost: res.cost });
+      rec.record("choose", { level: levelProperty.value, wall: d.wall, window: d.window, air: d.air, roof: d.roof, foundation: d.foundation, system: d.system, outcome: res.outcome, load: res.loss.total, cost: res.cost });
       cuedOutcome = now;
     });
   });
@@ -104,7 +108,11 @@ const soundToggle = new Checkbox(soundProperty, new Text("Sound", { font: FONT, 
 });
 
 // Roof and foundation groups show only on levels with those paths (LH-21).
-const pathGroups = { roof: group("Roof", roofProperty, ROOFS), foundation: group("Foundation", foundationProperty, FOUNDATIONS) };
+const pathGroups = {
+  roof: group("Roof", roofProperty, ROOFS),
+  foundation: group("Foundation", foundationProperty, FOUNDATIONS),
+  system: group("System", systemProperty, SYSTEMS),
+};
 // Groups wrap onto new rows on narrow screens (LH-9).
 const controls = new FlowBox({
   orientation: "horizontal",
@@ -120,6 +128,7 @@ const controls = new FlowBox({
     group("Air sealing", airProperty, AIR_SEALING),
     pathGroups.roof,
     pathGroups.foundation,
+    pathGroups.system,
   ],
 });
 
@@ -208,6 +217,7 @@ const debrief = para("");
 live(change, starsLine, debrief, predictFeedback, nextFeedback, nextQuestion);
 
 const status = createStatus();
+const disclaimer = para(DISCLAIMER, TINY, COLORS.muted); // per level: cooling levels state the cooling simplification
 
 const content = new VBox({
       align: "left",
@@ -224,7 +234,7 @@ const content = new VBox({
         soundToggle,
         ...(ANALYTICS_ENABLED ? [optInControls(rec, "leaky-house-record.json", () => requestLayout())] : []),
         para("Terms", `bold ${FONT}`, COLORS.ink, "h2"),
-        new VBox({ tagName: "ul", align: "left", spacing: 4, children: GLOSSARY.map((g) => para(g, SMALL, COLORS.ink, "li")) }),
+        new VBox({ tagName: "ul", align: "left", spacing: 4, children: [...GLOSSARY, ...MORE_TERMS].map((g) => para(g, SMALL, COLORS.ink, "li")) }),
         predict,
         nextStep,
         par,
@@ -237,7 +247,7 @@ const content = new VBox({
         status.node,
         starsLine,
         debrief,
-        para(DISCLAIMER, TINY, COLORS.muted),
+        disclaimer,
         new RichText('<a href="{{sources}}">Data sources</a>', {
           font: TINY,
           links: { sources: DATA_SOURCES_URL },
@@ -254,6 +264,8 @@ function render() {
   const paths = pathsOf(level);
   pathGroups.roof.visible = paths.includes("roof");
   pathGroups.foundation.visible = paths.includes("foundation");
+  pathGroups.system.visible = level.system === true;
+  setText(disclaimer, disclaimerFor(level));
   NEXT_KEYS.forEach(([k], i) => (nextButtons[i]!.visible = paths.includes(k)));
   nextButtonRow.children[1]!.visible = paths.includes("roof") || paths.includes("foundation");
   const anyStep = Object.keys(nextStepSavings(d, level)).length > 0;
@@ -265,10 +277,11 @@ function render() {
   setText(starsLine, starsText(r, level));
   setText(debrief, debriefText(d, level));
   setText(predictFeedback, guessProperty.value === null ? "" : predictionText(level, guessProperty.value));
-  const max = evaluate(startDesign(level), level).loss.total; // fixed scale per level so the target line stays put
+  const max = barMax(level); // fixed scale per level so the target line stays put
+  const values = barValues(r, level);
   let x = 0;
   PATH_KEYS.forEach((k, i) => {
-    const w = (BAR_W * (r.loss[k] ?? 0)) / max;
+    const w = (BAR_W * (values[k] ?? 0)) / max;
     segments[i]!.setRect(x, 0, w, BAR_H);
     x += w;
   });
@@ -280,7 +293,7 @@ function render() {
     h.node.setTailAndTip(h.a.x, h.a.y, h.a.x + h.a.dx * len, h.a.y + h.a.dy * len);
   }
   basement.visible = paths.includes("foundation");
-  houseView.ariaLabel = houseViewLabel(r.loss);
+  houseView.ariaLabel = houseViewLabel(r.loss, level);
   const rows = breakdown.filter((b) => b.key === null || paths.includes(b.key));
   for (const b of breakdown) b.row.visible = rows.includes(b);
   breakdownLines(r.loss).forEach((line, i) => {
