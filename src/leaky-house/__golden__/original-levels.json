@@ -1,0 +1,4695 @@
+{
+ "disclaimer": "Simplified model: heating only (no cooling, sun or internal gains). Heating degree-days are real 1991–2020 climate normals (sources in the project's spec); insulation values, air leakage and costs are illustrative, not measured data.",
+ "glossary": [
+  "R-value: resistance to heat flow through insulation; higher insulates better.",
+  "U-value: heat flow through a surface, in Btu per hour per square foot per °F; lower is better.",
+  "ACH: air changes per hour, how often the house's air leaks out and is replaced.",
+  "MMBtu: one million British thermal units, a unit of heat energy.",
+  "Heating degree-days: how much colder than 65 °F it is, and for how long, over a year."
+ ],
+ "atlanta": {
+  "level": {
+   "id": "atlanta",
+   "name": "Atlanta",
+   "station": "USW00013874",
+   "hdd": 2530.9,
+   "budget": 14000,
+   "target": 30
+  },
+  "par": "Par for this level: $10,000",
+  "fewest": 2,
+  "predictions": [
+   "Not quite: the fewest that can win in Atlanta is 2 upgrades.",
+   "Right: 2 upgrades is the fewest that can win in Atlanta.",
+   "Not quite: the fewest that can win in Atlanta is 2 upgrades."
+  ],
+  "designs": {
+   "r7/single/leaky": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 18.2,
+      "air": 17.5,
+      "total": 49.3
+     },
+     "cost": 0,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 49.3 MMBtu/yr (target 30). Cost $0 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 18.2 MMBtu/yr",
+     "Air leaks: 17.5 MMBtu/yr",
+     "Total: 49.3 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-7 (existing) walls: no change in heating load.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (walls 6.1, air leaks 8.8).",
+     "Right: one step up on windows saves the most: 9.1 MMBtu/yr (walls 6.1, air leaks 8.8).",
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (walls 6.1, air leaks 8.8).",
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (walls 6.1, air leaks 8.8)."
+    ],
+    "arrows": {
+     "walls": 0.7472527472527473,
+     "windows": 1,
+     "air": 0.9615384615384616
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 18.2, air leaks 17.5 MMBtu/yr."
+   },
+   "r7/single/sealed": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 18.2,
+      "air": 8.7,
+      "total": 40.5
+     },
+     "cost": 1500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 40.5 MMBtu/yr (target 30). Cost $1,500 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 18.2 MMBtu/yr",
+     "Air leaks: 8.7 MMBtu/yr",
+     "Total: 40.5 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Sealed, 0.5 ACH air sealing: $1,500 more, saves 8.8 MMBtu/yr: $170 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (walls 6.1, air leaks 4.3).",
+     "Right: one step up on windows saves the most: 9.1 MMBtu/yr (walls 6.1, air leaks 4.3).",
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (walls 6.1, air leaks 4.3).",
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (walls 6.1, air leaks 4.3)."
+    ],
+    "arrows": {
+     "walls": 0.7472527472527473,
+     "windows": 1,
+     "air": 0.478021978021978
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 18.2, air leaks 8.7 MMBtu/yr."
+   },
+   "r7/single/tight": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 18.2,
+      "air": 4.4,
+      "total": 36.2
+     },
+     "cost": 4000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 36.2 MMBtu/yr (target 30). Cost $4,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 18.2 MMBtu/yr",
+     "Air leaks: 4.4 MMBtu/yr",
+     "Total: 36.2 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Tight, 0.25 ACH air sealing: $4,000 more, saves 13.1 MMBtu/yr: $305 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (walls 6.1).",
+     "Right: one step up on windows saves the most: 9.1 MMBtu/yr (walls 6.1).",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 9.1 MMBtu/yr (walls 6.1).",
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (walls 6.1)."
+    ],
+    "arrows": {
+     "walls": 0.7472527472527473,
+     "windows": 1,
+     "air": 0.2417582417582418
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 18.2, air leaks 4.4 MMBtu/yr."
+   },
+   "r7/double/leaky": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 9.1,
+      "air": 17.5,
+      "total": 40.2
+     },
+     "cost": 6000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 40.2 MMBtu/yr (target 30). Cost $6,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 9.1 MMBtu/yr",
+     "Air leaks: 17.5 MMBtu/yr",
+     "Total: 40.2 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Double pane windows: $6,000 more, saves 9.1 MMBtu/yr: $659 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 8.8 MMBtu/yr (walls 6.1, windows 4.5).",
+     "Not quite: one step up on air leaks saves the most: 8.8 MMBtu/yr (walls 6.1, windows 4.5).",
+     "Right: one step up on air leaks saves the most: 8.8 MMBtu/yr (walls 6.1, windows 4.5).",
+     "Not quite: one step up on air leaks saves the most: 8.8 MMBtu/yr (walls 6.1, windows 4.5)."
+    ],
+    "arrows": {
+     "walls": 0.7472527472527473,
+     "windows": 0.5,
+     "air": 0.9615384615384616
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 9.1, air leaks 17.5 MMBtu/yr."
+   },
+   "r7/double/sealed": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 9.1,
+      "air": 8.7,
+      "total": 31.4
+     },
+     "cost": 7500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 31.4 MMBtu/yr (target 30). Cost $7,500 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 9.1 MMBtu/yr",
+     "Air leaks: 8.7 MMBtu/yr",
+     "Total: 31.4 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Double pane windows: $7,500 more, saves 17.9 MMBtu/yr: $419 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 6.1 MMBtu/yr (windows 4.5, air leaks 4.3).",
+     "Not quite: one step up on walls saves the most: 6.1 MMBtu/yr (windows 4.5, air leaks 4.3).",
+     "Not quite: one step up on walls saves the most: 6.1 MMBtu/yr (windows 4.5, air leaks 4.3).",
+     "Not quite: one step up on walls saves the most: 6.1 MMBtu/yr (windows 4.5, air leaks 4.3)."
+    ],
+    "arrows": {
+     "walls": 0.7472527472527473,
+     "windows": 0.5,
+     "air": 0.478021978021978
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 9.1, air leaks 8.7 MMBtu/yr."
+   },
+   "r7/double/tight": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 9.1,
+      "air": 4.4,
+      "total": 27.1
+     },
+     "cost": 10000,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 27.1 MMBtu/yr (target 30). Cost $10,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 9.1 MMBtu/yr",
+     "Air leaks: 4.4 MMBtu/yr",
+     "Total: 27.1 MMBtu/yr"
+    ],
+    "stars": "3 of 3 stars: you matched par.",
+    "change": "Double pane windows: $10,000 more, saves 22.2 MMBtu/yr: $450 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Atlanta loses the most heat through windows (18.2 of 49.3 MMBtu/yr). Your biggest remaining heat loss is walls (13.6 MMBtu/yr). The cheapest winning design here is R-7 (existing) walls, double pane windows and tight, 0.25 ACH air sealing, for $10,000. You found it.",
+    "next": [
+     "Right: one step up on walls saves the most: 6.1 MMBtu/yr (windows 4.5).",
+     "Not quite: one step up on walls saves the most: 6.1 MMBtu/yr (windows 4.5).",
+     "Not quite: air leaks are already at their best option. One step up on walls saves the most: 6.1 MMBtu/yr (windows 4.5).",
+     "Not quite: one step up on walls saves the most: 6.1 MMBtu/yr (windows 4.5)."
+    ],
+    "arrows": {
+     "walls": 0.7472527472527473,
+     "windows": 0.5,
+     "air": 0.2417582417582418
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 9.1, air leaks 4.4 MMBtu/yr."
+   },
+   "r7/triple/leaky": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 4.6,
+      "air": 17.5,
+      "total": 35.7
+     },
+     "cost": 11000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 35.7 MMBtu/yr (target 30). Cost $11,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 4.6 MMBtu/yr",
+     "Air leaks: 17.5 MMBtu/yr",
+     "Total: 35.7 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Triple pane windows: $11,000 more, saves 13.6 MMBtu/yr: $809 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 8.8 MMBtu/yr (walls 6.1).",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 8.8 MMBtu/yr (walls 6.1).",
+     "Right: one step up on air leaks saves the most: 8.8 MMBtu/yr (walls 6.1).",
+     "Not quite: one step up on air leaks saves the most: 8.8 MMBtu/yr (walls 6.1)."
+    ],
+    "arrows": {
+     "walls": 0.7472527472527473,
+     "windows": 0.25274725274725274,
+     "air": 0.9615384615384616
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 4.6, air leaks 17.5 MMBtu/yr."
+   },
+   "r7/triple/sealed": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 4.6,
+      "air": 8.7,
+      "total": 26.9
+     },
+     "cost": 12500,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 26.9 MMBtu/yr (target 30). Cost $12,500 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 4.6 MMBtu/yr",
+     "Air leaks: 8.7 MMBtu/yr",
+     "Total: 26.9 MMBtu/yr"
+    ],
+    "stars": "2 of 3 stars: within 25% of par. Can you match par?",
+    "change": "Triple pane windows: $12,500 more, saves 22.4 MMBtu/yr: $558 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Atlanta loses the most heat through windows (18.2 of 49.3 MMBtu/yr). Your biggest remaining heat loss is walls (13.6 MMBtu/yr). The cheapest winning design here is R-7 (existing) walls, double pane windows and tight, 0.25 ACH air sealing, for $10,000.",
+    "next": [
+     "Right: one step up on walls saves the most: 6.1 MMBtu/yr (air leaks 4.3).",
+     "Not quite: windows are already at their best option. One step up on walls saves the most: 6.1 MMBtu/yr (air leaks 4.3).",
+     "Not quite: one step up on walls saves the most: 6.1 MMBtu/yr (air leaks 4.3).",
+     "Not quite: one step up on walls saves the most: 6.1 MMBtu/yr (air leaks 4.3)."
+    ],
+    "arrows": {
+     "walls": 0.7472527472527473,
+     "windows": 0.25274725274725274,
+     "air": 0.478021978021978
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 4.6, air leaks 8.7 MMBtu/yr."
+   },
+   "r7/triple/tight": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 4.6,
+      "air": 4.4,
+      "total": 22.6
+     },
+     "cost": 15000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 22.6 MMBtu/yr (target 30). Cost $15,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 4.6 MMBtu/yr",
+     "Air leaks: 4.4 MMBtu/yr",
+     "Total: 22.6 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Triple pane windows: $15,000 more, saves 26.7 MMBtu/yr: $562 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 6.1 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on walls saves the most: 6.1 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on walls saves the most: 6.1 MMBtu/yr.",
+     "Not quite: one step up on walls saves the most: 6.1 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.7472527472527473,
+     "windows": 0.25274725274725274,
+     "air": 0.2417582417582418
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 4.6, air leaks 4.4 MMBtu/yr."
+   },
+   "r13/single/leaky": {
+    "result": {
+     "loss": {
+      "walls": 7.5,
+      "windows": 18.2,
+      "air": 17.5,
+      "total": 43.2
+     },
+     "cost": 4000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 43.2 MMBtu/yr (target 30). Cost $4,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 7.5 MMBtu/yr",
+     "Windows: 18.2 MMBtu/yr",
+     "Air leaks: 17.5 MMBtu/yr",
+     "Total: 43.2 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $4,000 more, saves 6.1 MMBtu/yr: $656 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (walls 2.8, air leaks 8.8).",
+     "Right: one step up on windows saves the most: 9.1 MMBtu/yr (walls 2.8, air leaks 8.8).",
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (walls 2.8, air leaks 8.8).",
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (walls 2.8, air leaks 8.8)."
+    ],
+    "arrows": {
+     "walls": 0.4120879120879121,
+     "windows": 1,
+     "air": 0.9615384615384616
+    },
+    "house": "House view: heat-loss arrows. Walls 7.5, windows 18.2, air leaks 17.5 MMBtu/yr."
+   },
+   "r13/single/sealed": {
+    "result": {
+     "loss": {
+      "walls": 7.5,
+      "windows": 18.2,
+      "air": 8.7,
+      "total": 34.4
+     },
+     "cost": 5500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 34.4 MMBtu/yr (target 30). Cost $5,500 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 7.5 MMBtu/yr",
+     "Windows: 18.2 MMBtu/yr",
+     "Air leaks: 8.7 MMBtu/yr",
+     "Total: 34.4 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $5,500 more, saves 14.9 MMBtu/yr: $369 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (walls 2.8, air leaks 4.3).",
+     "Right: one step up on windows saves the most: 9.1 MMBtu/yr (walls 2.8, air leaks 4.3).",
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (walls 2.8, air leaks 4.3).",
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (walls 2.8, air leaks 4.3)."
+    ],
+    "arrows": {
+     "walls": 0.4120879120879121,
+     "windows": 1,
+     "air": 0.478021978021978
+    },
+    "house": "House view: heat-loss arrows. Walls 7.5, windows 18.2, air leaks 8.7 MMBtu/yr."
+   },
+   "r13/single/tight": {
+    "result": {
+     "loss": {
+      "walls": 7.5,
+      "windows": 18.2,
+      "air": 4.4,
+      "total": 30.1
+     },
+     "cost": 8000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 30.1 MMBtu/yr (target 30). Cost $8,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 7.5 MMBtu/yr",
+     "Windows: 18.2 MMBtu/yr",
+     "Air leaks: 4.4 MMBtu/yr",
+     "Total: 30.1 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $8,000 more, saves 19.2 MMBtu/yr: $417 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (walls 2.8).",
+     "Right: one step up on windows saves the most: 9.1 MMBtu/yr (walls 2.8).",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 9.1 MMBtu/yr (walls 2.8).",
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (walls 2.8)."
+    ],
+    "arrows": {
+     "walls": 0.4120879120879121,
+     "windows": 1,
+     "air": 0.2417582417582418
+    },
+    "house": "House view: heat-loss arrows. Walls 7.5, windows 18.2, air leaks 4.4 MMBtu/yr."
+   },
+   "r13/double/leaky": {
+    "result": {
+     "loss": {
+      "walls": 7.5,
+      "windows": 9.1,
+      "air": 17.5,
+      "total": 34.1
+     },
+     "cost": 10000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 34.1 MMBtu/yr (target 30). Cost $10,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 7.5 MMBtu/yr",
+     "Windows: 9.1 MMBtu/yr",
+     "Air leaks: 17.5 MMBtu/yr",
+     "Total: 34.1 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $10,000 more, saves 15.2 MMBtu/yr: $658 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 8.8 MMBtu/yr (walls 2.8, windows 4.5).",
+     "Not quite: one step up on air leaks saves the most: 8.8 MMBtu/yr (walls 2.8, windows 4.5).",
+     "Right: one step up on air leaks saves the most: 8.8 MMBtu/yr (walls 2.8, windows 4.5).",
+     "Not quite: one step up on air leaks saves the most: 8.8 MMBtu/yr (walls 2.8, windows 4.5)."
+    ],
+    "arrows": {
+     "walls": 0.4120879120879121,
+     "windows": 0.5,
+     "air": 0.9615384615384616
+    },
+    "house": "House view: heat-loss arrows. Walls 7.5, windows 9.1, air leaks 17.5 MMBtu/yr."
+   },
+   "r13/double/sealed": {
+    "result": {
+     "loss": {
+      "walls": 7.5,
+      "windows": 9.1,
+      "air": 8.7,
+      "total": 25.3
+     },
+     "cost": 11500,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 25.3 MMBtu/yr (target 30). Cost $11,500 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 7.5 MMBtu/yr",
+     "Windows: 9.1 MMBtu/yr",
+     "Air leaks: 8.7 MMBtu/yr",
+     "Total: 25.3 MMBtu/yr"
+    ],
+    "stars": "2 of 3 stars: within 25% of par. Can you match par?",
+    "change": "R-13 walls: $11,500 more, saves 24.0 MMBtu/yr: $479 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Atlanta loses the most heat through windows (18.2 of 49.3 MMBtu/yr). Your biggest remaining heat loss is windows (9.1 MMBtu/yr). The cheapest winning design here is R-7 (existing) walls, double pane windows and tight, 0.25 ACH air sealing, for $10,000.",
+    "next": [
+     "Not quite: one step up on windows saves the most: 4.5 MMBtu/yr (walls 2.8, air leaks 4.3).",
+     "Right: one step up on windows saves the most: 4.5 MMBtu/yr (walls 2.8, air leaks 4.3).",
+     "Not quite: one step up on windows saves the most: 4.5 MMBtu/yr (walls 2.8, air leaks 4.3).",
+     "Not quite: one step up on windows saves the most: 4.5 MMBtu/yr (walls 2.8, air leaks 4.3)."
+    ],
+    "arrows": {
+     "walls": 0.4120879120879121,
+     "windows": 0.5,
+     "air": 0.478021978021978
+    },
+    "house": "House view: heat-loss arrows. Walls 7.5, windows 9.1, air leaks 8.7 MMBtu/yr."
+   },
+   "r13/double/tight": {
+    "result": {
+     "loss": {
+      "walls": 7.5,
+      "windows": 9.1,
+      "air": 4.4,
+      "total": 21
+     },
+     "cost": 14000,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 21.0 MMBtu/yr (target 30). Cost $14,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 7.5 MMBtu/yr",
+     "Windows: 9.1 MMBtu/yr",
+     "Air leaks: 4.4 MMBtu/yr",
+     "Total: 21.0 MMBtu/yr"
+    ],
+    "stars": "1 of 3 stars: par is $10,000. Can you win for less?",
+    "change": "R-13 walls: $14,000 more, saves 28.3 MMBtu/yr: $495 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Atlanta loses the most heat through windows (18.2 of 49.3 MMBtu/yr). Your biggest remaining heat loss is windows (9.1 MMBtu/yr). The cheapest winning design here is R-7 (existing) walls, double pane windows and tight, 0.25 ACH air sealing, for $10,000.",
+    "next": [
+     "Not quite: one step up on windows saves the most: 4.5 MMBtu/yr (walls 2.8).",
+     "Right: one step up on windows saves the most: 4.5 MMBtu/yr (walls 2.8).",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 4.5 MMBtu/yr (walls 2.8).",
+     "Not quite: one step up on windows saves the most: 4.5 MMBtu/yr (walls 2.8)."
+    ],
+    "arrows": {
+     "walls": 0.4120879120879121,
+     "windows": 0.5,
+     "air": 0.2417582417582418
+    },
+    "house": "House view: heat-loss arrows. Walls 7.5, windows 9.1, air leaks 4.4 MMBtu/yr."
+   },
+   "r13/triple/leaky": {
+    "result": {
+     "loss": {
+      "walls": 7.5,
+      "windows": 4.6,
+      "air": 17.5,
+      "total": 29.6
+     },
+     "cost": 15000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 29.6 MMBtu/yr (target 30). Cost $15,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 7.5 MMBtu/yr",
+     "Windows: 4.6 MMBtu/yr",
+     "Air leaks: 17.5 MMBtu/yr",
+     "Total: 29.6 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $15,000 more, saves 19.7 MMBtu/yr: $761 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 8.8 MMBtu/yr (walls 2.8).",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 8.8 MMBtu/yr (walls 2.8).",
+     "Right: one step up on air leaks saves the most: 8.8 MMBtu/yr (walls 2.8).",
+     "Not quite: one step up on air leaks saves the most: 8.8 MMBtu/yr (walls 2.8)."
+    ],
+    "arrows": {
+     "walls": 0.4120879120879121,
+     "windows": 0.25274725274725274,
+     "air": 0.9615384615384616
+    },
+    "house": "House view: heat-loss arrows. Walls 7.5, windows 4.6, air leaks 17.5 MMBtu/yr."
+   },
+   "r13/triple/sealed": {
+    "result": {
+     "loss": {
+      "walls": 7.5,
+      "windows": 4.6,
+      "air": 8.7,
+      "total": 20.8
+     },
+     "cost": 16500,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 20.8 MMBtu/yr (target 30). Cost $16,500 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 7.5 MMBtu/yr",
+     "Windows: 4.6 MMBtu/yr",
+     "Air leaks: 8.7 MMBtu/yr",
+     "Total: 20.8 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $16,500 more, saves 28.5 MMBtu/yr: $579 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 4.3 MMBtu/yr (walls 2.8).",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 4.3 MMBtu/yr (walls 2.8).",
+     "Right: one step up on air leaks saves the most: 4.3 MMBtu/yr (walls 2.8).",
+     "Not quite: one step up on air leaks saves the most: 4.3 MMBtu/yr (walls 2.8)."
+    ],
+    "arrows": {
+     "walls": 0.4120879120879121,
+     "windows": 0.25274725274725274,
+     "air": 0.478021978021978
+    },
+    "house": "House view: heat-loss arrows. Walls 7.5, windows 4.6, air leaks 8.7 MMBtu/yr."
+   },
+   "r13/triple/tight": {
+    "result": {
+     "loss": {
+      "walls": 7.5,
+      "windows": 4.6,
+      "air": 4.4,
+      "total": 16.5
+     },
+     "cost": 19000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 16.5 MMBtu/yr (target 30). Cost $19,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 7.5 MMBtu/yr",
+     "Windows: 4.6 MMBtu/yr",
+     "Air leaks: 4.4 MMBtu/yr",
+     "Total: 16.5 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $19,000 more, saves 32.8 MMBtu/yr: $579 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 2.8 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on walls saves the most: 2.8 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on walls saves the most: 2.8 MMBtu/yr.",
+     "Not quite: one step up on walls saves the most: 2.8 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.4120879120879121,
+     "windows": 0.25274725274725274,
+     "air": 0.2417582417582418
+    },
+    "house": "House view: heat-loss arrows. Walls 7.5, windows 4.6, air leaks 4.4 MMBtu/yr."
+   },
+   "r21/single/leaky": {
+    "result": {
+     "loss": {
+      "walls": 4.7,
+      "windows": 18.2,
+      "air": 17.5,
+      "total": 40.4
+     },
+     "cost": 7000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 40.4 MMBtu/yr (target 30). Cost $7,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 4.7 MMBtu/yr",
+     "Windows: 18.2 MMBtu/yr",
+     "Air leaks: 17.5 MMBtu/yr",
+     "Total: 40.4 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $7,000 more, saves 8.9 MMBtu/yr: $787 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 9.1 MMBtu/yr (air leaks 8.8).",
+     "Right: one step up on windows saves the most: 9.1 MMBtu/yr (air leaks 8.8).",
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (air leaks 8.8).",
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (air leaks 8.8)."
+    ],
+    "arrows": {
+     "walls": 0.25824175824175827,
+     "windows": 1,
+     "air": 0.9615384615384616
+    },
+    "house": "House view: heat-loss arrows. Walls 4.7, windows 18.2, air leaks 17.5 MMBtu/yr."
+   },
+   "r21/single/sealed": {
+    "result": {
+     "loss": {
+      "walls": 4.7,
+      "windows": 18.2,
+      "air": 8.7,
+      "total": 31.6
+     },
+     "cost": 8500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 31.6 MMBtu/yr (target 30). Cost $8,500 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 4.7 MMBtu/yr",
+     "Windows: 18.2 MMBtu/yr",
+     "Air leaks: 8.7 MMBtu/yr",
+     "Total: 31.6 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $8,500 more, saves 17.7 MMBtu/yr: $480 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 9.1 MMBtu/yr (air leaks 4.3).",
+     "Right: one step up on windows saves the most: 9.1 MMBtu/yr (air leaks 4.3).",
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (air leaks 4.3).",
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr (air leaks 4.3)."
+    ],
+    "arrows": {
+     "walls": 0.25824175824175827,
+     "windows": 1,
+     "air": 0.478021978021978
+    },
+    "house": "House view: heat-loss arrows. Walls 4.7, windows 18.2, air leaks 8.7 MMBtu/yr."
+   },
+   "r21/single/tight": {
+    "result": {
+     "loss": {
+      "walls": 4.7,
+      "windows": 18.2,
+      "air": 4.4,
+      "total": 27.3
+     },
+     "cost": 11000,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 27.3 MMBtu/yr (target 30). Cost $11,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 4.7 MMBtu/yr",
+     "Windows: 18.2 MMBtu/yr",
+     "Air leaks: 4.4 MMBtu/yr",
+     "Total: 27.3 MMBtu/yr"
+    ],
+    "stars": "2 of 3 stars: within 25% of par. Can you match par?",
+    "change": "R-21 walls: $11,000 more, saves 22.0 MMBtu/yr: $500 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Atlanta loses the most heat through windows (18.2 of 49.3 MMBtu/yr). Your biggest remaining heat loss is windows (18.2 MMBtu/yr). The cheapest winning design here is R-7 (existing) walls, double pane windows and tight, 0.25 ACH air sealing, for $10,000.",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 9.1 MMBtu/yr.",
+     "Right: one step up on windows saves the most: 9.1 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 9.1 MMBtu/yr.",
+     "Not quite: one step up on windows saves the most: 9.1 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.25824175824175827,
+     "windows": 1,
+     "air": 0.2417582417582418
+    },
+    "house": "House view: heat-loss arrows. Walls 4.7, windows 18.2, air leaks 4.4 MMBtu/yr."
+   },
+   "r21/double/leaky": {
+    "result": {
+     "loss": {
+      "walls": 4.7,
+      "windows": 9.1,
+      "air": 17.5,
+      "total": 31.3
+     },
+     "cost": 13000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 31.3 MMBtu/yr (target 30). Cost $13,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 4.7 MMBtu/yr",
+     "Windows: 9.1 MMBtu/yr",
+     "Air leaks: 17.5 MMBtu/yr",
+     "Total: 31.3 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $13,000 more, saves 18.0 MMBtu/yr: $722 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on air leaks saves the most: 8.8 MMBtu/yr (windows 4.5).",
+     "Not quite: one step up on air leaks saves the most: 8.8 MMBtu/yr (windows 4.5).",
+     "Right: one step up on air leaks saves the most: 8.8 MMBtu/yr (windows 4.5).",
+     "Not quite: one step up on air leaks saves the most: 8.8 MMBtu/yr (windows 4.5)."
+    ],
+    "arrows": {
+     "walls": 0.25824175824175827,
+     "windows": 0.5,
+     "air": 0.9615384615384616
+    },
+    "house": "House view: heat-loss arrows. Walls 4.7, windows 9.1, air leaks 17.5 MMBtu/yr."
+   },
+   "r21/double/sealed": {
+    "result": {
+     "loss": {
+      "walls": 4.7,
+      "windows": 9.1,
+      "air": 8.7,
+      "total": 22.5
+     },
+     "cost": 14500,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 22.5 MMBtu/yr (target 30). Cost $14,500 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 4.7 MMBtu/yr",
+     "Windows: 9.1 MMBtu/yr",
+     "Air leaks: 8.7 MMBtu/yr",
+     "Total: 22.5 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $14,500 more, saves 26.8 MMBtu/yr: $541 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 4.5 MMBtu/yr (air leaks 4.3).",
+     "Right: one step up on windows saves the most: 4.5 MMBtu/yr (air leaks 4.3).",
+     "Not quite: one step up on windows saves the most: 4.5 MMBtu/yr (air leaks 4.3).",
+     "Not quite: one step up on windows saves the most: 4.5 MMBtu/yr (air leaks 4.3)."
+    ],
+    "arrows": {
+     "walls": 0.25824175824175827,
+     "windows": 0.5,
+     "air": 0.478021978021978
+    },
+    "house": "House view: heat-loss arrows. Walls 4.7, windows 9.1, air leaks 8.7 MMBtu/yr."
+   },
+   "r21/double/tight": {
+    "result": {
+     "loss": {
+      "walls": 4.7,
+      "windows": 9.1,
+      "air": 4.4,
+      "total": 18.2
+     },
+     "cost": 17000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 18.2 MMBtu/yr (target 30). Cost $17,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 4.7 MMBtu/yr",
+     "Windows: 9.1 MMBtu/yr",
+     "Air leaks: 4.4 MMBtu/yr",
+     "Total: 18.2 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $17,000 more, saves 31.1 MMBtu/yr: $547 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 4.5 MMBtu/yr.",
+     "Right: one step up on windows saves the most: 4.5 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 4.5 MMBtu/yr.",
+     "Not quite: one step up on windows saves the most: 4.5 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.25824175824175827,
+     "windows": 0.5,
+     "air": 0.2417582417582418
+    },
+    "house": "House view: heat-loss arrows. Walls 4.7, windows 9.1, air leaks 4.4 MMBtu/yr."
+   },
+   "r21/triple/leaky": {
+    "result": {
+     "loss": {
+      "walls": 4.7,
+      "windows": 4.6,
+      "air": 17.5,
+      "total": 26.8
+     },
+     "cost": 18000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 26.8 MMBtu/yr (target 30). Cost $18,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 4.7 MMBtu/yr",
+     "Windows: 4.6 MMBtu/yr",
+     "Air leaks: 17.5 MMBtu/yr",
+     "Total: 26.8 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $18,000 more, saves 22.5 MMBtu/yr: $800 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on air leaks saves the most: 8.8 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 8.8 MMBtu/yr.",
+     "Right: one step up on air leaks saves the most: 8.8 MMBtu/yr.",
+     "Not quite: one step up on air leaks saves the most: 8.8 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.25824175824175827,
+     "windows": 0.25274725274725274,
+     "air": 0.9615384615384616
+    },
+    "house": "House view: heat-loss arrows. Walls 4.7, windows 4.6, air leaks 17.5 MMBtu/yr."
+   },
+   "r21/triple/sealed": {
+    "result": {
+     "loss": {
+      "walls": 4.7,
+      "windows": 4.6,
+      "air": 8.7,
+      "total": 18
+     },
+     "cost": 19500,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 18.0 MMBtu/yr (target 30). Cost $19,500 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 4.7 MMBtu/yr",
+     "Windows: 4.6 MMBtu/yr",
+     "Air leaks: 8.7 MMBtu/yr",
+     "Total: 18.0 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $19,500 more, saves 31.3 MMBtu/yr: $623 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on air leaks saves the most: 4.3 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 4.3 MMBtu/yr.",
+     "Right: one step up on air leaks saves the most: 4.3 MMBtu/yr.",
+     "Not quite: one step up on air leaks saves the most: 4.3 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.25824175824175827,
+     "windows": 0.25274725274725274,
+     "air": 0.478021978021978
+    },
+    "house": "House view: heat-loss arrows. Walls 4.7, windows 4.6, air leaks 8.7 MMBtu/yr."
+   },
+   "r21/triple/tight": {
+    "result": {
+     "loss": {
+      "walls": 4.7,
+      "windows": 4.6,
+      "air": 4.4,
+      "total": 13.7
+     },
+     "cost": 22000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 13.7 MMBtu/yr (target 30). Cost $22,000 of $14,000 budget.",
+    "breakdown": [
+     "Walls: 4.7 MMBtu/yr",
+     "Windows: 4.6 MMBtu/yr",
+     "Air leaks: 4.4 MMBtu/yr",
+     "Total: 13.7 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $22,000 more, saves 35.6 MMBtu/yr: $618 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Every path is at its best option.",
+     "Every path is at its best option.",
+     "Every path is at its best option.",
+     "Every path is at its best option."
+    ],
+    "arrows": {
+     "walls": 0.25824175824175827,
+     "windows": 0.25274725274725274,
+     "air": 0.2417582417582418
+    },
+    "house": "House view: heat-loss arrows. Walls 4.7, windows 4.6, air leaks 4.4 MMBtu/yr."
+   }
+  }
+ },
+ "seattle": {
+  "level": {
+   "id": "seattle",
+   "name": "Seattle",
+   "station": "USW00024233",
+   "hdd": 4375.8,
+   "budget": 10000,
+   "target": 55
+  },
+  "par": "Par for this level: $7,500",
+  "fewest": 2,
+  "predictions": [
+   "Not quite: the fewest that can win in Seattle is 2 upgrades.",
+   "Right: 2 upgrades is the fewest that can win in Seattle.",
+   "Not quite: the fewest that can win in Seattle is 2 upgrades."
+  ],
+  "designs": {
+   "r7/single/leaky": {
+    "result": {
+     "loss": {
+      "walls": 23.5,
+      "windows": 31.5,
+      "air": 30.2,
+      "total": 85.2
+     },
+     "cost": 0,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 85.2 MMBtu/yr (target 55). Cost $0 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 23.5 MMBtu/yr",
+     "Windows: 31.5 MMBtu/yr",
+     "Air leaks: 30.2 MMBtu/yr",
+     "Total: 85.2 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-7 (existing) walls: no change in heating load.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (walls 10.6, air leaks 15.1).",
+     "Right: one step up on windows saves the most: 15.7 MMBtu/yr (walls 10.6, air leaks 15.1).",
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (walls 10.6, air leaks 15.1).",
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (walls 10.6, air leaks 15.1)."
+    ],
+    "arrows": {
+     "walls": 0.746031746031746,
+     "windows": 1,
+     "air": 0.9587301587301587
+    },
+    "house": "House view: heat-loss arrows. Walls 23.5, windows 31.5, air leaks 30.2 MMBtu/yr."
+   },
+   "r7/single/sealed": {
+    "result": {
+     "loss": {
+      "walls": 23.5,
+      "windows": 31.5,
+      "air": 15.1,
+      "total": 70.1
+     },
+     "cost": 1500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 70.1 MMBtu/yr (target 55). Cost $1,500 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 23.5 MMBtu/yr",
+     "Windows: 31.5 MMBtu/yr",
+     "Air leaks: 15.1 MMBtu/yr",
+     "Total: 70.1 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Sealed, 0.5 ACH air sealing: $1,500 more, saves 15.1 MMBtu/yr: $99 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (walls 10.6, air leaks 7.5).",
+     "Right: one step up on windows saves the most: 15.7 MMBtu/yr (walls 10.6, air leaks 7.5).",
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (walls 10.6, air leaks 7.5).",
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (walls 10.6, air leaks 7.5)."
+    ],
+    "arrows": {
+     "walls": 0.746031746031746,
+     "windows": 1,
+     "air": 0.4793650793650793
+    },
+    "house": "House view: heat-loss arrows. Walls 23.5, windows 31.5, air leaks 15.1 MMBtu/yr."
+   },
+   "r7/single/tight": {
+    "result": {
+     "loss": {
+      "walls": 23.5,
+      "windows": 31.5,
+      "air": 7.6,
+      "total": 62.6
+     },
+     "cost": 4000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 62.6 MMBtu/yr (target 55). Cost $4,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 23.5 MMBtu/yr",
+     "Windows: 31.5 MMBtu/yr",
+     "Air leaks: 7.6 MMBtu/yr",
+     "Total: 62.6 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Tight, 0.25 ACH air sealing: $4,000 more, saves 22.6 MMBtu/yr: $177 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (walls 10.6).",
+     "Right: one step up on windows saves the most: 15.7 MMBtu/yr (walls 10.6).",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 15.7 MMBtu/yr (walls 10.6).",
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (walls 10.6)."
+    ],
+    "arrows": {
+     "walls": 0.746031746031746,
+     "windows": 1,
+     "air": 0.24126984126984125
+    },
+    "house": "House view: heat-loss arrows. Walls 23.5, windows 31.5, air leaks 7.6 MMBtu/yr."
+   },
+   "r7/double/leaky": {
+    "result": {
+     "loss": {
+      "walls": 23.5,
+      "windows": 15.8,
+      "air": 30.2,
+      "total": 69.5
+     },
+     "cost": 6000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 69.5 MMBtu/yr (target 55). Cost $6,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 23.5 MMBtu/yr",
+     "Windows: 15.8 MMBtu/yr",
+     "Air leaks: 30.2 MMBtu/yr",
+     "Total: 69.5 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Double pane windows: $6,000 more, saves 15.7 MMBtu/yr: $382 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 15.1 MMBtu/yr (walls 10.6, windows 7.9).",
+     "Not quite: one step up on air leaks saves the most: 15.1 MMBtu/yr (walls 10.6, windows 7.9).",
+     "Right: one step up on air leaks saves the most: 15.1 MMBtu/yr (walls 10.6, windows 7.9).",
+     "Not quite: one step up on air leaks saves the most: 15.1 MMBtu/yr (walls 10.6, windows 7.9)."
+    ],
+    "arrows": {
+     "walls": 0.746031746031746,
+     "windows": 0.5015873015873016,
+     "air": 0.9587301587301587
+    },
+    "house": "House view: heat-loss arrows. Walls 23.5, windows 15.8, air leaks 30.2 MMBtu/yr."
+   },
+   "r7/double/sealed": {
+    "result": {
+     "loss": {
+      "walls": 23.5,
+      "windows": 15.8,
+      "air": 15.1,
+      "total": 54.4
+     },
+     "cost": 7500,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 54.4 MMBtu/yr (target 55). Cost $7,500 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 23.5 MMBtu/yr",
+     "Windows: 15.8 MMBtu/yr",
+     "Air leaks: 15.1 MMBtu/yr",
+     "Total: 54.4 MMBtu/yr"
+    ],
+    "stars": "3 of 3 stars: you matched par.",
+    "change": "Double pane windows: $7,500 more, saves 30.8 MMBtu/yr: $244 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Seattle loses the most heat through windows (31.5 of 85.2 MMBtu/yr). Your biggest remaining heat loss is walls (23.5 MMBtu/yr). The cheapest winning design here is R-7 (existing) walls, double pane windows and sealed, 0.5 ACH air sealing, for $7,500. You found it.",
+    "next": [
+     "Right: one step up on walls saves the most: 10.6 MMBtu/yr (windows 7.9, air leaks 7.5).",
+     "Not quite: one step up on walls saves the most: 10.6 MMBtu/yr (windows 7.9, air leaks 7.5).",
+     "Not quite: one step up on walls saves the most: 10.6 MMBtu/yr (windows 7.9, air leaks 7.5).",
+     "Not quite: one step up on walls saves the most: 10.6 MMBtu/yr (windows 7.9, air leaks 7.5)."
+    ],
+    "arrows": {
+     "walls": 0.746031746031746,
+     "windows": 0.5015873015873016,
+     "air": 0.4793650793650793
+    },
+    "house": "House view: heat-loss arrows. Walls 23.5, windows 15.8, air leaks 15.1 MMBtu/yr."
+   },
+   "r7/double/tight": {
+    "result": {
+     "loss": {
+      "walls": 23.5,
+      "windows": 15.8,
+      "air": 7.6,
+      "total": 46.9
+     },
+     "cost": 10000,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 46.9 MMBtu/yr (target 55). Cost $10,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 23.5 MMBtu/yr",
+     "Windows: 15.8 MMBtu/yr",
+     "Air leaks: 7.6 MMBtu/yr",
+     "Total: 46.9 MMBtu/yr"
+    ],
+    "stars": "1 of 3 stars: par is $7,500. Can you win for less?",
+    "change": "Double pane windows: $10,000 more, saves 38.3 MMBtu/yr: $261 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Seattle loses the most heat through windows (31.5 of 85.2 MMBtu/yr). Your biggest remaining heat loss is walls (23.5 MMBtu/yr). The cheapest winning design here is R-7 (existing) walls, double pane windows and sealed, 0.5 ACH air sealing, for $7,500.",
+    "next": [
+     "Right: one step up on walls saves the most: 10.6 MMBtu/yr (windows 7.9).",
+     "Not quite: one step up on walls saves the most: 10.6 MMBtu/yr (windows 7.9).",
+     "Not quite: air leaks are already at their best option. One step up on walls saves the most: 10.6 MMBtu/yr (windows 7.9).",
+     "Not quite: one step up on walls saves the most: 10.6 MMBtu/yr (windows 7.9)."
+    ],
+    "arrows": {
+     "walls": 0.746031746031746,
+     "windows": 0.5015873015873016,
+     "air": 0.24126984126984125
+    },
+    "house": "House view: heat-loss arrows. Walls 23.5, windows 15.8, air leaks 7.6 MMBtu/yr."
+   },
+   "r7/triple/leaky": {
+    "result": {
+     "loss": {
+      "walls": 23.5,
+      "windows": 7.9,
+      "air": 30.2,
+      "total": 61.6
+     },
+     "cost": 11000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 61.6 MMBtu/yr (target 55). Cost $11,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 23.5 MMBtu/yr",
+     "Windows: 7.9 MMBtu/yr",
+     "Air leaks: 30.2 MMBtu/yr",
+     "Total: 61.6 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Triple pane windows: $11,000 more, saves 23.6 MMBtu/yr: $466 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 15.1 MMBtu/yr (walls 10.6).",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 15.1 MMBtu/yr (walls 10.6).",
+     "Right: one step up on air leaks saves the most: 15.1 MMBtu/yr (walls 10.6).",
+     "Not quite: one step up on air leaks saves the most: 15.1 MMBtu/yr (walls 10.6)."
+    ],
+    "arrows": {
+     "walls": 0.746031746031746,
+     "windows": 0.2507936507936508,
+     "air": 0.9587301587301587
+    },
+    "house": "House view: heat-loss arrows. Walls 23.5, windows 7.9, air leaks 30.2 MMBtu/yr."
+   },
+   "r7/triple/sealed": {
+    "result": {
+     "loss": {
+      "walls": 23.5,
+      "windows": 7.9,
+      "air": 15.1,
+      "total": 46.5
+     },
+     "cost": 12500,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 46.5 MMBtu/yr (target 55). Cost $12,500 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 23.5 MMBtu/yr",
+     "Windows: 7.9 MMBtu/yr",
+     "Air leaks: 15.1 MMBtu/yr",
+     "Total: 46.5 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Triple pane windows: $12,500 more, saves 38.7 MMBtu/yr: $323 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 10.6 MMBtu/yr (air leaks 7.5).",
+     "Not quite: windows are already at their best option. One step up on walls saves the most: 10.6 MMBtu/yr (air leaks 7.5).",
+     "Not quite: one step up on walls saves the most: 10.6 MMBtu/yr (air leaks 7.5).",
+     "Not quite: one step up on walls saves the most: 10.6 MMBtu/yr (air leaks 7.5)."
+    ],
+    "arrows": {
+     "walls": 0.746031746031746,
+     "windows": 0.2507936507936508,
+     "air": 0.4793650793650793
+    },
+    "house": "House view: heat-loss arrows. Walls 23.5, windows 7.9, air leaks 15.1 MMBtu/yr."
+   },
+   "r7/triple/tight": {
+    "result": {
+     "loss": {
+      "walls": 23.5,
+      "windows": 7.9,
+      "air": 7.6,
+      "total": 39
+     },
+     "cost": 15000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 39.0 MMBtu/yr (target 55). Cost $15,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 23.5 MMBtu/yr",
+     "Windows: 7.9 MMBtu/yr",
+     "Air leaks: 7.6 MMBtu/yr",
+     "Total: 39.0 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Triple pane windows: $15,000 more, saves 46.2 MMBtu/yr: $325 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 10.6 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on walls saves the most: 10.6 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on walls saves the most: 10.6 MMBtu/yr.",
+     "Not quite: one step up on walls saves the most: 10.6 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.746031746031746,
+     "windows": 0.2507936507936508,
+     "air": 0.24126984126984125
+    },
+    "house": "House view: heat-loss arrows. Walls 23.5, windows 7.9, air leaks 7.6 MMBtu/yr."
+   },
+   "r13/single/leaky": {
+    "result": {
+     "loss": {
+      "walls": 12.9,
+      "windows": 31.5,
+      "air": 30.2,
+      "total": 74.6
+     },
+     "cost": 4000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 74.6 MMBtu/yr (target 55). Cost $4,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 12.9 MMBtu/yr",
+     "Windows: 31.5 MMBtu/yr",
+     "Air leaks: 30.2 MMBtu/yr",
+     "Total: 74.6 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $4,000 more, saves 10.6 MMBtu/yr: $377 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (walls 4.8, air leaks 15.1).",
+     "Right: one step up on windows saves the most: 15.7 MMBtu/yr (walls 4.8, air leaks 15.1).",
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (walls 4.8, air leaks 15.1).",
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (walls 4.8, air leaks 15.1)."
+    ],
+    "arrows": {
+     "walls": 0.4095238095238095,
+     "windows": 1,
+     "air": 0.9587301587301587
+    },
+    "house": "House view: heat-loss arrows. Walls 12.9, windows 31.5, air leaks 30.2 MMBtu/yr."
+   },
+   "r13/single/sealed": {
+    "result": {
+     "loss": {
+      "walls": 12.9,
+      "windows": 31.5,
+      "air": 15.1,
+      "total": 59.5
+     },
+     "cost": 5500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 59.5 MMBtu/yr (target 55). Cost $5,500 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 12.9 MMBtu/yr",
+     "Windows: 31.5 MMBtu/yr",
+     "Air leaks: 15.1 MMBtu/yr",
+     "Total: 59.5 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $5,500 more, saves 25.7 MMBtu/yr: $214 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (walls 4.8, air leaks 7.5).",
+     "Right: one step up on windows saves the most: 15.7 MMBtu/yr (walls 4.8, air leaks 7.5).",
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (walls 4.8, air leaks 7.5).",
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (walls 4.8, air leaks 7.5)."
+    ],
+    "arrows": {
+     "walls": 0.4095238095238095,
+     "windows": 1,
+     "air": 0.4793650793650793
+    },
+    "house": "House view: heat-loss arrows. Walls 12.9, windows 31.5, air leaks 15.1 MMBtu/yr."
+   },
+   "r13/single/tight": {
+    "result": {
+     "loss": {
+      "walls": 12.9,
+      "windows": 31.5,
+      "air": 7.6,
+      "total": 52
+     },
+     "cost": 8000,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 52.0 MMBtu/yr (target 55). Cost $8,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 12.9 MMBtu/yr",
+     "Windows: 31.5 MMBtu/yr",
+     "Air leaks: 7.6 MMBtu/yr",
+     "Total: 52.0 MMBtu/yr"
+    ],
+    "stars": "2 of 3 stars: within 25% of par. Can you match par?",
+    "change": "R-13 walls: $8,000 more, saves 33.2 MMBtu/yr: $241 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Seattle loses the most heat through windows (31.5 of 85.2 MMBtu/yr). Your biggest remaining heat loss is windows (31.5 MMBtu/yr). The cheapest winning design here is R-7 (existing) walls, double pane windows and sealed, 0.5 ACH air sealing, for $7,500.",
+    "next": [
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (walls 4.8).",
+     "Right: one step up on windows saves the most: 15.7 MMBtu/yr (walls 4.8).",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 15.7 MMBtu/yr (walls 4.8).",
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (walls 4.8)."
+    ],
+    "arrows": {
+     "walls": 0.4095238095238095,
+     "windows": 1,
+     "air": 0.24126984126984125
+    },
+    "house": "House view: heat-loss arrows. Walls 12.9, windows 31.5, air leaks 7.6 MMBtu/yr."
+   },
+   "r13/double/leaky": {
+    "result": {
+     "loss": {
+      "walls": 12.9,
+      "windows": 15.8,
+      "air": 30.2,
+      "total": 58.9
+     },
+     "cost": 10000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 58.9 MMBtu/yr (target 55). Cost $10,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 12.9 MMBtu/yr",
+     "Windows: 15.8 MMBtu/yr",
+     "Air leaks: 30.2 MMBtu/yr",
+     "Total: 58.9 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $10,000 more, saves 26.3 MMBtu/yr: $380 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 15.1 MMBtu/yr (walls 4.8, windows 7.9).",
+     "Not quite: one step up on air leaks saves the most: 15.1 MMBtu/yr (walls 4.8, windows 7.9).",
+     "Right: one step up on air leaks saves the most: 15.1 MMBtu/yr (walls 4.8, windows 7.9).",
+     "Not quite: one step up on air leaks saves the most: 15.1 MMBtu/yr (walls 4.8, windows 7.9)."
+    ],
+    "arrows": {
+     "walls": 0.4095238095238095,
+     "windows": 0.5015873015873016,
+     "air": 0.9587301587301587
+    },
+    "house": "House view: heat-loss arrows. Walls 12.9, windows 15.8, air leaks 30.2 MMBtu/yr."
+   },
+   "r13/double/sealed": {
+    "result": {
+     "loss": {
+      "walls": 12.9,
+      "windows": 15.8,
+      "air": 15.1,
+      "total": 43.8
+     },
+     "cost": 11500,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 43.8 MMBtu/yr (target 55). Cost $11,500 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 12.9 MMBtu/yr",
+     "Windows: 15.8 MMBtu/yr",
+     "Air leaks: 15.1 MMBtu/yr",
+     "Total: 43.8 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $11,500 more, saves 41.4 MMBtu/yr: $278 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 7.9 MMBtu/yr (walls 4.8, air leaks 7.5).",
+     "Right: one step up on windows saves the most: 7.9 MMBtu/yr (walls 4.8, air leaks 7.5).",
+     "Not quite: one step up on windows saves the most: 7.9 MMBtu/yr (walls 4.8, air leaks 7.5).",
+     "Not quite: one step up on windows saves the most: 7.9 MMBtu/yr (walls 4.8, air leaks 7.5)."
+    ],
+    "arrows": {
+     "walls": 0.4095238095238095,
+     "windows": 0.5015873015873016,
+     "air": 0.4793650793650793
+    },
+    "house": "House view: heat-loss arrows. Walls 12.9, windows 15.8, air leaks 15.1 MMBtu/yr."
+   },
+   "r13/double/tight": {
+    "result": {
+     "loss": {
+      "walls": 12.9,
+      "windows": 15.8,
+      "air": 7.6,
+      "total": 36.3
+     },
+     "cost": 14000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 36.3 MMBtu/yr (target 55). Cost $14,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 12.9 MMBtu/yr",
+     "Windows: 15.8 MMBtu/yr",
+     "Air leaks: 7.6 MMBtu/yr",
+     "Total: 36.3 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $14,000 more, saves 48.9 MMBtu/yr: $286 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 7.9 MMBtu/yr (walls 4.8).",
+     "Right: one step up on windows saves the most: 7.9 MMBtu/yr (walls 4.8).",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 7.9 MMBtu/yr (walls 4.8).",
+     "Not quite: one step up on windows saves the most: 7.9 MMBtu/yr (walls 4.8)."
+    ],
+    "arrows": {
+     "walls": 0.4095238095238095,
+     "windows": 0.5015873015873016,
+     "air": 0.24126984126984125
+    },
+    "house": "House view: heat-loss arrows. Walls 12.9, windows 15.8, air leaks 7.6 MMBtu/yr."
+   },
+   "r13/triple/leaky": {
+    "result": {
+     "loss": {
+      "walls": 12.9,
+      "windows": 7.9,
+      "air": 30.2,
+      "total": 51
+     },
+     "cost": 15000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 51.0 MMBtu/yr (target 55). Cost $15,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 12.9 MMBtu/yr",
+     "Windows: 7.9 MMBtu/yr",
+     "Air leaks: 30.2 MMBtu/yr",
+     "Total: 51.0 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $15,000 more, saves 34.2 MMBtu/yr: $439 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 15.1 MMBtu/yr (walls 4.8).",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 15.1 MMBtu/yr (walls 4.8).",
+     "Right: one step up on air leaks saves the most: 15.1 MMBtu/yr (walls 4.8).",
+     "Not quite: one step up on air leaks saves the most: 15.1 MMBtu/yr (walls 4.8)."
+    ],
+    "arrows": {
+     "walls": 0.4095238095238095,
+     "windows": 0.2507936507936508,
+     "air": 0.9587301587301587
+    },
+    "house": "House view: heat-loss arrows. Walls 12.9, windows 7.9, air leaks 30.2 MMBtu/yr."
+   },
+   "r13/triple/sealed": {
+    "result": {
+     "loss": {
+      "walls": 12.9,
+      "windows": 7.9,
+      "air": 15.1,
+      "total": 35.9
+     },
+     "cost": 16500,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 35.9 MMBtu/yr (target 55). Cost $16,500 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 12.9 MMBtu/yr",
+     "Windows: 7.9 MMBtu/yr",
+     "Air leaks: 15.1 MMBtu/yr",
+     "Total: 35.9 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $16,500 more, saves 49.3 MMBtu/yr: $335 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 7.5 MMBtu/yr (walls 4.8).",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 7.5 MMBtu/yr (walls 4.8).",
+     "Right: one step up on air leaks saves the most: 7.5 MMBtu/yr (walls 4.8).",
+     "Not quite: one step up on air leaks saves the most: 7.5 MMBtu/yr (walls 4.8)."
+    ],
+    "arrows": {
+     "walls": 0.4095238095238095,
+     "windows": 0.2507936507936508,
+     "air": 0.4793650793650793
+    },
+    "house": "House view: heat-loss arrows. Walls 12.9, windows 7.9, air leaks 15.1 MMBtu/yr."
+   },
+   "r13/triple/tight": {
+    "result": {
+     "loss": {
+      "walls": 12.9,
+      "windows": 7.9,
+      "air": 7.6,
+      "total": 28.4
+     },
+     "cost": 19000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 28.4 MMBtu/yr (target 55). Cost $19,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 12.9 MMBtu/yr",
+     "Windows: 7.9 MMBtu/yr",
+     "Air leaks: 7.6 MMBtu/yr",
+     "Total: 28.4 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $19,000 more, saves 56.8 MMBtu/yr: $335 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 4.8 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on walls saves the most: 4.8 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on walls saves the most: 4.8 MMBtu/yr.",
+     "Not quite: one step up on walls saves the most: 4.8 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.4095238095238095,
+     "windows": 0.2507936507936508,
+     "air": 0.24126984126984125
+    },
+    "house": "House view: heat-loss arrows. Walls 12.9, windows 7.9, air leaks 7.6 MMBtu/yr."
+   },
+   "r21/single/leaky": {
+    "result": {
+     "loss": {
+      "walls": 8.1,
+      "windows": 31.5,
+      "air": 30.2,
+      "total": 69.8
+     },
+     "cost": 7000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 69.8 MMBtu/yr (target 55). Cost $7,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 8.1 MMBtu/yr",
+     "Windows: 31.5 MMBtu/yr",
+     "Air leaks: 30.2 MMBtu/yr",
+     "Total: 69.8 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $7,000 more, saves 15.4 MMBtu/yr: $455 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 15.7 MMBtu/yr (air leaks 15.1).",
+     "Right: one step up on windows saves the most: 15.7 MMBtu/yr (air leaks 15.1).",
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (air leaks 15.1).",
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (air leaks 15.1)."
+    ],
+    "arrows": {
+     "walls": 0.2571428571428571,
+     "windows": 1,
+     "air": 0.9587301587301587
+    },
+    "house": "House view: heat-loss arrows. Walls 8.1, windows 31.5, air leaks 30.2 MMBtu/yr."
+   },
+   "r21/single/sealed": {
+    "result": {
+     "loss": {
+      "walls": 8.1,
+      "windows": 31.5,
+      "air": 15.1,
+      "total": 54.7
+     },
+     "cost": 8500,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 54.7 MMBtu/yr (target 55). Cost $8,500 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 8.1 MMBtu/yr",
+     "Windows: 31.5 MMBtu/yr",
+     "Air leaks: 15.1 MMBtu/yr",
+     "Total: 54.7 MMBtu/yr"
+    ],
+    "stars": "2 of 3 stars: within 25% of par. Can you match par?",
+    "change": "R-21 walls: $8,500 more, saves 30.5 MMBtu/yr: $279 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Seattle loses the most heat through windows (31.5 of 85.2 MMBtu/yr). Your biggest remaining heat loss is windows (31.5 MMBtu/yr). The cheapest winning design here is R-7 (existing) walls, double pane windows and sealed, 0.5 ACH air sealing, for $7,500.",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 15.7 MMBtu/yr (air leaks 7.5).",
+     "Right: one step up on windows saves the most: 15.7 MMBtu/yr (air leaks 7.5).",
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (air leaks 7.5).",
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr (air leaks 7.5)."
+    ],
+    "arrows": {
+     "walls": 0.2571428571428571,
+     "windows": 1,
+     "air": 0.4793650793650793
+    },
+    "house": "House view: heat-loss arrows. Walls 8.1, windows 31.5, air leaks 15.1 MMBtu/yr."
+   },
+   "r21/single/tight": {
+    "result": {
+     "loss": {
+      "walls": 8.1,
+      "windows": 31.5,
+      "air": 7.6,
+      "total": 47.2
+     },
+     "cost": 11000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 47.2 MMBtu/yr (target 55). Cost $11,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 8.1 MMBtu/yr",
+     "Windows: 31.5 MMBtu/yr",
+     "Air leaks: 7.6 MMBtu/yr",
+     "Total: 47.2 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $11,000 more, saves 38.0 MMBtu/yr: $289 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 15.7 MMBtu/yr.",
+     "Right: one step up on windows saves the most: 15.7 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 15.7 MMBtu/yr.",
+     "Not quite: one step up on windows saves the most: 15.7 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.2571428571428571,
+     "windows": 1,
+     "air": 0.24126984126984125
+    },
+    "house": "House view: heat-loss arrows. Walls 8.1, windows 31.5, air leaks 7.6 MMBtu/yr."
+   },
+   "r21/double/leaky": {
+    "result": {
+     "loss": {
+      "walls": 8.1,
+      "windows": 15.8,
+      "air": 30.2,
+      "total": 54.1
+     },
+     "cost": 13000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 54.1 MMBtu/yr (target 55). Cost $13,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 8.1 MMBtu/yr",
+     "Windows: 15.8 MMBtu/yr",
+     "Air leaks: 30.2 MMBtu/yr",
+     "Total: 54.1 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $13,000 more, saves 31.1 MMBtu/yr: $418 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on air leaks saves the most: 15.1 MMBtu/yr (windows 7.9).",
+     "Not quite: one step up on air leaks saves the most: 15.1 MMBtu/yr (windows 7.9).",
+     "Right: one step up on air leaks saves the most: 15.1 MMBtu/yr (windows 7.9).",
+     "Not quite: one step up on air leaks saves the most: 15.1 MMBtu/yr (windows 7.9)."
+    ],
+    "arrows": {
+     "walls": 0.2571428571428571,
+     "windows": 0.5015873015873016,
+     "air": 0.9587301587301587
+    },
+    "house": "House view: heat-loss arrows. Walls 8.1, windows 15.8, air leaks 30.2 MMBtu/yr."
+   },
+   "r21/double/sealed": {
+    "result": {
+     "loss": {
+      "walls": 8.1,
+      "windows": 15.8,
+      "air": 15.1,
+      "total": 39
+     },
+     "cost": 14500,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 39.0 MMBtu/yr (target 55). Cost $14,500 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 8.1 MMBtu/yr",
+     "Windows: 15.8 MMBtu/yr",
+     "Air leaks: 15.1 MMBtu/yr",
+     "Total: 39.0 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $14,500 more, saves 46.2 MMBtu/yr: $314 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 7.9 MMBtu/yr (air leaks 7.5).",
+     "Right: one step up on windows saves the most: 7.9 MMBtu/yr (air leaks 7.5).",
+     "Not quite: one step up on windows saves the most: 7.9 MMBtu/yr (air leaks 7.5).",
+     "Not quite: one step up on windows saves the most: 7.9 MMBtu/yr (air leaks 7.5)."
+    ],
+    "arrows": {
+     "walls": 0.2571428571428571,
+     "windows": 0.5015873015873016,
+     "air": 0.4793650793650793
+    },
+    "house": "House view: heat-loss arrows. Walls 8.1, windows 15.8, air leaks 15.1 MMBtu/yr."
+   },
+   "r21/double/tight": {
+    "result": {
+     "loss": {
+      "walls": 8.1,
+      "windows": 15.8,
+      "air": 7.6,
+      "total": 31.5
+     },
+     "cost": 17000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 31.5 MMBtu/yr (target 55). Cost $17,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 8.1 MMBtu/yr",
+     "Windows: 15.8 MMBtu/yr",
+     "Air leaks: 7.6 MMBtu/yr",
+     "Total: 31.5 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $17,000 more, saves 53.7 MMBtu/yr: $317 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 7.9 MMBtu/yr.",
+     "Right: one step up on windows saves the most: 7.9 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 7.9 MMBtu/yr.",
+     "Not quite: one step up on windows saves the most: 7.9 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.2571428571428571,
+     "windows": 0.5015873015873016,
+     "air": 0.24126984126984125
+    },
+    "house": "House view: heat-loss arrows. Walls 8.1, windows 15.8, air leaks 7.6 MMBtu/yr."
+   },
+   "r21/triple/leaky": {
+    "result": {
+     "loss": {
+      "walls": 8.1,
+      "windows": 7.9,
+      "air": 30.2,
+      "total": 46.2
+     },
+     "cost": 18000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 46.2 MMBtu/yr (target 55). Cost $18,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 8.1 MMBtu/yr",
+     "Windows: 7.9 MMBtu/yr",
+     "Air leaks: 30.2 MMBtu/yr",
+     "Total: 46.2 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $18,000 more, saves 39.0 MMBtu/yr: $462 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on air leaks saves the most: 15.1 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 15.1 MMBtu/yr.",
+     "Right: one step up on air leaks saves the most: 15.1 MMBtu/yr.",
+     "Not quite: one step up on air leaks saves the most: 15.1 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.2571428571428571,
+     "windows": 0.2507936507936508,
+     "air": 0.9587301587301587
+    },
+    "house": "House view: heat-loss arrows. Walls 8.1, windows 7.9, air leaks 30.2 MMBtu/yr."
+   },
+   "r21/triple/sealed": {
+    "result": {
+     "loss": {
+      "walls": 8.1,
+      "windows": 7.9,
+      "air": 15.1,
+      "total": 31.1
+     },
+     "cost": 19500,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 31.1 MMBtu/yr (target 55). Cost $19,500 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 8.1 MMBtu/yr",
+     "Windows: 7.9 MMBtu/yr",
+     "Air leaks: 15.1 MMBtu/yr",
+     "Total: 31.1 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $19,500 more, saves 54.1 MMBtu/yr: $360 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on air leaks saves the most: 7.5 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 7.5 MMBtu/yr.",
+     "Right: one step up on air leaks saves the most: 7.5 MMBtu/yr.",
+     "Not quite: one step up on air leaks saves the most: 7.5 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.2571428571428571,
+     "windows": 0.2507936507936508,
+     "air": 0.4793650793650793
+    },
+    "house": "House view: heat-loss arrows. Walls 8.1, windows 7.9, air leaks 15.1 MMBtu/yr."
+   },
+   "r21/triple/tight": {
+    "result": {
+     "loss": {
+      "walls": 8.1,
+      "windows": 7.9,
+      "air": 7.6,
+      "total": 23.6
+     },
+     "cost": 22000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 23.6 MMBtu/yr (target 55). Cost $22,000 of $10,000 budget.",
+    "breakdown": [
+     "Walls: 8.1 MMBtu/yr",
+     "Windows: 7.9 MMBtu/yr",
+     "Air leaks: 7.6 MMBtu/yr",
+     "Total: 23.6 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $22,000 more, saves 61.6 MMBtu/yr: $357 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Every path is at its best option.",
+     "Every path is at its best option.",
+     "Every path is at its best option.",
+     "Every path is at its best option."
+    ],
+    "arrows": {
+     "walls": 0.2571428571428571,
+     "windows": 0.2507936507936508,
+     "air": 0.24126984126984125
+    },
+    "house": "House view: heat-loss arrows. Walls 8.1, windows 7.9, air leaks 7.6 MMBtu/yr."
+   }
+  }
+ },
+ "denver": {
+  "level": {
+   "id": "denver",
+   "name": "Denver",
+   "station": "USW00003017",
+   "hdd": 5862,
+   "budget": 15000,
+   "target": 60
+  },
+  "par": "Par for this level: $11,500",
+  "fewest": 2,
+  "predictions": [
+   "Not quite: the fewest that can win in Denver is 2 upgrades.",
+   "Right: 2 upgrades is the fewest that can win in Denver.",
+   "Not quite: the fewest that can win in Denver is 2 upgrades."
+  ],
+  "designs": {
+   "r7/single/leaky": {
+    "result": {
+     "loss": {
+      "walls": 31.5,
+      "windows": 42.2,
+      "air": 40.5,
+      "total": 114.2
+     },
+     "cost": 0,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 114.2 MMBtu/yr (target 60). Cost $0 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 31.5 MMBtu/yr",
+     "Windows: 42.2 MMBtu/yr",
+     "Air leaks: 40.5 MMBtu/yr",
+     "Total: 114.2 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-7 (existing) walls: no change in heating load.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2, air leaks 20.2).",
+     "Right: one step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2, air leaks 20.2).",
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2, air leaks 20.2).",
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2, air leaks 20.2)."
+    ],
+    "arrows": {
+     "walls": 0.7464454976303317,
+     "windows": 1,
+     "air": 0.9597156398104265
+    },
+    "house": "House view: heat-loss arrows. Walls 31.5, windows 42.2, air leaks 40.5 MMBtu/yr."
+   },
+   "r7/single/sealed": {
+    "result": {
+     "loss": {
+      "walls": 31.5,
+      "windows": 42.2,
+      "air": 20.3,
+      "total": 94
+     },
+     "cost": 1500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 94.0 MMBtu/yr (target 60). Cost $1,500 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 31.5 MMBtu/yr",
+     "Windows: 42.2 MMBtu/yr",
+     "Air leaks: 20.3 MMBtu/yr",
+     "Total: 94.0 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Sealed, 0.5 ACH air sealing: $1,500 more, saves 20.2 MMBtu/yr: $74 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2, air leaks 10.2).",
+     "Right: one step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2, air leaks 10.2).",
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2, air leaks 10.2).",
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2, air leaks 10.2)."
+    ],
+    "arrows": {
+     "walls": 0.7464454976303317,
+     "windows": 1,
+     "air": 0.481042654028436
+    },
+    "house": "House view: heat-loss arrows. Walls 31.5, windows 42.2, air leaks 20.3 MMBtu/yr."
+   },
+   "r7/single/tight": {
+    "result": {
+     "loss": {
+      "walls": 31.5,
+      "windows": 42.2,
+      "air": 10.1,
+      "total": 83.8
+     },
+     "cost": 4000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 83.8 MMBtu/yr (target 60). Cost $4,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 31.5 MMBtu/yr",
+     "Windows: 42.2 MMBtu/yr",
+     "Air leaks: 10.1 MMBtu/yr",
+     "Total: 83.8 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Tight, 0.25 ACH air sealing: $4,000 more, saves 30.4 MMBtu/yr: $132 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2).",
+     "Right: one step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2).",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2).",
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 14.2)."
+    ],
+    "arrows": {
+     "walls": 0.7464454976303317,
+     "windows": 1,
+     "air": 0.23933649289099523
+    },
+    "house": "House view: heat-loss arrows. Walls 31.5, windows 42.2, air leaks 10.1 MMBtu/yr."
+   },
+   "r7/double/leaky": {
+    "result": {
+     "loss": {
+      "walls": 31.5,
+      "windows": 21.1,
+      "air": 40.5,
+      "total": 93.1
+     },
+     "cost": 6000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 93.1 MMBtu/yr (target 60). Cost $6,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 31.5 MMBtu/yr",
+     "Windows: 21.1 MMBtu/yr",
+     "Air leaks: 40.5 MMBtu/yr",
+     "Total: 93.1 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Double pane windows: $6,000 more, saves 21.1 MMBtu/yr: $284 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 20.2 MMBtu/yr (walls 14.2, windows 10.5).",
+     "Not quite: one step up on air leaks saves the most: 20.2 MMBtu/yr (walls 14.2, windows 10.5).",
+     "Right: one step up on air leaks saves the most: 20.2 MMBtu/yr (walls 14.2, windows 10.5).",
+     "Not quite: one step up on air leaks saves the most: 20.2 MMBtu/yr (walls 14.2, windows 10.5)."
+    ],
+    "arrows": {
+     "walls": 0.7464454976303317,
+     "windows": 0.5,
+     "air": 0.9597156398104265
+    },
+    "house": "House view: heat-loss arrows. Walls 31.5, windows 21.1, air leaks 40.5 MMBtu/yr."
+   },
+   "r7/double/sealed": {
+    "result": {
+     "loss": {
+      "walls": 31.5,
+      "windows": 21.1,
+      "air": 20.3,
+      "total": 72.9
+     },
+     "cost": 7500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 72.9 MMBtu/yr (target 60). Cost $7,500 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 31.5 MMBtu/yr",
+     "Windows: 21.1 MMBtu/yr",
+     "Air leaks: 20.3 MMBtu/yr",
+     "Total: 72.9 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Double pane windows: $7,500 more, saves 41.3 MMBtu/yr: $182 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 14.2 MMBtu/yr (windows 10.5, air leaks 10.2).",
+     "Not quite: one step up on walls saves the most: 14.2 MMBtu/yr (windows 10.5, air leaks 10.2).",
+     "Not quite: one step up on walls saves the most: 14.2 MMBtu/yr (windows 10.5, air leaks 10.2).",
+     "Not quite: one step up on walls saves the most: 14.2 MMBtu/yr (windows 10.5, air leaks 10.2)."
+    ],
+    "arrows": {
+     "walls": 0.7464454976303317,
+     "windows": 0.5,
+     "air": 0.481042654028436
+    },
+    "house": "House view: heat-loss arrows. Walls 31.5, windows 21.1, air leaks 20.3 MMBtu/yr."
+   },
+   "r7/double/tight": {
+    "result": {
+     "loss": {
+      "walls": 31.5,
+      "windows": 21.1,
+      "air": 10.1,
+      "total": 62.7
+     },
+     "cost": 10000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 62.7 MMBtu/yr (target 60). Cost $10,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 31.5 MMBtu/yr",
+     "Windows: 21.1 MMBtu/yr",
+     "Air leaks: 10.1 MMBtu/yr",
+     "Total: 62.7 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Double pane windows: $10,000 more, saves 51.5 MMBtu/yr: $194 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 14.2 MMBtu/yr (windows 10.5).",
+     "Not quite: one step up on walls saves the most: 14.2 MMBtu/yr (windows 10.5).",
+     "Not quite: air leaks are already at their best option. One step up on walls saves the most: 14.2 MMBtu/yr (windows 10.5).",
+     "Not quite: one step up on walls saves the most: 14.2 MMBtu/yr (windows 10.5)."
+    ],
+    "arrows": {
+     "walls": 0.7464454976303317,
+     "windows": 0.5,
+     "air": 0.23933649289099523
+    },
+    "house": "House view: heat-loss arrows. Walls 31.5, windows 21.1, air leaks 10.1 MMBtu/yr."
+   },
+   "r7/triple/leaky": {
+    "result": {
+     "loss": {
+      "walls": 31.5,
+      "windows": 10.6,
+      "air": 40.5,
+      "total": 82.6
+     },
+     "cost": 11000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 82.6 MMBtu/yr (target 60). Cost $11,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 31.5 MMBtu/yr",
+     "Windows: 10.6 MMBtu/yr",
+     "Air leaks: 40.5 MMBtu/yr",
+     "Total: 82.6 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Triple pane windows: $11,000 more, saves 31.6 MMBtu/yr: $348 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 20.2 MMBtu/yr (walls 14.2).",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 20.2 MMBtu/yr (walls 14.2).",
+     "Right: one step up on air leaks saves the most: 20.2 MMBtu/yr (walls 14.2).",
+     "Not quite: one step up on air leaks saves the most: 20.2 MMBtu/yr (walls 14.2)."
+    ],
+    "arrows": {
+     "walls": 0.7464454976303317,
+     "windows": 0.25118483412322273,
+     "air": 0.9597156398104265
+    },
+    "house": "House view: heat-loss arrows. Walls 31.5, windows 10.6, air leaks 40.5 MMBtu/yr."
+   },
+   "r7/triple/sealed": {
+    "result": {
+     "loss": {
+      "walls": 31.5,
+      "windows": 10.6,
+      "air": 20.3,
+      "total": 62.4
+     },
+     "cost": 12500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 62.4 MMBtu/yr (target 60). Cost $12,500 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 31.5 MMBtu/yr",
+     "Windows: 10.6 MMBtu/yr",
+     "Air leaks: 20.3 MMBtu/yr",
+     "Total: 62.4 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Triple pane windows: $12,500 more, saves 51.8 MMBtu/yr: $241 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 14.2 MMBtu/yr (air leaks 10.2).",
+     "Not quite: windows are already at their best option. One step up on walls saves the most: 14.2 MMBtu/yr (air leaks 10.2).",
+     "Not quite: one step up on walls saves the most: 14.2 MMBtu/yr (air leaks 10.2).",
+     "Not quite: one step up on walls saves the most: 14.2 MMBtu/yr (air leaks 10.2)."
+    ],
+    "arrows": {
+     "walls": 0.7464454976303317,
+     "windows": 0.25118483412322273,
+     "air": 0.481042654028436
+    },
+    "house": "House view: heat-loss arrows. Walls 31.5, windows 10.6, air leaks 20.3 MMBtu/yr."
+   },
+   "r7/triple/tight": {
+    "result": {
+     "loss": {
+      "walls": 31.5,
+      "windows": 10.6,
+      "air": 10.1,
+      "total": 52.2
+     },
+     "cost": 15000,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 52.2 MMBtu/yr (target 60). Cost $15,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 31.5 MMBtu/yr",
+     "Windows: 10.6 MMBtu/yr",
+     "Air leaks: 10.1 MMBtu/yr",
+     "Total: 52.2 MMBtu/yr"
+    ],
+    "stars": "1 of 3 stars: par is $11,500. Can you win for less?",
+    "change": "Triple pane windows: $15,000 more, saves 62.0 MMBtu/yr: $242 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Denver loses the most heat through windows (42.2 of 114.2 MMBtu/yr). Your biggest remaining heat loss is walls (31.5 MMBtu/yr). The cheapest winning design here is R-13 walls, double pane windows and sealed, 0.5 ACH air sealing, for $11,500.",
+    "next": [
+     "Right: one step up on walls saves the most: 14.2 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on walls saves the most: 14.2 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on walls saves the most: 14.2 MMBtu/yr.",
+     "Not quite: one step up on walls saves the most: 14.2 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.7464454976303317,
+     "windows": 0.25118483412322273,
+     "air": 0.23933649289099523
+    },
+    "house": "House view: heat-loss arrows. Walls 31.5, windows 10.6, air leaks 10.1 MMBtu/yr."
+   },
+   "r13/single/leaky": {
+    "result": {
+     "loss": {
+      "walls": 17.3,
+      "windows": 42.2,
+      "air": 40.5,
+      "total": 100
+     },
+     "cost": 4000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 100.0 MMBtu/yr (target 60). Cost $4,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 17.3 MMBtu/yr",
+     "Windows: 42.2 MMBtu/yr",
+     "Air leaks: 40.5 MMBtu/yr",
+     "Total: 100.0 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $4,000 more, saves 14.2 MMBtu/yr: $282 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 6.5, air leaks 20.2).",
+     "Right: one step up on windows saves the most: 21.1 MMBtu/yr (walls 6.5, air leaks 20.2).",
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 6.5, air leaks 20.2).",
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 6.5, air leaks 20.2)."
+    ],
+    "arrows": {
+     "walls": 0.4099526066350711,
+     "windows": 1,
+     "air": 0.9597156398104265
+    },
+    "house": "House view: heat-loss arrows. Walls 17.3, windows 42.2, air leaks 40.5 MMBtu/yr."
+   },
+   "r13/single/sealed": {
+    "result": {
+     "loss": {
+      "walls": 17.3,
+      "windows": 42.2,
+      "air": 20.3,
+      "total": 79.8
+     },
+     "cost": 5500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 79.8 MMBtu/yr (target 60). Cost $5,500 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 17.3 MMBtu/yr",
+     "Windows: 42.2 MMBtu/yr",
+     "Air leaks: 20.3 MMBtu/yr",
+     "Total: 79.8 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $5,500 more, saves 34.4 MMBtu/yr: $160 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 6.5, air leaks 10.2).",
+     "Right: one step up on windows saves the most: 21.1 MMBtu/yr (walls 6.5, air leaks 10.2).",
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 6.5, air leaks 10.2).",
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 6.5, air leaks 10.2)."
+    ],
+    "arrows": {
+     "walls": 0.4099526066350711,
+     "windows": 1,
+     "air": 0.481042654028436
+    },
+    "house": "House view: heat-loss arrows. Walls 17.3, windows 42.2, air leaks 20.3 MMBtu/yr."
+   },
+   "r13/single/tight": {
+    "result": {
+     "loss": {
+      "walls": 17.3,
+      "windows": 42.2,
+      "air": 10.1,
+      "total": 69.6
+     },
+     "cost": 8000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 69.6 MMBtu/yr (target 60). Cost $8,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 17.3 MMBtu/yr",
+     "Windows: 42.2 MMBtu/yr",
+     "Air leaks: 10.1 MMBtu/yr",
+     "Total: 69.6 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $8,000 more, saves 44.6 MMBtu/yr: $179 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 6.5).",
+     "Right: one step up on windows saves the most: 21.1 MMBtu/yr (walls 6.5).",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 21.1 MMBtu/yr (walls 6.5).",
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (walls 6.5)."
+    ],
+    "arrows": {
+     "walls": 0.4099526066350711,
+     "windows": 1,
+     "air": 0.23933649289099523
+    },
+    "house": "House view: heat-loss arrows. Walls 17.3, windows 42.2, air leaks 10.1 MMBtu/yr."
+   },
+   "r13/double/leaky": {
+    "result": {
+     "loss": {
+      "walls": 17.3,
+      "windows": 21.1,
+      "air": 40.5,
+      "total": 78.9
+     },
+     "cost": 10000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 78.9 MMBtu/yr (target 60). Cost $10,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 17.3 MMBtu/yr",
+     "Windows: 21.1 MMBtu/yr",
+     "Air leaks: 40.5 MMBtu/yr",
+     "Total: 78.9 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $10,000 more, saves 35.3 MMBtu/yr: $283 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 20.2 MMBtu/yr (walls 6.5, windows 10.5).",
+     "Not quite: one step up on air leaks saves the most: 20.2 MMBtu/yr (walls 6.5, windows 10.5).",
+     "Right: one step up on air leaks saves the most: 20.2 MMBtu/yr (walls 6.5, windows 10.5).",
+     "Not quite: one step up on air leaks saves the most: 20.2 MMBtu/yr (walls 6.5, windows 10.5)."
+    ],
+    "arrows": {
+     "walls": 0.4099526066350711,
+     "windows": 0.5,
+     "air": 0.9597156398104265
+    },
+    "house": "House view: heat-loss arrows. Walls 17.3, windows 21.1, air leaks 40.5 MMBtu/yr."
+   },
+   "r13/double/sealed": {
+    "result": {
+     "loss": {
+      "walls": 17.3,
+      "windows": 21.1,
+      "air": 20.3,
+      "total": 58.7
+     },
+     "cost": 11500,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 58.7 MMBtu/yr (target 60). Cost $11,500 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 17.3 MMBtu/yr",
+     "Windows: 21.1 MMBtu/yr",
+     "Air leaks: 20.3 MMBtu/yr",
+     "Total: 58.7 MMBtu/yr"
+    ],
+    "stars": "3 of 3 stars: you matched par.",
+    "change": "R-13 walls: $11,500 more, saves 55.5 MMBtu/yr: $207 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Denver loses the most heat through windows (42.2 of 114.2 MMBtu/yr). Your biggest remaining heat loss is windows (21.1 MMBtu/yr). The cheapest winning design here is R-13 walls, double pane windows and sealed, 0.5 ACH air sealing, for $11,500. You found it.",
+    "next": [
+     "Not quite: one step up on windows saves the most: 10.5 MMBtu/yr (walls 6.5, air leaks 10.2).",
+     "Right: one step up on windows saves the most: 10.5 MMBtu/yr (walls 6.5, air leaks 10.2).",
+     "Not quite: one step up on windows saves the most: 10.5 MMBtu/yr (walls 6.5, air leaks 10.2).",
+     "Not quite: one step up on windows saves the most: 10.5 MMBtu/yr (walls 6.5, air leaks 10.2)."
+    ],
+    "arrows": {
+     "walls": 0.4099526066350711,
+     "windows": 0.5,
+     "air": 0.481042654028436
+    },
+    "house": "House view: heat-loss arrows. Walls 17.3, windows 21.1, air leaks 20.3 MMBtu/yr."
+   },
+   "r13/double/tight": {
+    "result": {
+     "loss": {
+      "walls": 17.3,
+      "windows": 21.1,
+      "air": 10.1,
+      "total": 48.5
+     },
+     "cost": 14000,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 48.5 MMBtu/yr (target 60). Cost $14,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 17.3 MMBtu/yr",
+     "Windows: 21.1 MMBtu/yr",
+     "Air leaks: 10.1 MMBtu/yr",
+     "Total: 48.5 MMBtu/yr"
+    ],
+    "stars": "2 of 3 stars: within 25% of par. Can you match par?",
+    "change": "R-13 walls: $14,000 more, saves 65.7 MMBtu/yr: $213 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Denver loses the most heat through windows (42.2 of 114.2 MMBtu/yr). Your biggest remaining heat loss is windows (21.1 MMBtu/yr). The cheapest winning design here is R-13 walls, double pane windows and sealed, 0.5 ACH air sealing, for $11,500.",
+    "next": [
+     "Not quite: one step up on windows saves the most: 10.5 MMBtu/yr (walls 6.5).",
+     "Right: one step up on windows saves the most: 10.5 MMBtu/yr (walls 6.5).",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 10.5 MMBtu/yr (walls 6.5).",
+     "Not quite: one step up on windows saves the most: 10.5 MMBtu/yr (walls 6.5)."
+    ],
+    "arrows": {
+     "walls": 0.4099526066350711,
+     "windows": 0.5,
+     "air": 0.23933649289099523
+    },
+    "house": "House view: heat-loss arrows. Walls 17.3, windows 21.1, air leaks 10.1 MMBtu/yr."
+   },
+   "r13/triple/leaky": {
+    "result": {
+     "loss": {
+      "walls": 17.3,
+      "windows": 10.6,
+      "air": 40.5,
+      "total": 68.4
+     },
+     "cost": 15000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 68.4 MMBtu/yr (target 60). Cost $15,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 17.3 MMBtu/yr",
+     "Windows: 10.6 MMBtu/yr",
+     "Air leaks: 40.5 MMBtu/yr",
+     "Total: 68.4 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $15,000 more, saves 45.8 MMBtu/yr: $328 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 20.2 MMBtu/yr (walls 6.5).",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 20.2 MMBtu/yr (walls 6.5).",
+     "Right: one step up on air leaks saves the most: 20.2 MMBtu/yr (walls 6.5).",
+     "Not quite: one step up on air leaks saves the most: 20.2 MMBtu/yr (walls 6.5)."
+    ],
+    "arrows": {
+     "walls": 0.4099526066350711,
+     "windows": 0.25118483412322273,
+     "air": 0.9597156398104265
+    },
+    "house": "House view: heat-loss arrows. Walls 17.3, windows 10.6, air leaks 40.5 MMBtu/yr."
+   },
+   "r13/triple/sealed": {
+    "result": {
+     "loss": {
+      "walls": 17.3,
+      "windows": 10.6,
+      "air": 20.3,
+      "total": 48.2
+     },
+     "cost": 16500,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 48.2 MMBtu/yr (target 60). Cost $16,500 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 17.3 MMBtu/yr",
+     "Windows: 10.6 MMBtu/yr",
+     "Air leaks: 20.3 MMBtu/yr",
+     "Total: 48.2 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $16,500 more, saves 66.0 MMBtu/yr: $250 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 10.2 MMBtu/yr (walls 6.5).",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 10.2 MMBtu/yr (walls 6.5).",
+     "Right: one step up on air leaks saves the most: 10.2 MMBtu/yr (walls 6.5).",
+     "Not quite: one step up on air leaks saves the most: 10.2 MMBtu/yr (walls 6.5)."
+    ],
+    "arrows": {
+     "walls": 0.4099526066350711,
+     "windows": 0.25118483412322273,
+     "air": 0.481042654028436
+    },
+    "house": "House view: heat-loss arrows. Walls 17.3, windows 10.6, air leaks 20.3 MMBtu/yr."
+   },
+   "r13/triple/tight": {
+    "result": {
+     "loss": {
+      "walls": 17.3,
+      "windows": 10.6,
+      "air": 10.1,
+      "total": 38
+     },
+     "cost": 19000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 38.0 MMBtu/yr (target 60). Cost $19,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 17.3 MMBtu/yr",
+     "Windows: 10.6 MMBtu/yr",
+     "Air leaks: 10.1 MMBtu/yr",
+     "Total: 38.0 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $19,000 more, saves 76.2 MMBtu/yr: $249 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 6.5 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on walls saves the most: 6.5 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on walls saves the most: 6.5 MMBtu/yr.",
+     "Not quite: one step up on walls saves the most: 6.5 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.4099526066350711,
+     "windows": 0.25118483412322273,
+     "air": 0.23933649289099523
+    },
+    "house": "House view: heat-loss arrows. Walls 17.3, windows 10.6, air leaks 10.1 MMBtu/yr."
+   },
+   "r21/single/leaky": {
+    "result": {
+     "loss": {
+      "walls": 10.8,
+      "windows": 42.2,
+      "air": 40.5,
+      "total": 93.5
+     },
+     "cost": 7000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 93.5 MMBtu/yr (target 60). Cost $7,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 10.8 MMBtu/yr",
+     "Windows: 42.2 MMBtu/yr",
+     "Air leaks: 40.5 MMBtu/yr",
+     "Total: 93.5 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $7,000 more, saves 20.7 MMBtu/yr: $338 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 21.1 MMBtu/yr (air leaks 20.2).",
+     "Right: one step up on windows saves the most: 21.1 MMBtu/yr (air leaks 20.2).",
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (air leaks 20.2).",
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (air leaks 20.2)."
+    ],
+    "arrows": {
+     "walls": 0.2559241706161137,
+     "windows": 1,
+     "air": 0.9597156398104265
+    },
+    "house": "House view: heat-loss arrows. Walls 10.8, windows 42.2, air leaks 40.5 MMBtu/yr."
+   },
+   "r21/single/sealed": {
+    "result": {
+     "loss": {
+      "walls": 10.8,
+      "windows": 42.2,
+      "air": 20.3,
+      "total": 73.3
+     },
+     "cost": 8500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 73.3 MMBtu/yr (target 60). Cost $8,500 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 10.8 MMBtu/yr",
+     "Windows: 42.2 MMBtu/yr",
+     "Air leaks: 20.3 MMBtu/yr",
+     "Total: 73.3 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $8,500 more, saves 40.9 MMBtu/yr: $208 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 21.1 MMBtu/yr (air leaks 10.2).",
+     "Right: one step up on windows saves the most: 21.1 MMBtu/yr (air leaks 10.2).",
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (air leaks 10.2).",
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr (air leaks 10.2)."
+    ],
+    "arrows": {
+     "walls": 0.2559241706161137,
+     "windows": 1,
+     "air": 0.481042654028436
+    },
+    "house": "House view: heat-loss arrows. Walls 10.8, windows 42.2, air leaks 20.3 MMBtu/yr."
+   },
+   "r21/single/tight": {
+    "result": {
+     "loss": {
+      "walls": 10.8,
+      "windows": 42.2,
+      "air": 10.1,
+      "total": 63.1
+     },
+     "cost": 11000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 63.1 MMBtu/yr (target 60). Cost $11,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 10.8 MMBtu/yr",
+     "Windows: 42.2 MMBtu/yr",
+     "Air leaks: 10.1 MMBtu/yr",
+     "Total: 63.1 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $11,000 more, saves 51.1 MMBtu/yr: $215 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 21.1 MMBtu/yr.",
+     "Right: one step up on windows saves the most: 21.1 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 21.1 MMBtu/yr.",
+     "Not quite: one step up on windows saves the most: 21.1 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.2559241706161137,
+     "windows": 1,
+     "air": 0.23933649289099523
+    },
+    "house": "House view: heat-loss arrows. Walls 10.8, windows 42.2, air leaks 10.1 MMBtu/yr."
+   },
+   "r21/double/leaky": {
+    "result": {
+     "loss": {
+      "walls": 10.8,
+      "windows": 21.1,
+      "air": 40.5,
+      "total": 72.4
+     },
+     "cost": 13000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 72.4 MMBtu/yr (target 60). Cost $13,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 10.8 MMBtu/yr",
+     "Windows: 21.1 MMBtu/yr",
+     "Air leaks: 40.5 MMBtu/yr",
+     "Total: 72.4 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $13,000 more, saves 41.8 MMBtu/yr: $311 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on air leaks saves the most: 20.2 MMBtu/yr (windows 10.5).",
+     "Not quite: one step up on air leaks saves the most: 20.2 MMBtu/yr (windows 10.5).",
+     "Right: one step up on air leaks saves the most: 20.2 MMBtu/yr (windows 10.5).",
+     "Not quite: one step up on air leaks saves the most: 20.2 MMBtu/yr (windows 10.5)."
+    ],
+    "arrows": {
+     "walls": 0.2559241706161137,
+     "windows": 0.5,
+     "air": 0.9597156398104265
+    },
+    "house": "House view: heat-loss arrows. Walls 10.8, windows 21.1, air leaks 40.5 MMBtu/yr."
+   },
+   "r21/double/sealed": {
+    "result": {
+     "loss": {
+      "walls": 10.8,
+      "windows": 21.1,
+      "air": 20.3,
+      "total": 52.2
+     },
+     "cost": 14500,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 52.2 MMBtu/yr (target 60). Cost $14,500 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 10.8 MMBtu/yr",
+     "Windows: 21.1 MMBtu/yr",
+     "Air leaks: 20.3 MMBtu/yr",
+     "Total: 52.2 MMBtu/yr"
+    ],
+    "stars": "1 of 3 stars: par is $11,500. Can you win for less?",
+    "change": "R-21 walls: $14,500 more, saves 62.0 MMBtu/yr: $234 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Denver loses the most heat through windows (42.2 of 114.2 MMBtu/yr). Your biggest remaining heat loss is windows (21.1 MMBtu/yr). The cheapest winning design here is R-13 walls, double pane windows and sealed, 0.5 ACH air sealing, for $11,500.",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 10.5 MMBtu/yr (air leaks 10.2).",
+     "Right: one step up on windows saves the most: 10.5 MMBtu/yr (air leaks 10.2).",
+     "Not quite: one step up on windows saves the most: 10.5 MMBtu/yr (air leaks 10.2).",
+     "Not quite: one step up on windows saves the most: 10.5 MMBtu/yr (air leaks 10.2)."
+    ],
+    "arrows": {
+     "walls": 0.2559241706161137,
+     "windows": 0.5,
+     "air": 0.481042654028436
+    },
+    "house": "House view: heat-loss arrows. Walls 10.8, windows 21.1, air leaks 20.3 MMBtu/yr."
+   },
+   "r21/double/tight": {
+    "result": {
+     "loss": {
+      "walls": 10.8,
+      "windows": 21.1,
+      "air": 10.1,
+      "total": 42
+     },
+     "cost": 17000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 42.0 MMBtu/yr (target 60). Cost $17,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 10.8 MMBtu/yr",
+     "Windows: 21.1 MMBtu/yr",
+     "Air leaks: 10.1 MMBtu/yr",
+     "Total: 42.0 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $17,000 more, saves 72.2 MMBtu/yr: $235 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 10.5 MMBtu/yr.",
+     "Right: one step up on windows saves the most: 10.5 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 10.5 MMBtu/yr.",
+     "Not quite: one step up on windows saves the most: 10.5 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.2559241706161137,
+     "windows": 0.5,
+     "air": 0.23933649289099523
+    },
+    "house": "House view: heat-loss arrows. Walls 10.8, windows 21.1, air leaks 10.1 MMBtu/yr."
+   },
+   "r21/triple/leaky": {
+    "result": {
+     "loss": {
+      "walls": 10.8,
+      "windows": 10.6,
+      "air": 40.5,
+      "total": 61.9
+     },
+     "cost": 18000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 61.9 MMBtu/yr (target 60). Cost $18,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 10.8 MMBtu/yr",
+     "Windows: 10.6 MMBtu/yr",
+     "Air leaks: 40.5 MMBtu/yr",
+     "Total: 61.9 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $18,000 more, saves 52.3 MMBtu/yr: $344 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on air leaks saves the most: 20.2 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 20.2 MMBtu/yr.",
+     "Right: one step up on air leaks saves the most: 20.2 MMBtu/yr.",
+     "Not quite: one step up on air leaks saves the most: 20.2 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.2559241706161137,
+     "windows": 0.25118483412322273,
+     "air": 0.9597156398104265
+    },
+    "house": "House view: heat-loss arrows. Walls 10.8, windows 10.6, air leaks 40.5 MMBtu/yr."
+   },
+   "r21/triple/sealed": {
+    "result": {
+     "loss": {
+      "walls": 10.8,
+      "windows": 10.6,
+      "air": 20.3,
+      "total": 41.7
+     },
+     "cost": 19500,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 41.7 MMBtu/yr (target 60). Cost $19,500 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 10.8 MMBtu/yr",
+     "Windows: 10.6 MMBtu/yr",
+     "Air leaks: 20.3 MMBtu/yr",
+     "Total: 41.7 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $19,500 more, saves 72.5 MMBtu/yr: $269 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on air leaks saves the most: 10.2 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 10.2 MMBtu/yr.",
+     "Right: one step up on air leaks saves the most: 10.2 MMBtu/yr.",
+     "Not quite: one step up on air leaks saves the most: 10.2 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.2559241706161137,
+     "windows": 0.25118483412322273,
+     "air": 0.481042654028436
+    },
+    "house": "House view: heat-loss arrows. Walls 10.8, windows 10.6, air leaks 20.3 MMBtu/yr."
+   },
+   "r21/triple/tight": {
+    "result": {
+     "loss": {
+      "walls": 10.8,
+      "windows": 10.6,
+      "air": 10.1,
+      "total": 31.5
+     },
+     "cost": 22000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 31.5 MMBtu/yr (target 60). Cost $22,000 of $15,000 budget.",
+    "breakdown": [
+     "Walls: 10.8 MMBtu/yr",
+     "Windows: 10.6 MMBtu/yr",
+     "Air leaks: 10.1 MMBtu/yr",
+     "Total: 31.5 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $22,000 more, saves 82.7 MMBtu/yr: $266 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Every path is at its best option.",
+     "Every path is at its best option.",
+     "Every path is at its best option.",
+     "Every path is at its best option."
+    ],
+    "arrows": {
+     "walls": 0.2559241706161137,
+     "windows": 0.25118483412322273,
+     "air": 0.23933649289099523
+    },
+    "house": "House view: heat-loss arrows. Walls 10.8, windows 10.6, air leaks 10.1 MMBtu/yr."
+   }
+  }
+ },
+ "minneapolis": {
+  "level": {
+   "id": "minneapolis",
+   "name": "Minneapolis",
+   "station": "USW00014922",
+   "hdd": 7399,
+   "budget": 22000,
+   "target": 60
+  },
+  "par": "Par for this level: $17,000",
+  "fewest": 3,
+  "predictions": [
+   "Not quite: the fewest that can win in Minneapolis is 3 upgrades.",
+   "Not quite: the fewest that can win in Minneapolis is 3 upgrades.",
+   "Right: 3 upgrades is the fewest that can win in Minneapolis."
+  ],
+  "designs": {
+   "r7/single/leaky": {
+    "result": {
+     "loss": {
+      "walls": 39.8,
+      "windows": 53.3,
+      "air": 51.1,
+      "total": 144.2
+     },
+     "cost": 0,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 144.2 MMBtu/yr (target 60). Cost $0 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 39.8 MMBtu/yr",
+     "Windows: 53.3 MMBtu/yr",
+     "Air leaks: 51.1 MMBtu/yr",
+     "Total: 144.2 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-7 (existing) walls: no change in heating load.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (walls 17.9, air leaks 25.5).",
+     "Right: one step up on windows saves the most: 26.7 MMBtu/yr (walls 17.9, air leaks 25.5).",
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (walls 17.9, air leaks 25.5).",
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (walls 17.9, air leaks 25.5)."
+    ],
+    "arrows": {
+     "walls": 0.7467166979362101,
+     "windows": 1,
+     "air": 0.9587242026266417
+    },
+    "house": "House view: heat-loss arrows. Walls 39.8, windows 53.3, air leaks 51.1 MMBtu/yr."
+   },
+   "r7/single/sealed": {
+    "result": {
+     "loss": {
+      "walls": 39.8,
+      "windows": 53.3,
+      "air": 25.6,
+      "total": 118.7
+     },
+     "cost": 1500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 118.7 MMBtu/yr (target 60). Cost $1,500 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 39.8 MMBtu/yr",
+     "Windows: 53.3 MMBtu/yr",
+     "Air leaks: 25.6 MMBtu/yr",
+     "Total: 118.7 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Sealed, 0.5 ACH air sealing: $1,500 more, saves 25.5 MMBtu/yr: $59 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (walls 17.9, air leaks 12.8).",
+     "Right: one step up on windows saves the most: 26.7 MMBtu/yr (walls 17.9, air leaks 12.8).",
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (walls 17.9, air leaks 12.8).",
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (walls 17.9, air leaks 12.8)."
+    ],
+    "arrows": {
+     "walls": 0.7467166979362101,
+     "windows": 1,
+     "air": 0.48030018761726084
+    },
+    "house": "House view: heat-loss arrows. Walls 39.8, windows 53.3, air leaks 25.6 MMBtu/yr."
+   },
+   "r7/single/tight": {
+    "result": {
+     "loss": {
+      "walls": 39.8,
+      "windows": 53.3,
+      "air": 12.8,
+      "total": 105.9
+     },
+     "cost": 4000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 105.9 MMBtu/yr (target 60). Cost $4,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 39.8 MMBtu/yr",
+     "Windows: 53.3 MMBtu/yr",
+     "Air leaks: 12.8 MMBtu/yr",
+     "Total: 105.9 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Tight, 0.25 ACH air sealing: $4,000 more, saves 38.3 MMBtu/yr: $104 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (walls 17.9).",
+     "Right: one step up on windows saves the most: 26.7 MMBtu/yr (walls 17.9).",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 26.7 MMBtu/yr (walls 17.9).",
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (walls 17.9)."
+    ],
+    "arrows": {
+     "walls": 0.7467166979362101,
+     "windows": 1,
+     "air": 0.24015009380863042
+    },
+    "house": "House view: heat-loss arrows. Walls 39.8, windows 53.3, air leaks 12.8 MMBtu/yr."
+   },
+   "r7/double/leaky": {
+    "result": {
+     "loss": {
+      "walls": 39.8,
+      "windows": 26.6,
+      "air": 51.1,
+      "total": 117.5
+     },
+     "cost": 6000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 117.5 MMBtu/yr (target 60). Cost $6,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 39.8 MMBtu/yr",
+     "Windows: 26.6 MMBtu/yr",
+     "Air leaks: 51.1 MMBtu/yr",
+     "Total: 117.5 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Double pane windows: $6,000 more, saves 26.7 MMBtu/yr: $225 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 25.5 MMBtu/yr (walls 17.9, windows 13.3).",
+     "Not quite: one step up on air leaks saves the most: 25.5 MMBtu/yr (walls 17.9, windows 13.3).",
+     "Right: one step up on air leaks saves the most: 25.5 MMBtu/yr (walls 17.9, windows 13.3).",
+     "Not quite: one step up on air leaks saves the most: 25.5 MMBtu/yr (walls 17.9, windows 13.3)."
+    ],
+    "arrows": {
+     "walls": 0.7467166979362101,
+     "windows": 0.49906191369606007,
+     "air": 0.9587242026266417
+    },
+    "house": "House view: heat-loss arrows. Walls 39.8, windows 26.6, air leaks 51.1 MMBtu/yr."
+   },
+   "r7/double/sealed": {
+    "result": {
+     "loss": {
+      "walls": 39.8,
+      "windows": 26.6,
+      "air": 25.6,
+      "total": 92
+     },
+     "cost": 7500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 92.0 MMBtu/yr (target 60). Cost $7,500 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 39.8 MMBtu/yr",
+     "Windows: 26.6 MMBtu/yr",
+     "Air leaks: 25.6 MMBtu/yr",
+     "Total: 92.0 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Double pane windows: $7,500 more, saves 52.2 MMBtu/yr: $144 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 17.9 MMBtu/yr (windows 13.3, air leaks 12.8).",
+     "Not quite: one step up on walls saves the most: 17.9 MMBtu/yr (windows 13.3, air leaks 12.8).",
+     "Not quite: one step up on walls saves the most: 17.9 MMBtu/yr (windows 13.3, air leaks 12.8).",
+     "Not quite: one step up on walls saves the most: 17.9 MMBtu/yr (windows 13.3, air leaks 12.8)."
+    ],
+    "arrows": {
+     "walls": 0.7467166979362101,
+     "windows": 0.49906191369606007,
+     "air": 0.48030018761726084
+    },
+    "house": "House view: heat-loss arrows. Walls 39.8, windows 26.6, air leaks 25.6 MMBtu/yr."
+   },
+   "r7/double/tight": {
+    "result": {
+     "loss": {
+      "walls": 39.8,
+      "windows": 26.6,
+      "air": 12.8,
+      "total": 79.2
+     },
+     "cost": 10000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 79.2 MMBtu/yr (target 60). Cost $10,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 39.8 MMBtu/yr",
+     "Windows: 26.6 MMBtu/yr",
+     "Air leaks: 12.8 MMBtu/yr",
+     "Total: 79.2 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Double pane windows: $10,000 more, saves 65.0 MMBtu/yr: $154 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 17.9 MMBtu/yr (windows 13.3).",
+     "Not quite: one step up on walls saves the most: 17.9 MMBtu/yr (windows 13.3).",
+     "Not quite: air leaks are already at their best option. One step up on walls saves the most: 17.9 MMBtu/yr (windows 13.3).",
+     "Not quite: one step up on walls saves the most: 17.9 MMBtu/yr (windows 13.3)."
+    ],
+    "arrows": {
+     "walls": 0.7467166979362101,
+     "windows": 0.49906191369606007,
+     "air": 0.24015009380863042
+    },
+    "house": "House view: heat-loss arrows. Walls 39.8, windows 26.6, air leaks 12.8 MMBtu/yr."
+   },
+   "r7/triple/leaky": {
+    "result": {
+     "loss": {
+      "walls": 39.8,
+      "windows": 13.3,
+      "air": 51.1,
+      "total": 104.2
+     },
+     "cost": 11000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 104.2 MMBtu/yr (target 60). Cost $11,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 39.8 MMBtu/yr",
+     "Windows: 13.3 MMBtu/yr",
+     "Air leaks: 51.1 MMBtu/yr",
+     "Total: 104.2 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Triple pane windows: $11,000 more, saves 40.0 MMBtu/yr: $275 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 25.5 MMBtu/yr (walls 17.9).",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 25.5 MMBtu/yr (walls 17.9).",
+     "Right: one step up on air leaks saves the most: 25.5 MMBtu/yr (walls 17.9).",
+     "Not quite: one step up on air leaks saves the most: 25.5 MMBtu/yr (walls 17.9)."
+    ],
+    "arrows": {
+     "walls": 0.7467166979362101,
+     "windows": 0.24953095684803003,
+     "air": 0.9587242026266417
+    },
+    "house": "House view: heat-loss arrows. Walls 39.8, windows 13.3, air leaks 51.1 MMBtu/yr."
+   },
+   "r7/triple/sealed": {
+    "result": {
+     "loss": {
+      "walls": 39.8,
+      "windows": 13.3,
+      "air": 25.6,
+      "total": 78.7
+     },
+     "cost": 12500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 78.7 MMBtu/yr (target 60). Cost $12,500 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 39.8 MMBtu/yr",
+     "Windows: 13.3 MMBtu/yr",
+     "Air leaks: 25.6 MMBtu/yr",
+     "Total: 78.7 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Triple pane windows: $12,500 more, saves 65.5 MMBtu/yr: $191 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 17.9 MMBtu/yr (air leaks 12.8).",
+     "Not quite: windows are already at their best option. One step up on walls saves the most: 17.9 MMBtu/yr (air leaks 12.8).",
+     "Not quite: one step up on walls saves the most: 17.9 MMBtu/yr (air leaks 12.8).",
+     "Not quite: one step up on walls saves the most: 17.9 MMBtu/yr (air leaks 12.8)."
+    ],
+    "arrows": {
+     "walls": 0.7467166979362101,
+     "windows": 0.24953095684803003,
+     "air": 0.48030018761726084
+    },
+    "house": "House view: heat-loss arrows. Walls 39.8, windows 13.3, air leaks 25.6 MMBtu/yr."
+   },
+   "r7/triple/tight": {
+    "result": {
+     "loss": {
+      "walls": 39.8,
+      "windows": 13.3,
+      "air": 12.8,
+      "total": 65.9
+     },
+     "cost": 15000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 65.9 MMBtu/yr (target 60). Cost $15,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 39.8 MMBtu/yr",
+     "Windows: 13.3 MMBtu/yr",
+     "Air leaks: 12.8 MMBtu/yr",
+     "Total: 65.9 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Triple pane windows: $15,000 more, saves 78.3 MMBtu/yr: $192 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 17.9 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on walls saves the most: 17.9 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on walls saves the most: 17.9 MMBtu/yr.",
+     "Not quite: one step up on walls saves the most: 17.9 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.7467166979362101,
+     "windows": 0.24953095684803003,
+     "air": 0.24015009380863042
+    },
+    "house": "House view: heat-loss arrows. Walls 39.8, windows 13.3, air leaks 12.8 MMBtu/yr."
+   },
+   "r13/single/leaky": {
+    "result": {
+     "loss": {
+      "walls": 21.9,
+      "windows": 53.3,
+      "air": 51.1,
+      "total": 126.3
+     },
+     "cost": 4000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 126.3 MMBtu/yr (target 60). Cost $4,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 21.9 MMBtu/yr",
+     "Windows: 53.3 MMBtu/yr",
+     "Air leaks: 51.1 MMBtu/yr",
+     "Total: 126.3 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $4,000 more, saves 17.9 MMBtu/yr: $223 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (walls 8.3, air leaks 25.5).",
+     "Right: one step up on windows saves the most: 26.7 MMBtu/yr (walls 8.3, air leaks 25.5).",
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (walls 8.3, air leaks 25.5).",
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (walls 8.3, air leaks 25.5)."
+    ],
+    "arrows": {
+     "walls": 0.41088180112570355,
+     "windows": 1,
+     "air": 0.9587242026266417
+    },
+    "house": "House view: heat-loss arrows. Walls 21.9, windows 53.3, air leaks 51.1 MMBtu/yr."
+   },
+   "r13/single/sealed": {
+    "result": {
+     "loss": {
+      "walls": 21.9,
+      "windows": 53.3,
+      "air": 25.6,
+      "total": 100.8
+     },
+     "cost": 5500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 100.8 MMBtu/yr (target 60). Cost $5,500 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 21.9 MMBtu/yr",
+     "Windows: 53.3 MMBtu/yr",
+     "Air leaks: 25.6 MMBtu/yr",
+     "Total: 100.8 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $5,500 more, saves 43.4 MMBtu/yr: $127 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (walls 8.3, air leaks 12.8).",
+     "Right: one step up on windows saves the most: 26.7 MMBtu/yr (walls 8.3, air leaks 12.8).",
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (walls 8.3, air leaks 12.8).",
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (walls 8.3, air leaks 12.8)."
+    ],
+    "arrows": {
+     "walls": 0.41088180112570355,
+     "windows": 1,
+     "air": 0.48030018761726084
+    },
+    "house": "House view: heat-loss arrows. Walls 21.9, windows 53.3, air leaks 25.6 MMBtu/yr."
+   },
+   "r13/single/tight": {
+    "result": {
+     "loss": {
+      "walls": 21.9,
+      "windows": 53.3,
+      "air": 12.8,
+      "total": 88
+     },
+     "cost": 8000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 88.0 MMBtu/yr (target 60). Cost $8,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 21.9 MMBtu/yr",
+     "Windows: 53.3 MMBtu/yr",
+     "Air leaks: 12.8 MMBtu/yr",
+     "Total: 88.0 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $8,000 more, saves 56.2 MMBtu/yr: $142 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (walls 8.3).",
+     "Right: one step up on windows saves the most: 26.7 MMBtu/yr (walls 8.3).",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 26.7 MMBtu/yr (walls 8.3).",
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (walls 8.3)."
+    ],
+    "arrows": {
+     "walls": 0.41088180112570355,
+     "windows": 1,
+     "air": 0.24015009380863042
+    },
+    "house": "House view: heat-loss arrows. Walls 21.9, windows 53.3, air leaks 12.8 MMBtu/yr."
+   },
+   "r13/double/leaky": {
+    "result": {
+     "loss": {
+      "walls": 21.9,
+      "windows": 26.6,
+      "air": 51.1,
+      "total": 99.6
+     },
+     "cost": 10000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 99.6 MMBtu/yr (target 60). Cost $10,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 21.9 MMBtu/yr",
+     "Windows: 26.6 MMBtu/yr",
+     "Air leaks: 51.1 MMBtu/yr",
+     "Total: 99.6 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $10,000 more, saves 44.6 MMBtu/yr: $224 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 25.5 MMBtu/yr (walls 8.3, windows 13.3).",
+     "Not quite: one step up on air leaks saves the most: 25.5 MMBtu/yr (walls 8.3, windows 13.3).",
+     "Right: one step up on air leaks saves the most: 25.5 MMBtu/yr (walls 8.3, windows 13.3).",
+     "Not quite: one step up on air leaks saves the most: 25.5 MMBtu/yr (walls 8.3, windows 13.3)."
+    ],
+    "arrows": {
+     "walls": 0.41088180112570355,
+     "windows": 0.49906191369606007,
+     "air": 0.9587242026266417
+    },
+    "house": "House view: heat-loss arrows. Walls 21.9, windows 26.6, air leaks 51.1 MMBtu/yr."
+   },
+   "r13/double/sealed": {
+    "result": {
+     "loss": {
+      "walls": 21.9,
+      "windows": 26.6,
+      "air": 25.6,
+      "total": 74.1
+     },
+     "cost": 11500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 74.1 MMBtu/yr (target 60). Cost $11,500 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 21.9 MMBtu/yr",
+     "Windows: 26.6 MMBtu/yr",
+     "Air leaks: 25.6 MMBtu/yr",
+     "Total: 74.1 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $11,500 more, saves 70.1 MMBtu/yr: $164 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 13.3 MMBtu/yr (walls 8.3, air leaks 12.8).",
+     "Right: one step up on windows saves the most: 13.3 MMBtu/yr (walls 8.3, air leaks 12.8).",
+     "Not quite: one step up on windows saves the most: 13.3 MMBtu/yr (walls 8.3, air leaks 12.8).",
+     "Not quite: one step up on windows saves the most: 13.3 MMBtu/yr (walls 8.3, air leaks 12.8)."
+    ],
+    "arrows": {
+     "walls": 0.41088180112570355,
+     "windows": 0.49906191369606007,
+     "air": 0.48030018761726084
+    },
+    "house": "House view: heat-loss arrows. Walls 21.9, windows 26.6, air leaks 25.6 MMBtu/yr."
+   },
+   "r13/double/tight": {
+    "result": {
+     "loss": {
+      "walls": 21.9,
+      "windows": 26.6,
+      "air": 12.8,
+      "total": 61.3
+     },
+     "cost": 14000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 61.3 MMBtu/yr (target 60). Cost $14,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 21.9 MMBtu/yr",
+     "Windows: 26.6 MMBtu/yr",
+     "Air leaks: 12.8 MMBtu/yr",
+     "Total: 61.3 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $14,000 more, saves 82.9 MMBtu/yr: $169 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 13.3 MMBtu/yr (walls 8.3).",
+     "Right: one step up on windows saves the most: 13.3 MMBtu/yr (walls 8.3).",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 13.3 MMBtu/yr (walls 8.3).",
+     "Not quite: one step up on windows saves the most: 13.3 MMBtu/yr (walls 8.3)."
+    ],
+    "arrows": {
+     "walls": 0.41088180112570355,
+     "windows": 0.49906191369606007,
+     "air": 0.24015009380863042
+    },
+    "house": "House view: heat-loss arrows. Walls 21.9, windows 26.6, air leaks 12.8 MMBtu/yr."
+   },
+   "r13/triple/leaky": {
+    "result": {
+     "loss": {
+      "walls": 21.9,
+      "windows": 13.3,
+      "air": 51.1,
+      "total": 86.3
+     },
+     "cost": 15000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 86.3 MMBtu/yr (target 60). Cost $15,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 21.9 MMBtu/yr",
+     "Windows: 13.3 MMBtu/yr",
+     "Air leaks: 51.1 MMBtu/yr",
+     "Total: 86.3 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $15,000 more, saves 57.9 MMBtu/yr: $259 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 25.5 MMBtu/yr (walls 8.3).",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 25.5 MMBtu/yr (walls 8.3).",
+     "Right: one step up on air leaks saves the most: 25.5 MMBtu/yr (walls 8.3).",
+     "Not quite: one step up on air leaks saves the most: 25.5 MMBtu/yr (walls 8.3)."
+    ],
+    "arrows": {
+     "walls": 0.41088180112570355,
+     "windows": 0.24953095684803003,
+     "air": 0.9587242026266417
+    },
+    "house": "House view: heat-loss arrows. Walls 21.9, windows 13.3, air leaks 51.1 MMBtu/yr."
+   },
+   "r13/triple/sealed": {
+    "result": {
+     "loss": {
+      "walls": 21.9,
+      "windows": 13.3,
+      "air": 25.6,
+      "total": 60.8
+     },
+     "cost": 16500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 60.8 MMBtu/yr (target 60). Cost $16,500 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 21.9 MMBtu/yr",
+     "Windows: 13.3 MMBtu/yr",
+     "Air leaks: 25.6 MMBtu/yr",
+     "Total: 60.8 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $16,500 more, saves 83.4 MMBtu/yr: $198 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 12.8 MMBtu/yr (walls 8.3).",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 12.8 MMBtu/yr (walls 8.3).",
+     "Right: one step up on air leaks saves the most: 12.8 MMBtu/yr (walls 8.3).",
+     "Not quite: one step up on air leaks saves the most: 12.8 MMBtu/yr (walls 8.3)."
+    ],
+    "arrows": {
+     "walls": 0.41088180112570355,
+     "windows": 0.24953095684803003,
+     "air": 0.48030018761726084
+    },
+    "house": "House view: heat-loss arrows. Walls 21.9, windows 13.3, air leaks 25.6 MMBtu/yr."
+   },
+   "r13/triple/tight": {
+    "result": {
+     "loss": {
+      "walls": 21.9,
+      "windows": 13.3,
+      "air": 12.8,
+      "total": 48
+     },
+     "cost": 19000,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 48.0 MMBtu/yr (target 60). Cost $19,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 21.9 MMBtu/yr",
+     "Windows: 13.3 MMBtu/yr",
+     "Air leaks: 12.8 MMBtu/yr",
+     "Total: 48.0 MMBtu/yr"
+    ],
+    "stars": "2 of 3 stars: within 25% of par. Can you match par?",
+    "change": "R-13 walls: $19,000 more, saves 96.2 MMBtu/yr: $198 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Minneapolis loses the most heat through windows (53.3 of 144.2 MMBtu/yr). Your biggest remaining heat loss is walls (21.9 MMBtu/yr). The cheapest winning design here is R-21 walls, double pane windows and tight, 0.25 ACH air sealing, for $17,000.",
+    "next": [
+     "Right: one step up on walls saves the most: 8.3 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on walls saves the most: 8.3 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on walls saves the most: 8.3 MMBtu/yr.",
+     "Not quite: one step up on walls saves the most: 8.3 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.41088180112570355,
+     "windows": 0.24953095684803003,
+     "air": 0.24015009380863042
+    },
+    "house": "House view: heat-loss arrows. Walls 21.9, windows 13.3, air leaks 12.8 MMBtu/yr."
+   },
+   "r21/single/leaky": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 53.3,
+      "air": 51.1,
+      "total": 118
+     },
+     "cost": 7000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 118.0 MMBtu/yr (target 60). Cost $7,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 53.3 MMBtu/yr",
+     "Air leaks: 51.1 MMBtu/yr",
+     "Total: 118.0 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $7,000 more, saves 26.2 MMBtu/yr: $267 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 26.7 MMBtu/yr (air leaks 25.5).",
+     "Right: one step up on windows saves the most: 26.7 MMBtu/yr (air leaks 25.5).",
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (air leaks 25.5).",
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (air leaks 25.5)."
+    ],
+    "arrows": {
+     "walls": 0.25515947467166983,
+     "windows": 1,
+     "air": 0.9587242026266417
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 53.3, air leaks 51.1 MMBtu/yr."
+   },
+   "r21/single/sealed": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 53.3,
+      "air": 25.6,
+      "total": 92.5
+     },
+     "cost": 8500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 92.5 MMBtu/yr (target 60). Cost $8,500 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 53.3 MMBtu/yr",
+     "Air leaks: 25.6 MMBtu/yr",
+     "Total: 92.5 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $8,500 more, saves 51.7 MMBtu/yr: $164 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 26.7 MMBtu/yr (air leaks 12.8).",
+     "Right: one step up on windows saves the most: 26.7 MMBtu/yr (air leaks 12.8).",
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (air leaks 12.8).",
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr (air leaks 12.8)."
+    ],
+    "arrows": {
+     "walls": 0.25515947467166983,
+     "windows": 1,
+     "air": 0.48030018761726084
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 53.3, air leaks 25.6 MMBtu/yr."
+   },
+   "r21/single/tight": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 53.3,
+      "air": 12.8,
+      "total": 79.7
+     },
+     "cost": 11000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 79.7 MMBtu/yr (target 60). Cost $11,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 53.3 MMBtu/yr",
+     "Air leaks: 12.8 MMBtu/yr",
+     "Total: 79.7 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $11,000 more, saves 64.5 MMBtu/yr: $171 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 26.7 MMBtu/yr.",
+     "Right: one step up on windows saves the most: 26.7 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 26.7 MMBtu/yr.",
+     "Not quite: one step up on windows saves the most: 26.7 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.25515947467166983,
+     "windows": 1,
+     "air": 0.24015009380863042
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 53.3, air leaks 12.8 MMBtu/yr."
+   },
+   "r21/double/leaky": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 26.6,
+      "air": 51.1,
+      "total": 91.3
+     },
+     "cost": 13000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 91.3 MMBtu/yr (target 60). Cost $13,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 26.6 MMBtu/yr",
+     "Air leaks: 51.1 MMBtu/yr",
+     "Total: 91.3 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $13,000 more, saves 52.9 MMBtu/yr: $246 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on air leaks saves the most: 25.5 MMBtu/yr (windows 13.3).",
+     "Not quite: one step up on air leaks saves the most: 25.5 MMBtu/yr (windows 13.3).",
+     "Right: one step up on air leaks saves the most: 25.5 MMBtu/yr (windows 13.3).",
+     "Not quite: one step up on air leaks saves the most: 25.5 MMBtu/yr (windows 13.3)."
+    ],
+    "arrows": {
+     "walls": 0.25515947467166983,
+     "windows": 0.49906191369606007,
+     "air": 0.9587242026266417
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 26.6, air leaks 51.1 MMBtu/yr."
+   },
+   "r21/double/sealed": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 26.6,
+      "air": 25.6,
+      "total": 65.8
+     },
+     "cost": 14500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 65.8 MMBtu/yr (target 60). Cost $14,500 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 26.6 MMBtu/yr",
+     "Air leaks: 25.6 MMBtu/yr",
+     "Total: 65.8 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $14,500 more, saves 78.4 MMBtu/yr: $185 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 13.3 MMBtu/yr (air leaks 12.8).",
+     "Right: one step up on windows saves the most: 13.3 MMBtu/yr (air leaks 12.8).",
+     "Not quite: one step up on windows saves the most: 13.3 MMBtu/yr (air leaks 12.8).",
+     "Not quite: one step up on windows saves the most: 13.3 MMBtu/yr (air leaks 12.8)."
+    ],
+    "arrows": {
+     "walls": 0.25515947467166983,
+     "windows": 0.49906191369606007,
+     "air": 0.48030018761726084
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 26.6, air leaks 25.6 MMBtu/yr."
+   },
+   "r21/double/tight": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 26.6,
+      "air": 12.8,
+      "total": 53
+     },
+     "cost": 17000,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 53.0 MMBtu/yr (target 60). Cost $17,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 26.6 MMBtu/yr",
+     "Air leaks: 12.8 MMBtu/yr",
+     "Total: 53.0 MMBtu/yr"
+    ],
+    "stars": "3 of 3 stars: you matched par.",
+    "change": "R-21 walls: $17,000 more, saves 91.2 MMBtu/yr: $186 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Minneapolis loses the most heat through windows (53.3 of 144.2 MMBtu/yr). Your biggest remaining heat loss is windows (26.6 MMBtu/yr). The cheapest winning design here is R-21 walls, double pane windows and tight, 0.25 ACH air sealing, for $17,000. You found it.",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 13.3 MMBtu/yr.",
+     "Right: one step up on windows saves the most: 13.3 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 13.3 MMBtu/yr.",
+     "Not quite: one step up on windows saves the most: 13.3 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.25515947467166983,
+     "windows": 0.49906191369606007,
+     "air": 0.24015009380863042
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 26.6, air leaks 12.8 MMBtu/yr."
+   },
+   "r21/triple/leaky": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 13.3,
+      "air": 51.1,
+      "total": 78
+     },
+     "cost": 18000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 78.0 MMBtu/yr (target 60). Cost $18,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 13.3 MMBtu/yr",
+     "Air leaks: 51.1 MMBtu/yr",
+     "Total: 78.0 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $18,000 more, saves 66.2 MMBtu/yr: $272 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on air leaks saves the most: 25.5 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 25.5 MMBtu/yr.",
+     "Right: one step up on air leaks saves the most: 25.5 MMBtu/yr.",
+     "Not quite: one step up on air leaks saves the most: 25.5 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.25515947467166983,
+     "windows": 0.24953095684803003,
+     "air": 0.9587242026266417
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 13.3, air leaks 51.1 MMBtu/yr."
+   },
+   "r21/triple/sealed": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 13.3,
+      "air": 25.6,
+      "total": 52.5
+     },
+     "cost": 19500,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 52.5 MMBtu/yr (target 60). Cost $19,500 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 13.3 MMBtu/yr",
+     "Air leaks: 25.6 MMBtu/yr",
+     "Total: 52.5 MMBtu/yr"
+    ],
+    "stars": "2 of 3 stars: within 25% of par. Can you match par?",
+    "change": "R-21 walls: $19,500 more, saves 91.7 MMBtu/yr: $213 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Minneapolis loses the most heat through windows (53.3 of 144.2 MMBtu/yr). Your biggest remaining heat loss is air leaks (25.6 MMBtu/yr). The cheapest winning design here is R-21 walls, double pane windows and tight, 0.25 ACH air sealing, for $17,000.",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on air leaks saves the most: 12.8 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 12.8 MMBtu/yr.",
+     "Right: one step up on air leaks saves the most: 12.8 MMBtu/yr.",
+     "Not quite: one step up on air leaks saves the most: 12.8 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.25515947467166983,
+     "windows": 0.24953095684803003,
+     "air": 0.48030018761726084
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 13.3, air leaks 25.6 MMBtu/yr."
+   },
+   "r21/triple/tight": {
+    "result": {
+     "loss": {
+      "walls": 13.6,
+      "windows": 13.3,
+      "air": 12.8,
+      "total": 39.7
+     },
+     "cost": 22000,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 39.7 MMBtu/yr (target 60). Cost $22,000 of $22,000 budget.",
+    "breakdown": [
+     "Walls: 13.6 MMBtu/yr",
+     "Windows: 13.3 MMBtu/yr",
+     "Air leaks: 12.8 MMBtu/yr",
+     "Total: 39.7 MMBtu/yr"
+    ],
+    "stars": "1 of 3 stars: par is $17,000. Can you win for less?",
+    "change": "R-21 walls: $22,000 more, saves 104.5 MMBtu/yr: $211 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Minneapolis loses the most heat through windows (53.3 of 144.2 MMBtu/yr). Your biggest remaining heat loss is walls (13.6 MMBtu/yr). The cheapest winning design here is R-21 walls, double pane windows and tight, 0.25 ACH air sealing, for $17,000.",
+    "next": [
+     "Every path is at its best option.",
+     "Every path is at its best option.",
+     "Every path is at its best option.",
+     "Every path is at its best option."
+    ],
+    "arrows": {
+     "walls": 0.25515947467166983,
+     "windows": 0.24953095684803003,
+     "air": 0.24015009380863042
+    },
+    "house": "House view: heat-loss arrows. Walls 13.6, windows 13.3, air leaks 12.8 MMBtu/yr."
+   }
+  }
+ },
+ "fairbanks": {
+  "level": {
+   "id": "fairbanks",
+   "name": "Fairbanks",
+   "station": "USW00026411",
+   "hdd": 13419.8,
+   "budget": 19000,
+   "target": 115
+  },
+  "par": "Par for this level: $14,000",
+  "fewest": 3,
+  "predictions": [
+   "Not quite: the fewest that can win in Fairbanks is 3 upgrades.",
+   "Not quite: the fewest that can win in Fairbanks is 3 upgrades.",
+   "Right: 3 upgrades is the fewest that can win in Fairbanks."
+  ],
+  "designs": {
+   "r7/single/leaky": {
+    "result": {
+     "loss": {
+      "walls": 72.1,
+      "windows": 96.6,
+      "air": 92.8,
+      "total": 261.5
+     },
+     "cost": 0,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 261.5 MMBtu/yr (target 115). Cost $0 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 72.1 MMBtu/yr",
+     "Windows: 96.6 MMBtu/yr",
+     "Air leaks: 92.8 MMBtu/yr",
+     "Total: 261.5 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-7 (existing) walls: no change in heating load.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (walls 32.4, air leaks 46.4).",
+     "Right: one step up on windows saves the most: 48.3 MMBtu/yr (walls 32.4, air leaks 46.4).",
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (walls 32.4, air leaks 46.4).",
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (walls 32.4, air leaks 46.4)."
+    ],
+    "arrows": {
+     "walls": 0.7463768115942029,
+     "windows": 1,
+     "air": 0.9606625258799172
+    },
+    "house": "House view: heat-loss arrows. Walls 72.1, windows 96.6, air leaks 92.8 MMBtu/yr."
+   },
+   "r7/single/sealed": {
+    "result": {
+     "loss": {
+      "walls": 72.1,
+      "windows": 96.6,
+      "air": 46.4,
+      "total": 215.1
+     },
+     "cost": 1500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 215.1 MMBtu/yr (target 115). Cost $1,500 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 72.1 MMBtu/yr",
+     "Windows: 96.6 MMBtu/yr",
+     "Air leaks: 46.4 MMBtu/yr",
+     "Total: 215.1 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Sealed, 0.5 ACH air sealing: $1,500 more, saves 46.4 MMBtu/yr: $32 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (walls 32.4, air leaks 23.2).",
+     "Right: one step up on windows saves the most: 48.3 MMBtu/yr (walls 32.4, air leaks 23.2).",
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (walls 32.4, air leaks 23.2).",
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (walls 32.4, air leaks 23.2)."
+    ],
+    "arrows": {
+     "walls": 0.7463768115942029,
+     "windows": 1,
+     "air": 0.4803312629399586
+    },
+    "house": "House view: heat-loss arrows. Walls 72.1, windows 96.6, air leaks 46.4 MMBtu/yr."
+   },
+   "r7/single/tight": {
+    "result": {
+     "loss": {
+      "walls": 72.1,
+      "windows": 96.6,
+      "air": 23.2,
+      "total": 191.9
+     },
+     "cost": 4000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 191.9 MMBtu/yr (target 115). Cost $4,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 72.1 MMBtu/yr",
+     "Windows: 96.6 MMBtu/yr",
+     "Air leaks: 23.2 MMBtu/yr",
+     "Total: 191.9 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Tight, 0.25 ACH air sealing: $4,000 more, saves 69.6 MMBtu/yr: $57 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (walls 32.4).",
+     "Right: one step up on windows saves the most: 48.3 MMBtu/yr (walls 32.4).",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 48.3 MMBtu/yr (walls 32.4).",
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (walls 32.4)."
+    ],
+    "arrows": {
+     "walls": 0.7463768115942029,
+     "windows": 1,
+     "air": 0.2401656314699793
+    },
+    "house": "House view: heat-loss arrows. Walls 72.1, windows 96.6, air leaks 23.2 MMBtu/yr."
+   },
+   "r7/double/leaky": {
+    "result": {
+     "loss": {
+      "walls": 72.1,
+      "windows": 48.3,
+      "air": 92.8,
+      "total": 213.2
+     },
+     "cost": 6000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 213.2 MMBtu/yr (target 115). Cost $6,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 72.1 MMBtu/yr",
+     "Windows: 48.3 MMBtu/yr",
+     "Air leaks: 92.8 MMBtu/yr",
+     "Total: 213.2 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Double pane windows: $6,000 more, saves 48.3 MMBtu/yr: $124 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 46.4 MMBtu/yr (walls 32.4, windows 24.1).",
+     "Not quite: one step up on air leaks saves the most: 46.4 MMBtu/yr (walls 32.4, windows 24.1).",
+     "Right: one step up on air leaks saves the most: 46.4 MMBtu/yr (walls 32.4, windows 24.1).",
+     "Not quite: one step up on air leaks saves the most: 46.4 MMBtu/yr (walls 32.4, windows 24.1)."
+    ],
+    "arrows": {
+     "walls": 0.7463768115942029,
+     "windows": 0.5,
+     "air": 0.9606625258799172
+    },
+    "house": "House view: heat-loss arrows. Walls 72.1, windows 48.3, air leaks 92.8 MMBtu/yr."
+   },
+   "r7/double/sealed": {
+    "result": {
+     "loss": {
+      "walls": 72.1,
+      "windows": 48.3,
+      "air": 46.4,
+      "total": 166.8
+     },
+     "cost": 7500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 166.8 MMBtu/yr (target 115). Cost $7,500 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 72.1 MMBtu/yr",
+     "Windows: 48.3 MMBtu/yr",
+     "Air leaks: 46.4 MMBtu/yr",
+     "Total: 166.8 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Double pane windows: $7,500 more, saves 94.7 MMBtu/yr: $79 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 32.4 MMBtu/yr (windows 24.1, air leaks 23.2).",
+     "Not quite: one step up on walls saves the most: 32.4 MMBtu/yr (windows 24.1, air leaks 23.2).",
+     "Not quite: one step up on walls saves the most: 32.4 MMBtu/yr (windows 24.1, air leaks 23.2).",
+     "Not quite: one step up on walls saves the most: 32.4 MMBtu/yr (windows 24.1, air leaks 23.2)."
+    ],
+    "arrows": {
+     "walls": 0.7463768115942029,
+     "windows": 0.5,
+     "air": 0.4803312629399586
+    },
+    "house": "House view: heat-loss arrows. Walls 72.1, windows 48.3, air leaks 46.4 MMBtu/yr."
+   },
+   "r7/double/tight": {
+    "result": {
+     "loss": {
+      "walls": 72.1,
+      "windows": 48.3,
+      "air": 23.2,
+      "total": 143.6
+     },
+     "cost": 10000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 143.6 MMBtu/yr (target 115). Cost $10,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 72.1 MMBtu/yr",
+     "Windows: 48.3 MMBtu/yr",
+     "Air leaks: 23.2 MMBtu/yr",
+     "Total: 143.6 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Double pane windows: $10,000 more, saves 117.9 MMBtu/yr: $85 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 32.4 MMBtu/yr (windows 24.1).",
+     "Not quite: one step up on walls saves the most: 32.4 MMBtu/yr (windows 24.1).",
+     "Not quite: air leaks are already at their best option. One step up on walls saves the most: 32.4 MMBtu/yr (windows 24.1).",
+     "Not quite: one step up on walls saves the most: 32.4 MMBtu/yr (windows 24.1)."
+    ],
+    "arrows": {
+     "walls": 0.7463768115942029,
+     "windows": 0.5,
+     "air": 0.2401656314699793
+    },
+    "house": "House view: heat-loss arrows. Walls 72.1, windows 48.3, air leaks 23.2 MMBtu/yr."
+   },
+   "r7/triple/leaky": {
+    "result": {
+     "loss": {
+      "walls": 72.1,
+      "windows": 24.2,
+      "air": 92.8,
+      "total": 189.1
+     },
+     "cost": 11000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 189.1 MMBtu/yr (target 115). Cost $11,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 72.1 MMBtu/yr",
+     "Windows: 24.2 MMBtu/yr",
+     "Air leaks: 92.8 MMBtu/yr",
+     "Total: 189.1 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Triple pane windows: $11,000 more, saves 72.4 MMBtu/yr: $152 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 46.4 MMBtu/yr (walls 32.4).",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 46.4 MMBtu/yr (walls 32.4).",
+     "Right: one step up on air leaks saves the most: 46.4 MMBtu/yr (walls 32.4).",
+     "Not quite: one step up on air leaks saves the most: 46.4 MMBtu/yr (walls 32.4)."
+    ],
+    "arrows": {
+     "walls": 0.7463768115942029,
+     "windows": 0.2505175983436853,
+     "air": 0.9606625258799172
+    },
+    "house": "House view: heat-loss arrows. Walls 72.1, windows 24.2, air leaks 92.8 MMBtu/yr."
+   },
+   "r7/triple/sealed": {
+    "result": {
+     "loss": {
+      "walls": 72.1,
+      "windows": 24.2,
+      "air": 46.4,
+      "total": 142.7
+     },
+     "cost": 12500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 142.7 MMBtu/yr (target 115). Cost $12,500 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 72.1 MMBtu/yr",
+     "Windows: 24.2 MMBtu/yr",
+     "Air leaks: 46.4 MMBtu/yr",
+     "Total: 142.7 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Triple pane windows: $12,500 more, saves 118.8 MMBtu/yr: $105 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 32.4 MMBtu/yr (air leaks 23.2).",
+     "Not quite: windows are already at their best option. One step up on walls saves the most: 32.4 MMBtu/yr (air leaks 23.2).",
+     "Not quite: one step up on walls saves the most: 32.4 MMBtu/yr (air leaks 23.2).",
+     "Not quite: one step up on walls saves the most: 32.4 MMBtu/yr (air leaks 23.2)."
+    ],
+    "arrows": {
+     "walls": 0.7463768115942029,
+     "windows": 0.2505175983436853,
+     "air": 0.4803312629399586
+    },
+    "house": "House view: heat-loss arrows. Walls 72.1, windows 24.2, air leaks 46.4 MMBtu/yr."
+   },
+   "r7/triple/tight": {
+    "result": {
+     "loss": {
+      "walls": 72.1,
+      "windows": 24.2,
+      "air": 23.2,
+      "total": 119.5
+     },
+     "cost": 15000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 119.5 MMBtu/yr (target 115). Cost $15,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 72.1 MMBtu/yr",
+     "Windows: 24.2 MMBtu/yr",
+     "Air leaks: 23.2 MMBtu/yr",
+     "Total: 119.5 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "Triple pane windows: $15,000 more, saves 142.0 MMBtu/yr: $106 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Right: one step up on walls saves the most: 32.4 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on walls saves the most: 32.4 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on walls saves the most: 32.4 MMBtu/yr.",
+     "Not quite: one step up on walls saves the most: 32.4 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.7463768115942029,
+     "windows": 0.2505175983436853,
+     "air": 0.2401656314699793
+    },
+    "house": "House view: heat-loss arrows. Walls 72.1, windows 24.2, air leaks 23.2 MMBtu/yr."
+   },
+   "r13/single/leaky": {
+    "result": {
+     "loss": {
+      "walls": 39.7,
+      "windows": 96.6,
+      "air": 92.8,
+      "total": 229.1
+     },
+     "cost": 4000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 229.1 MMBtu/yr (target 115). Cost $4,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 39.7 MMBtu/yr",
+     "Windows: 96.6 MMBtu/yr",
+     "Air leaks: 92.8 MMBtu/yr",
+     "Total: 229.1 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $4,000 more, saves 32.4 MMBtu/yr: $123 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (walls 15.0, air leaks 46.4).",
+     "Right: one step up on windows saves the most: 48.3 MMBtu/yr (walls 15.0, air leaks 46.4).",
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (walls 15.0, air leaks 46.4).",
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (walls 15.0, air leaks 46.4)."
+    ],
+    "arrows": {
+     "walls": 0.41097308488612844,
+     "windows": 1,
+     "air": 0.9606625258799172
+    },
+    "house": "House view: heat-loss arrows. Walls 39.7, windows 96.6, air leaks 92.8 MMBtu/yr."
+   },
+   "r13/single/sealed": {
+    "result": {
+     "loss": {
+      "walls": 39.7,
+      "windows": 96.6,
+      "air": 46.4,
+      "total": 182.7
+     },
+     "cost": 5500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 182.7 MMBtu/yr (target 115). Cost $5,500 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 39.7 MMBtu/yr",
+     "Windows: 96.6 MMBtu/yr",
+     "Air leaks: 46.4 MMBtu/yr",
+     "Total: 182.7 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $5,500 more, saves 78.8 MMBtu/yr: $70 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (walls 15.0, air leaks 23.2).",
+     "Right: one step up on windows saves the most: 48.3 MMBtu/yr (walls 15.0, air leaks 23.2).",
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (walls 15.0, air leaks 23.2).",
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (walls 15.0, air leaks 23.2)."
+    ],
+    "arrows": {
+     "walls": 0.41097308488612844,
+     "windows": 1,
+     "air": 0.4803312629399586
+    },
+    "house": "House view: heat-loss arrows. Walls 39.7, windows 96.6, air leaks 46.4 MMBtu/yr."
+   },
+   "r13/single/tight": {
+    "result": {
+     "loss": {
+      "walls": 39.7,
+      "windows": 96.6,
+      "air": 23.2,
+      "total": 159.5
+     },
+     "cost": 8000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 159.5 MMBtu/yr (target 115). Cost $8,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 39.7 MMBtu/yr",
+     "Windows: 96.6 MMBtu/yr",
+     "Air leaks: 23.2 MMBtu/yr",
+     "Total: 159.5 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $8,000 more, saves 102.0 MMBtu/yr: $78 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (walls 15.0).",
+     "Right: one step up on windows saves the most: 48.3 MMBtu/yr (walls 15.0).",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 48.3 MMBtu/yr (walls 15.0).",
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (walls 15.0)."
+    ],
+    "arrows": {
+     "walls": 0.41097308488612844,
+     "windows": 1,
+     "air": 0.2401656314699793
+    },
+    "house": "House view: heat-loss arrows. Walls 39.7, windows 96.6, air leaks 23.2 MMBtu/yr."
+   },
+   "r13/double/leaky": {
+    "result": {
+     "loss": {
+      "walls": 39.7,
+      "windows": 48.3,
+      "air": 92.8,
+      "total": 180.8
+     },
+     "cost": 10000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 180.8 MMBtu/yr (target 115). Cost $10,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 39.7 MMBtu/yr",
+     "Windows: 48.3 MMBtu/yr",
+     "Air leaks: 92.8 MMBtu/yr",
+     "Total: 180.8 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $10,000 more, saves 80.7 MMBtu/yr: $124 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 46.4 MMBtu/yr (walls 15.0, windows 24.1).",
+     "Not quite: one step up on air leaks saves the most: 46.4 MMBtu/yr (walls 15.0, windows 24.1).",
+     "Right: one step up on air leaks saves the most: 46.4 MMBtu/yr (walls 15.0, windows 24.1).",
+     "Not quite: one step up on air leaks saves the most: 46.4 MMBtu/yr (walls 15.0, windows 24.1)."
+    ],
+    "arrows": {
+     "walls": 0.41097308488612844,
+     "windows": 0.5,
+     "air": 0.9606625258799172
+    },
+    "house": "House view: heat-loss arrows. Walls 39.7, windows 48.3, air leaks 92.8 MMBtu/yr."
+   },
+   "r13/double/sealed": {
+    "result": {
+     "loss": {
+      "walls": 39.7,
+      "windows": 48.3,
+      "air": 46.4,
+      "total": 134.4
+     },
+     "cost": 11500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 134.4 MMBtu/yr (target 115). Cost $11,500 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 39.7 MMBtu/yr",
+     "Windows: 48.3 MMBtu/yr",
+     "Air leaks: 46.4 MMBtu/yr",
+     "Total: 134.4 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $11,500 more, saves 127.1 MMBtu/yr: $90 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on windows saves the most: 24.1 MMBtu/yr (walls 15.0, air leaks 23.2).",
+     "Right: one step up on windows saves the most: 24.1 MMBtu/yr (walls 15.0, air leaks 23.2).",
+     "Not quite: one step up on windows saves the most: 24.1 MMBtu/yr (walls 15.0, air leaks 23.2).",
+     "Not quite: one step up on windows saves the most: 24.1 MMBtu/yr (walls 15.0, air leaks 23.2)."
+    ],
+    "arrows": {
+     "walls": 0.41097308488612844,
+     "windows": 0.5,
+     "air": 0.4803312629399586
+    },
+    "house": "House view: heat-loss arrows. Walls 39.7, windows 48.3, air leaks 46.4 MMBtu/yr."
+   },
+   "r13/double/tight": {
+    "result": {
+     "loss": {
+      "walls": 39.7,
+      "windows": 48.3,
+      "air": 23.2,
+      "total": 111.2
+     },
+     "cost": 14000,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 111.2 MMBtu/yr (target 115). Cost $14,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 39.7 MMBtu/yr",
+     "Windows: 48.3 MMBtu/yr",
+     "Air leaks: 23.2 MMBtu/yr",
+     "Total: 111.2 MMBtu/yr"
+    ],
+    "stars": "3 of 3 stars: you matched par.",
+    "change": "R-13 walls: $14,000 more, saves 150.3 MMBtu/yr: $93 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Fairbanks loses the most heat through windows (96.6 of 261.5 MMBtu/yr). Your biggest remaining heat loss is windows (48.3 MMBtu/yr). The cheapest winning design here is R-13 walls, double pane windows and tight, 0.25 ACH air sealing, for $14,000. You found it.",
+    "next": [
+     "Not quite: one step up on windows saves the most: 24.1 MMBtu/yr (walls 15.0).",
+     "Right: one step up on windows saves the most: 24.1 MMBtu/yr (walls 15.0).",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 24.1 MMBtu/yr (walls 15.0).",
+     "Not quite: one step up on windows saves the most: 24.1 MMBtu/yr (walls 15.0)."
+    ],
+    "arrows": {
+     "walls": 0.41097308488612844,
+     "windows": 0.5,
+     "air": 0.2401656314699793
+    },
+    "house": "House view: heat-loss arrows. Walls 39.7, windows 48.3, air leaks 23.2 MMBtu/yr."
+   },
+   "r13/triple/leaky": {
+    "result": {
+     "loss": {
+      "walls": 39.7,
+      "windows": 24.2,
+      "air": 92.8,
+      "total": 156.7
+     },
+     "cost": 15000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 156.7 MMBtu/yr (target 115). Cost $15,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 39.7 MMBtu/yr",
+     "Windows: 24.2 MMBtu/yr",
+     "Air leaks: 92.8 MMBtu/yr",
+     "Total: 156.7 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-13 walls: $15,000 more, saves 104.8 MMBtu/yr: $143 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 46.4 MMBtu/yr (walls 15.0).",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 46.4 MMBtu/yr (walls 15.0).",
+     "Right: one step up on air leaks saves the most: 46.4 MMBtu/yr (walls 15.0).",
+     "Not quite: one step up on air leaks saves the most: 46.4 MMBtu/yr (walls 15.0)."
+    ],
+    "arrows": {
+     "walls": 0.41097308488612844,
+     "windows": 0.2505175983436853,
+     "air": 0.9606625258799172
+    },
+    "house": "House view: heat-loss arrows. Walls 39.7, windows 24.2, air leaks 92.8 MMBtu/yr."
+   },
+   "r13/triple/sealed": {
+    "result": {
+     "loss": {
+      "walls": 39.7,
+      "windows": 24.2,
+      "air": 46.4,
+      "total": 110.3
+     },
+     "cost": 16500,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 110.3 MMBtu/yr (target 115). Cost $16,500 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 39.7 MMBtu/yr",
+     "Windows: 24.2 MMBtu/yr",
+     "Air leaks: 46.4 MMBtu/yr",
+     "Total: 110.3 MMBtu/yr"
+    ],
+    "stars": "2 of 3 stars: within 25% of par. Can you match par?",
+    "change": "R-13 walls: $16,500 more, saves 151.2 MMBtu/yr: $109 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Fairbanks loses the most heat through windows (96.6 of 261.5 MMBtu/yr). Your biggest remaining heat loss is air leaks (46.4 MMBtu/yr). The cheapest winning design here is R-13 walls, double pane windows and tight, 0.25 ACH air sealing, for $14,000.",
+    "next": [
+     "Not quite: one step up on air leaks saves the most: 23.2 MMBtu/yr (walls 15.0).",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 23.2 MMBtu/yr (walls 15.0).",
+     "Right: one step up on air leaks saves the most: 23.2 MMBtu/yr (walls 15.0).",
+     "Not quite: one step up on air leaks saves the most: 23.2 MMBtu/yr (walls 15.0)."
+    ],
+    "arrows": {
+     "walls": 0.41097308488612844,
+     "windows": 0.2505175983436853,
+     "air": 0.4803312629399586
+    },
+    "house": "House view: heat-loss arrows. Walls 39.7, windows 24.2, air leaks 46.4 MMBtu/yr."
+   },
+   "r13/triple/tight": {
+    "result": {
+     "loss": {
+      "walls": 39.7,
+      "windows": 24.2,
+      "air": 23.2,
+      "total": 87.1
+     },
+     "cost": 19000,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 87.1 MMBtu/yr (target 115). Cost $19,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 39.7 MMBtu/yr",
+     "Windows: 24.2 MMBtu/yr",
+     "Air leaks: 23.2 MMBtu/yr",
+     "Total: 87.1 MMBtu/yr"
+    ],
+    "stars": "1 of 3 stars: par is $14,000. Can you win for less?",
+    "change": "R-13 walls: $19,000 more, saves 174.4 MMBtu/yr: $109 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Fairbanks loses the most heat through windows (96.6 of 261.5 MMBtu/yr). Your biggest remaining heat loss is walls (39.7 MMBtu/yr). The cheapest winning design here is R-13 walls, double pane windows and tight, 0.25 ACH air sealing, for $14,000.",
+    "next": [
+     "Right: one step up on walls saves the most: 15.0 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on walls saves the most: 15.0 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on walls saves the most: 15.0 MMBtu/yr.",
+     "Not quite: one step up on walls saves the most: 15.0 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.41097308488612844,
+     "windows": 0.2505175983436853,
+     "air": 0.2401656314699793
+    },
+    "house": "House view: heat-loss arrows. Walls 39.7, windows 24.2, air leaks 23.2 MMBtu/yr."
+   },
+   "r21/single/leaky": {
+    "result": {
+     "loss": {
+      "walls": 24.7,
+      "windows": 96.6,
+      "air": 92.8,
+      "total": 214.1
+     },
+     "cost": 7000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 214.1 MMBtu/yr (target 115). Cost $7,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 24.7 MMBtu/yr",
+     "Windows: 96.6 MMBtu/yr",
+     "Air leaks: 92.8 MMBtu/yr",
+     "Total: 214.1 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $7,000 more, saves 47.4 MMBtu/yr: $148 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 48.3 MMBtu/yr (air leaks 46.4).",
+     "Right: one step up on windows saves the most: 48.3 MMBtu/yr (air leaks 46.4).",
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (air leaks 46.4).",
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (air leaks 46.4)."
+    ],
+    "arrows": {
+     "walls": 0.2556935817805383,
+     "windows": 1,
+     "air": 0.9606625258799172
+    },
+    "house": "House view: heat-loss arrows. Walls 24.7, windows 96.6, air leaks 92.8 MMBtu/yr."
+   },
+   "r21/single/sealed": {
+    "result": {
+     "loss": {
+      "walls": 24.7,
+      "windows": 96.6,
+      "air": 46.4,
+      "total": 167.7
+     },
+     "cost": 8500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 167.7 MMBtu/yr (target 115). Cost $8,500 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 24.7 MMBtu/yr",
+     "Windows: 96.6 MMBtu/yr",
+     "Air leaks: 46.4 MMBtu/yr",
+     "Total: 167.7 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $8,500 more, saves 93.8 MMBtu/yr: $91 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 48.3 MMBtu/yr (air leaks 23.2).",
+     "Right: one step up on windows saves the most: 48.3 MMBtu/yr (air leaks 23.2).",
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (air leaks 23.2).",
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr (air leaks 23.2)."
+    ],
+    "arrows": {
+     "walls": 0.2556935817805383,
+     "windows": 1,
+     "air": 0.4803312629399586
+    },
+    "house": "House view: heat-loss arrows. Walls 24.7, windows 96.6, air leaks 46.4 MMBtu/yr."
+   },
+   "r21/single/tight": {
+    "result": {
+     "loss": {
+      "walls": 24.7,
+      "windows": 96.6,
+      "air": 23.2,
+      "total": 144.5
+     },
+     "cost": 11000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 144.5 MMBtu/yr (target 115). Cost $11,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 24.7 MMBtu/yr",
+     "Windows: 96.6 MMBtu/yr",
+     "Air leaks: 23.2 MMBtu/yr",
+     "Total: 144.5 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $11,000 more, saves 117.0 MMBtu/yr: $94 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 48.3 MMBtu/yr.",
+     "Right: one step up on windows saves the most: 48.3 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 48.3 MMBtu/yr.",
+     "Not quite: one step up on windows saves the most: 48.3 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.2556935817805383,
+     "windows": 1,
+     "air": 0.2401656314699793
+    },
+    "house": "House view: heat-loss arrows. Walls 24.7, windows 96.6, air leaks 23.2 MMBtu/yr."
+   },
+   "r21/double/leaky": {
+    "result": {
+     "loss": {
+      "walls": 24.7,
+      "windows": 48.3,
+      "air": 92.8,
+      "total": 165.8
+     },
+     "cost": 13000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 165.8 MMBtu/yr (target 115). Cost $13,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 24.7 MMBtu/yr",
+     "Windows: 48.3 MMBtu/yr",
+     "Air leaks: 92.8 MMBtu/yr",
+     "Total: 165.8 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $13,000 more, saves 95.7 MMBtu/yr: $136 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on air leaks saves the most: 46.4 MMBtu/yr (windows 24.1).",
+     "Not quite: one step up on air leaks saves the most: 46.4 MMBtu/yr (windows 24.1).",
+     "Right: one step up on air leaks saves the most: 46.4 MMBtu/yr (windows 24.1).",
+     "Not quite: one step up on air leaks saves the most: 46.4 MMBtu/yr (windows 24.1)."
+    ],
+    "arrows": {
+     "walls": 0.2556935817805383,
+     "windows": 0.5,
+     "air": 0.9606625258799172
+    },
+    "house": "House view: heat-loss arrows. Walls 24.7, windows 48.3, air leaks 92.8 MMBtu/yr."
+   },
+   "r21/double/sealed": {
+    "result": {
+     "loss": {
+      "walls": 24.7,
+      "windows": 48.3,
+      "air": 46.4,
+      "total": 119.4
+     },
+     "cost": 14500,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 119.4 MMBtu/yr (target 115). Cost $14,500 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 24.7 MMBtu/yr",
+     "Windows: 48.3 MMBtu/yr",
+     "Air leaks: 46.4 MMBtu/yr",
+     "Total: 119.4 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $14,500 more, saves 142.1 MMBtu/yr: $102 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 24.1 MMBtu/yr (air leaks 23.2).",
+     "Right: one step up on windows saves the most: 24.1 MMBtu/yr (air leaks 23.2).",
+     "Not quite: one step up on windows saves the most: 24.1 MMBtu/yr (air leaks 23.2).",
+     "Not quite: one step up on windows saves the most: 24.1 MMBtu/yr (air leaks 23.2)."
+    ],
+    "arrows": {
+     "walls": 0.2556935817805383,
+     "windows": 0.5,
+     "air": 0.4803312629399586
+    },
+    "house": "House view: heat-loss arrows. Walls 24.7, windows 48.3, air leaks 46.4 MMBtu/yr."
+   },
+   "r21/double/tight": {
+    "result": {
+     "loss": {
+      "walls": 24.7,
+      "windows": 48.3,
+      "air": 23.2,
+      "total": 96.2
+     },
+     "cost": 17000,
+     "outcome": "win"
+    },
+    "outcome": "Target met! Heating load 96.2 MMBtu/yr (target 115). Cost $17,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 24.7 MMBtu/yr",
+     "Windows: 48.3 MMBtu/yr",
+     "Air leaks: 23.2 MMBtu/yr",
+     "Total: 96.2 MMBtu/yr"
+    ],
+    "stars": "2 of 3 stars: within 25% of par. Can you match par?",
+    "change": "R-21 walls: $17,000 more, saves 165.3 MMBtu/yr: $103 per MMBtu/yr saved.",
+    "debrief": "Debrief: the existing house in Fairbanks loses the most heat through windows (96.6 of 261.5 MMBtu/yr). Your biggest remaining heat loss is windows (48.3 MMBtu/yr). The cheapest winning design here is R-13 walls, double pane windows and tight, 0.25 ACH air sealing, for $14,000.",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on windows saves the most: 24.1 MMBtu/yr.",
+     "Right: one step up on windows saves the most: 24.1 MMBtu/yr.",
+     "Not quite: air leaks are already at their best option. One step up on windows saves the most: 24.1 MMBtu/yr.",
+     "Not quite: one step up on windows saves the most: 24.1 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.2556935817805383,
+     "windows": 0.5,
+     "air": 0.2401656314699793
+    },
+    "house": "House view: heat-loss arrows. Walls 24.7, windows 48.3, air leaks 23.2 MMBtu/yr."
+   },
+   "r21/triple/leaky": {
+    "result": {
+     "loss": {
+      "walls": 24.7,
+      "windows": 24.2,
+      "air": 92.8,
+      "total": 141.7
+     },
+     "cost": 18000,
+     "outcome": "too-leaky"
+    },
+    "outcome": "Still too leaky. Heating load 141.7 MMBtu/yr (target 115). Cost $18,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 24.7 MMBtu/yr",
+     "Windows: 24.2 MMBtu/yr",
+     "Air leaks: 92.8 MMBtu/yr",
+     "Total: 141.7 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $18,000 more, saves 119.8 MMBtu/yr: $150 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on air leaks saves the most: 46.4 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 46.4 MMBtu/yr.",
+     "Right: one step up on air leaks saves the most: 46.4 MMBtu/yr.",
+     "Not quite: one step up on air leaks saves the most: 46.4 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.2556935817805383,
+     "windows": 0.2505175983436853,
+     "air": 0.9606625258799172
+    },
+    "house": "House view: heat-loss arrows. Walls 24.7, windows 24.2, air leaks 92.8 MMBtu/yr."
+   },
+   "r21/triple/sealed": {
+    "result": {
+     "loss": {
+      "walls": 24.7,
+      "windows": 24.2,
+      "air": 46.4,
+      "total": 95.3
+     },
+     "cost": 19500,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 95.3 MMBtu/yr (target 115). Cost $19,500 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 24.7 MMBtu/yr",
+     "Windows: 24.2 MMBtu/yr",
+     "Air leaks: 46.4 MMBtu/yr",
+     "Total: 95.3 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $19,500 more, saves 166.2 MMBtu/yr: $117 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Not quite: walls are already at their best option. One step up on air leaks saves the most: 23.2 MMBtu/yr.",
+     "Not quite: windows are already at their best option. One step up on air leaks saves the most: 23.2 MMBtu/yr.",
+     "Right: one step up on air leaks saves the most: 23.2 MMBtu/yr.",
+     "Not quite: one step up on air leaks saves the most: 23.2 MMBtu/yr."
+    ],
+    "arrows": {
+     "walls": 0.2556935817805383,
+     "windows": 0.2505175983436853,
+     "air": 0.4803312629399586
+    },
+    "house": "House view: heat-loss arrows. Walls 24.7, windows 24.2, air leaks 46.4 MMBtu/yr."
+   },
+   "r21/triple/tight": {
+    "result": {
+     "loss": {
+      "walls": 24.7,
+      "windows": 24.2,
+      "air": 23.2,
+      "total": 72.1
+     },
+     "cost": 22000,
+     "outcome": "over-budget"
+    },
+    "outcome": "Over budget. Heating load 72.1 MMBtu/yr (target 115). Cost $22,000 of $19,000 budget.",
+    "breakdown": [
+     "Walls: 24.7 MMBtu/yr",
+     "Windows: 24.2 MMBtu/yr",
+     "Air leaks: 23.2 MMBtu/yr",
+     "Total: 72.1 MMBtu/yr"
+    ],
+    "stars": "",
+    "change": "R-21 walls: $22,000 more, saves 189.4 MMBtu/yr: $116 per MMBtu/yr saved.",
+    "debrief": "",
+    "next": [
+     "Every path is at its best option.",
+     "Every path is at its best option.",
+     "Every path is at its best option.",
+     "Every path is at its best option."
+    ],
+    "arrows": {
+     "walls": 0.2556935817805383,
+     "windows": 0.2505175983436853,
+     "air": 0.2401656314699793
+    },
+    "house": "House view: heat-loss arrows. Walls 24.7, windows 24.2, air leaks 23.2 MMBtu/yr."
+   }
+  }
+ }
+}
