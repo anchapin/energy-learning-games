@@ -23,6 +23,7 @@ test("offline export plays S2 by keyboard with no network and no machine paths o
   const page = await context.newPage();
   const network: string[] = [];
   page.on("request", (r) => /^https?:/.test(r.url()) && network.push(r.url()));
+  page.on("websocket", (ws) => network.push(ws.url()));
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(pathToFileURL(file).href);

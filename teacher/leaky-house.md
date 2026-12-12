@@ -44,6 +44,8 @@ W6 discussion: the house and its upgrades are the same; Fairbanks has about 5.3 
 
 ## Embed on a course page
 
+The frame fills the column up to 820px wide; the game reflows down to 360px.
+
 ```html
-<iframe src="https://anchapin.github.io/energy-learning-games/sim/leaky-house/" title="Leaky House" width="820" height="1600" loading="lazy"></iframe>
+<iframe src="https://anchapin.github.io/energy-learning-games/sim/leaky-house/" title="Leaky House" style="width: 100%; max-width: 820px; height: 1600px; border: 0;" loading="lazy"></iframe>
 ```
