@@ -77,6 +77,12 @@ for (const build of BUILDS) {
       }
     });
 
+    test("a pointer press never moves focus (no scroll jump for mouse and touch)", async ({ page }) => {
+      await press(page, W13, "pointer");
+      await expect(page.getByRole("status")).toHaveText("Year 1 of 3. Money available: $2,000. Bill with this year's upgrades: $1,277 a year.");
+      expect(await page.getByRole("button", { name: AIR1, exact: true }).evaluate((b) => b === document.activeElement)).toBe(false);
+    });
+
     test("at 360 px nothing scrolls sideways and every control is on screen", async ({ page }) => {
       await narrowViewport(page, 360);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);

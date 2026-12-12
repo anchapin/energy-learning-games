@@ -30,7 +30,7 @@ export type Strings = typeof en;
 // US Spanish, informal; numbers, units and $ amounts as in English (specs/localization.md).
 export const es: Strings = {
   intro:
-    "Tienes $6,000 al año durante tres años para mejorar la casa de Denver; el dinero que no gastes se acumula. Cada mejora baja la factura desde el año en que la compras. Elige el orden que haga más bajo lo que pagas de energía en 10 años.",
+    "Tienes $6,000 al año durante tres años para mejorar la casa de Denver; el dinero que no gastes se acumula. Cada mejora baja la factura desde el año en que la compras. Elige el orden que te haga pagar menos de energía en 10 años.",
   status: (year, of, money, bill) => `Año ${year} de ${of}. Dinero disponible: ${money}. Factura con las mejoras de este año: ${bill} al año.`,
   statusDone: (total, best) => `Plan terminado. Total de facturas de energía en 10 años: ${total} (mejor plan ${best}).`,
   step: (group, label, cost) => `${group}: ${label} (+${cost})`,
