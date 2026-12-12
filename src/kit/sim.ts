@@ -2,7 +2,7 @@
 import { Display, Font, Node, Rectangle, RichText, VBox } from "scenerystack/scenery";
 import { Property } from "scenerystack/axon";
 import { Checkbox, TextPushButton } from "scenerystack/sun";
-import { downloadText, type Recorder } from "./analytics";
+import { askBeforeLosing, downloadText, type Recorder } from "./analytics";
 import { LANGUAGE_T, RECORD_T } from "./strings";
 
 export const FONT = "16px system-ui, sans-serif";
@@ -111,6 +111,7 @@ export function mount(content: Node, onLayout: (width: number) => void): { reque
 
 /** The opt-in record controls (#18): an unchecked checkbox, and a download button shown only while recording. */
 export function optInControls(rec: Recorder, filename: string, onChange: () => void): Node {
+  askBeforeLosing(rec);
   const on = new Property(false);
   const download = button(RECORD_T.download, () => downloadText(filename, rec.toJSON()));
   download.visible = false;
@@ -127,6 +128,16 @@ export function optInControls(rec: Recorder, filename: string, onChange: () => v
 }
 
 /** Link to this page in the other language (#31), in that language. */
-export const languageLink = (): RichText =>
-  // A function target navigates in this tab; a URL target would open a popup.
-  new RichText(`<a href="{{language}}">${LANGUAGE_T.label}</a>`, { font: FONT, links: { language: () => location.assign(LANGUAGE_T.href) }, linkFill: "#1d4ed8", tagName: "p" });
+// A function target navigates in this tab; a URL target would open a popup.
+export const languageLink = (): RichText => {
+  // One Enter on the link fires this twice; navigate once, so an unsaved record asks only once.
+  let last = -Infinity;
+  const go = () => {
+    const now = performance.now();
+    if (now - last > 500) location.assign(LANGUAGE_T.href);
+    last = now;
+  };
+  const link = new RichText(`<a href="{{language}}">${LANGUAGE_T.label}</a>`, { font: FONT, links: { language: go }, linkFill: "#1d4ed8", tagName: "p" });
+  link.setPDOMAttribute("lang", LANGUAGE_T.lang); // screen readers read the label in its own language
+  return link;
+};

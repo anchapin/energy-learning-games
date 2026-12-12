@@ -43,6 +43,16 @@ async function keyboardFollow(page: Page, name: string) {
   await Promise.all([page.waitForURL(/locale=/), page.keyboard.press("Enter")]);
 }
 
+/** Tab to the link and press Enter, without waiting for navigation. */
+async function keyboardFollowNoWait(page: Page, name: string) {
+  const link = page.getByRole("link", { name, exact: true });
+  for (let i = 0; !(await link.evaluate((l) => l === document.activeElement)); i++) {
+    if (i > 60) throw new Error(`Tab never reached the link "${name}"`);
+    await page.keyboard.press("Tab");
+  }
+  await page.keyboard.press("Enter");
+}
+
 for (const game of GAMES) {
   for (const build of BUILDS) {
     test.describe(`${build.name} ${game.en}`, () => {
@@ -73,15 +83,42 @@ for (const game of GAMES) {
         await narrowViewport(page, 360);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
         await expectControlsOnScreen(page, 360);
+        // expectControlsOnScreen skips controls with no box, so also require the game's first control to be laid out.
+        const control = page.getByRole(game.choose.role, { name: game.choose.name, exact: true });
+        await control.scrollIntoViewIfNeeded();
+        expect(await control.boundingBox()).not.toBeNull();
       });
 
       test("L-3 the language link switches both ways by keyboard", async ({ page }) => {
         await page.goto(`${build.dir}${game.path}`);
         await expect(page.locator("html")).toHaveAttribute("lang", "en");
+        const spanishLang = await page.getByRole("link", { name: "Español", exact: true }).evaluate((l) => l.closest("[lang]")!.getAttribute("lang"));
+        expect(spanishLang).toBe("es"); // read in its own language by screen readers
         await keyboardFollow(page, "Español");
         await expect(page.getByRole("heading", { level: 1, name: game.es, exact: true })).toBeVisible();
         await keyboardFollow(page, "English");
         await expect(page.getByRole("heading", { level: 1, name: game.en, exact: true })).toBeVisible();
+        await expect(page.locator("html")).toHaveAttribute("lang", "en");
+      });
+
+      test("L-3 switching language asks before dropping an unsaved record (regression)", async ({ page }) => {
+        test.skip(game.path === "rated-performance/", "this game has no record");
+        await page.goto(`${build.dir}${game.path}`);
+        await expect(page.getByRole("status")).not.toBeEmpty();
+        const box = page.getByRole("checkbox", { name: "Record my choices on this device (nothing is sent anywhere)", exact: true });
+        await box.focus();
+        await page.keyboard.press("Space");
+        if (game.choose.role === "button" && build.canvas) await clickAt(page, "button", "Run full simulation");
+        else if (game.choose.role === "button") await page.getByRole("button", { name: "Run full simulation", exact: true }).click();
+        else if (build.canvas) await clickAt(page, "radio", "R-13");
+        else await page.getByText("R-13", { exact: true }).click();
+        const dialogs: string[] = [];
+        page.on("dialog", (d) => {
+          dialogs.push(d.type());
+          void d.dismiss(); // stay on the page
+        });
+        await keyboardFollowNoWait(page, "Español");
+        await expect.poll(() => dialogs).toEqual(["beforeunload"]);
         await expect(page.locator("html")).toHaveAttribute("lang", "en");
       });
 

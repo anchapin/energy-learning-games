@@ -1,7 +1,7 @@
 // Shared plain-DOM pieces for the games' prototypes (#17).
 import "./kit.css";
 import { LANGUAGE_T, RECORD_T } from "./strings";
-import { downloadText, type Recorder } from "./analytics";
+import { askBeforeLosing, downloadText, type Recorder } from "./analytics";
 
 export const $ = (id: string): HTMLElement => {
   const el = document.getElementById(id);
@@ -41,6 +41,7 @@ export function optInControls(container: HTMLElement, rec: Recorder, filename: s
     row.hidden = !box.checked;
   });
   container.replaceChildren(label, row);
+  askBeforeLosing(rec);
 }
 
 /** Link to this page in the other language (#31), in that language. */
