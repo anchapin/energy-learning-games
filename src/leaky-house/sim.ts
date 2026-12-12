@@ -9,7 +9,7 @@ import { button, createStatus, FONT, INK, live, MAX_WIDTH, mount, MUTED, optInCo
 import { ANALYTICS_ENABLED, createRecorder } from "../kit/analytics";
 import {
   AIR_SEALING, ALL_LEVELS, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, FOUNDATIONS, houseViewLabel, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY,
-  barMax, barValues, disclaimerFor, MORE_TERMS, pathsOf, ROOFS, startDesign, SYSTEMS, type FoundationId, type RoofId, type SystemId,
+  barMax, barValues, disclaimerFor, introLines, MORE_TERMS, nextStepQuestion, pathsOf, ROOFS, startDesign, SYSTEMS, type FoundationId, type RoofId, type SystemId,
   fewestUpgradesToWin, levelById, NEXT_STEP_QUESTION, nextStepBest, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS,
   type AirId, type Design, type LevelId, type WallId, type WindowId,
 } from "./model";
@@ -97,7 +97,7 @@ for (const p of [levelProperty, ...designProperties] as Property<string>[]) {
       if (soundProperty.value) playCue(cueFor(cuedOutcome, now));
       const d = currentDesign();
       const res = evaluate(d, levelById(levelProperty.value));
-      rec.record("choose", { level: levelProperty.value, wall: d.wall, window: d.window, air: d.air, roof: d.roof, foundation: d.foundation, system: d.system, outcome: res.outcome, load: res.loss.total, cost: res.cost });
+      rec.record("choose", { level: levelProperty.value, wall: d.wall, window: d.window, air: d.air, roof: d.roof, foundation: d.foundation, system: d.system, outcome: res.outcome, energy: res.energy, load: res.loss.total, cost: res.cost });
       cuedOutcome = now;
     });
   });
@@ -217,6 +217,7 @@ const debrief = para("");
 live(change, starsLine, debrief, predictFeedback, nextFeedback, nextQuestion);
 
 const status = createStatus();
+const intro = introLines(levelById("denver")).map((line) => para(line)); // per level: what to bring under the target
 const disclaimer = para(DISCLAIMER, TINY, COLORS.muted); // per level: cooling levels state the cooling simplification
 
 const content = new VBox({
@@ -227,8 +228,7 @@ const content = new VBox({
         new VBox({
           align: "left",
           children: [
-            para("Bring the house's yearly heating load under the target without going over budget."),
-            para("Heat escapes through walls, windows and air leaks: look at where it goes before you spend."),
+            ...intro,
           ],
         }),
         soundToggle,
@@ -269,7 +269,8 @@ function render() {
   NEXT_KEYS.forEach(([k], i) => (nextButtons[i]!.visible = paths.includes(k)));
   nextButtonRow.children[1]!.visible = paths.includes("roof") || paths.includes("foundation");
   const anyStep = Object.keys(nextStepSavings(d, level)).length > 0;
-  setText(nextQuestion, anyStep ? NEXT_STEP_QUESTION : nextStepText(d, level, null));
+  setText(nextQuestion, anyStep ? nextStepQuestion(level) : nextStepText(d, level, null));
+  introLines(level).forEach((line, i) => setText(intro[i]!, line));
   nextButtonRow.visible = anyStep;
   setText(nextFeedback, anyStep && nextGuessProperty.value ? nextStepText(d, level, nextGuessProperty.value) : "");
   setText(par, parText(level));

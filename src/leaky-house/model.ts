@@ -351,6 +351,17 @@ export function nextStepSavings(d: Design, level: Level): Partial<Record<PathKey
 }
 
 export const NEXT_STEP_QUESTION = "Predict before your next upgrade: one step up on which path shrinks its heat loss most?";
+/** On cooling levels the path numbers include heat coming in, so the question names both seasons. */
+export const nextStepQuestion = (level: Level): string =>
+  level.cdd ? "Predict before your next upgrade: one step up on which path shrinks its heating and cooling load most?" : NEXT_STEP_QUESTION;
+
+/** The two intro sentences for a level: what to bring under the target, and where the heat goes. */
+export function introLines(level: Level): [string, string] {
+  const what = level.system ? "electricity use" : level.cdd ? "heating and cooling load" : "heating load";
+  const where = listWords(pathsOf(level).map((p) => PATH[p].name));
+  const moves = level.cdd ? "Heat moves in and out through" : "Heat escapes through";
+  return [`Bring the house's yearly ${what} under the target without going over budget.`, `${moves} ${where}: look at where it goes before you spend.`];
+}
 
 /** The path whose one-step upgrade saves most, or null when every path is at its best. */
 export function nextStepBest(d: Design, level: Level): PathKey | null {

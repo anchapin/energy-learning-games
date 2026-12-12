@@ -4,7 +4,7 @@ import data from "../../data/noaa-normals-1991-2020.json";
 import {
   ALL_LEVELS, allDesigns, heatLoss, arrowFractions, breakdownLines, changeText, costOf, debriefText, evaluate, fewestUpgradesToWin, FOUNDATIONS,
   houseViewLabel, LEVELS, levelById, nextStepSavings, nextStepText, parDesign, pathsOf, PROGRESSION, ROOFS, startDesign, stars, type Design,
-  barValues, DISCLAIMER, disclaimerFor, GLOSSARY, MORE_TERMS, outcomeText, starsText, SYSTEMS,
+  barValues, DISCLAIMER, disclaimerFor, GLOSSARY, introLines, MORE_TERMS, NEXT_STEP_QUESTION, nextStepQuestion, outcomeText, starsText, SYSTEMS,
 } from "./model";
 
 const attic = levelById("minneapolis-attic");
@@ -205,7 +205,12 @@ describe("cooling and the heat pump (spec: Cooling and the heat pump)", () => {
     expect(changeText(start, { ...start, system: "hp" }, heatPump)).toBe(
       "Heat pump: $9,000 more, saves 87.7 MMBtu/yr: $103 per MMBtu/yr saved.",
     );
-    expect(debriefText(d, heatPump)).toMatch(/The cheapest winning design here is R-7 \(existing\) walls, .* and heat pump, for \$10,500\. You found it\.$/);
+    expect(debriefText(d, heatPump)).toBe(
+      "Debrief: the existing house in Denver moves the most heat (heating and cooling) through windows (48.3 of 163.0 MMBtu/yr). " +
+        "Your biggest remaining heat flow is windows (48.3 MMBtu/yr). " +
+        "The cheapest winning design here is R-7 (existing) walls, single pane (existing) windows, sealed, 0.5 ACH air sealing, " +
+        "R-11 (existing) roof, uninsulated (existing) foundation and heat pump, for $10,500. You found it.",
+    );
   });
 
   it("the heat-pump bar shows electricity split by load, summing to the electricity use", () => {
@@ -213,8 +218,25 @@ describe("cooling and the heat pump (spec: Cooling and the heat pump)", () => {
     const v = barValues(r, heatPump);
     expect(Object.keys(v)).toEqual(["walls", "windows", "air", "roof", "foundation"]);
     expect(Object.values(v).reduce((a, b) => a + b, 0)).toBeCloseTo(150.6, 9);
-    expect(v.windows! / v.walls!).toBeCloseTo(48.3 / 36.1, 9);
+    const loads = { walls: 36.1, windows: 48.3, air: 46.4, roof: 12.9, foundation: 19.3 };
+    for (const [k, load] of Object.entries(loads)) expect(v[k as keyof typeof loads], k).toBeCloseTo((load * 150.6) / 163, 9);
     expect(barValues(evaluate(startDesign(summer), summer), summer)).toEqual({ walls: 24.6, windows: 33, air: 31.7, roof: 8.8 });
+  });
+
+  it("intro and next-upgrade question name each level's own quantity and paths", () => {
+    expect(introLines(levelById("denver"))).toEqual([
+      "Bring the house's yearly heating load under the target without going over budget.",
+      "Heat escapes through walls, windows and air leaks: look at where it goes before you spend.",
+    ]);
+    expect(introLines(basement)[1]).toBe("Heat escapes through walls, windows, air leaks, the roof and the foundation: look at where it goes before you spend.");
+    expect(introLines(summer)).toEqual([
+      "Bring the house's yearly heating and cooling load under the target without going over budget.",
+      "Heat moves in and out through walls, windows, air leaks and the roof: look at where it goes before you spend.",
+    ]);
+    expect(introLines(heatPump)[0]).toBe("Bring the house's yearly electricity use under the target without going over budget.");
+    expect(nextStepQuestion(levelById("denver"))).toBe(NEXT_STEP_QUESTION);
+    expect(nextStepQuestion(basement)).toBe(NEXT_STEP_QUESTION);
+    expect(nextStepQuestion(summer)).toBe("Predict before your next upgrade: one step up on which path shrinks its heating and cooling load most?");
   });
 
   it("states the cooling simplification and adds the new terms", () => {

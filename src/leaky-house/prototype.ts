@@ -1,6 +1,6 @@
 // Plain-DOM prototype of Leaky House. All numbers and text come from the shared model (LH-8).
 import {
-  AIR_SEALING, ALL_LEVELS, arrowFractions, barMax, barValues, disclaimerFor, MORE_TERMS, SYSTEMS, breakdownLines, changeText, DATA_SOURCES_URL, FOUNDATIONS, houseViewLabel, debriefText, DISCLAIMER, evaluate, GLOSSARY, levelById, pathsOf, ROOFS, startDesign,
+  AIR_SEALING, ALL_LEVELS, arrowFractions, barMax, barValues, disclaimerFor, introLines, MORE_TERMS, nextStepQuestion, SYSTEMS, breakdownLines, changeText, DATA_SOURCES_URL, FOUNDATIONS, houseViewLabel, debriefText, DISCLAIMER, evaluate, GLOSSARY, levelById, pathsOf, ROOFS, startDesign,
   fewestUpgradesToWin, NEXT_STEP_QUESTION, nextStepBest, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS, type Design, type LevelId,
 } from "./model";
 import { $, buttonRow, optInControls, setStatus } from "../kit/dom";
@@ -73,7 +73,7 @@ for (const g of GROUPS) {
       }
       const res = evaluate(design, levelById(levelId));
       const after = res.outcome;
-      rec.record("choose", { level: levelId, wall: design.wall, window: design.window, air: design.air, roof: design.roof, foundation: design.foundation, system: design.system, outcome: after, load: res.loss.total, cost: res.cost });
+      rec.record("choose", { level: levelId, wall: design.wall, window: design.window, air: design.air, roof: design.roof, foundation: design.foundation, system: design.system, outcome: after, energy: res.energy, load: res.loss.total, cost: res.cost });
       if (soundBox.checked) playCue(cueFor(before, after));
       render();
     });
@@ -93,7 +93,6 @@ buttonRow(
     render();
   } })),
 );
-$("next-q").textContent = NEXT_STEP_QUESTION;
 const NEXT_KEYS = [["walls", "Walls"], ["windows", "Windows"], ["air", "Air leaks"], ["roof", "Roof"], ["foundation", "Foundation"]] as const;
 const nextButtons = buttonRow(
   $("next-buttons"),
@@ -135,7 +134,8 @@ function render() {
     }),
   );
   const anyStep = Object.keys(nextStepSavings(design, level)).length > 0;
-  $("next-q").textContent = anyStep ? NEXT_STEP_QUESTION : nextStepText(design, level, null);
+  $("next-q").textContent = anyStep ? nextStepQuestion(level) : nextStepText(design, level, null);
+  $("intro").textContent = introLines(level).join(" ");
   $("next-buttons").hidden = !anyStep;
   $("next-feedback").textContent = anyStep && nextGuess ? nextStepText(design, level, nextGuess) : "";
   $("par").textContent = parText(level);

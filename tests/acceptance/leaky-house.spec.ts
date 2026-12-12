@@ -1,6 +1,6 @@
 // Acceptance suite for specs/leaky-house.md. Every build must pass it through its driver.
 import { expect, test, type Page } from "@playwright/test";
-import { clickAt, keyboardPress, expectOptInFits, optInAndDownload, rightMarginInk, narrowViewport } from "./kit";
+import { clickAt, keyboardPress, expectOptInFits, optInAndDownload, rightMarginInk, narrowViewport, expectControlsOnScreen } from "./kit";
 import {
   AIR_SEALING,
   DATA_SOURCES_URL,
@@ -387,12 +387,7 @@ for (const driver of DRIVERS) {
       await expect(page.getByRole("status")).toHaveText(PROGRESSION_STATUS.P4);
       await driver.pointerPress(page, "Foundation");
       await expect(page.getByText(/^(Right|Not quite): one step up on /)).toHaveCount(1);
-      for (const role of ["radio", "button", "checkbox"] as const) {
-        for (const el of await page.getByRole(role).all()) {
-          const bb = await el.boundingBox();
-          if (bb) expect(bb.x + bb.width, `${role} ${await el.getAttribute("aria-label") ?? await el.textContent()}`).toBeLessThanOrEqual(360);
-        }
-      }
+      await expectControlsOnScreen(page);
       await expect.poll(() => rightMarginInk(page)).toBe(0);
     });
 
@@ -400,6 +395,8 @@ for (const driver of DRIVERS) {
       const group = (name: string) => page.getByRole("radiogroup", { name, exact: true });
       await driver.keyboardChoose(page, "Atlanta: summer");
       await expect(page.getByRole("status")).toHaveText(PROGRESSION_STATUS.P5);
+      await expect(page.getByText("Bring the house's yearly heating and cooling load under the target without going over budget.")).toBeVisible();
+      await expect(page.getByText(/shrinks its heating and cooling load most\?$/)).toBeVisible();
       await expect(group("Roof")).toHaveCount(1);
       await expect(group("Foundation")).toHaveCount(0);
       await expect(group("System")).toHaveCount(0);
@@ -418,12 +415,7 @@ for (const driver of DRIVERS) {
       await expect(page.getByRole("radiogroup", { name: "System", exact: true })).toHaveCount(1);
       for (const label of ["Sealed, 0.5 ACH", "Heat pump"]) await driver.pointerChoose(page, label);
       await expect(page.getByRole("status")).toHaveText(PROGRESSION_STATUS.P8);
-      for (const role of ["radio", "button", "checkbox"] as const) {
-        for (const el of await page.getByRole(role).all()) {
-          const bb = await el.boundingBox();
-          if (bb) expect(bb.x + bb.width, `${role} ${await el.getAttribute("aria-label") ?? await el.textContent()}`).toBeLessThanOrEqual(360);
-        }
-      }
+      await expectControlsOnScreen(page);
       await expect.poll(() => rightMarginInk(page)).toBe(0);
     });
 
