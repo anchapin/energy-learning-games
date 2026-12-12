@@ -1,10 +1,11 @@
 // SceneryStack build of Leaky House. All numbers and text come from the shared model (LH-8).
 import { Property } from "scenerystack/axon";
-import { Display, FlowBox, Font, HBox, Node, Path, Rectangle, RichText, Text, VBox } from "scenerystack/scenery";
+import { FlowBox, HBox, Node, Path, Rectangle, RichText, Text, VBox } from "scenerystack/scenery";
 import { Shape } from "scenerystack/kite";
 import { Vector2 } from "scenerystack/dot";
 import { ArrowNode } from "scenerystack/scenery-phet";
-import { Checkbox, TextPushButton, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
+import { Checkbox, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
+import { button, createStatus, FONT, INK, live, MAX_WIDTH, mount, MUTED, para, setText, SMALL, TINY } from "../kit/sim";
 import {
   AIR_SEALING, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, houseViewLabel, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY, LEVELS,
   levelById, NEXT_STEP_QUESTION, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS,
@@ -12,18 +13,7 @@ import {
 } from "./model";
 import { cueFor, playCue, soundOnByDefault } from "./sound";
 
-const FONT = "16px system-ui, sans-serif";
-const COLORS = { walls: "#b45309", windows: "#2563eb", air: "#15803d", ink: "#1c1917", muted: "#57534e" };
-const MAX_WIDTH = 760;
-const MARGIN = 16;
-
-// Visible, wrapping text that is also in the accessibility tree as the given tag.
-const wrapped: RichText[] = [];
-const para = (text: string, font = FONT, fill = COLORS.ink, tagName = "p") => {
-  const t = new RichText(text, { font, fill, lineWrap: MAX_WIDTH, tagName, innerContent: text });
-  wrapped.push(t);
-  return t;
-};
+const COLORS = { walls: "#b45309", windows: "#2563eb", air: "#15803d", ink: INK, muted: MUTED };
 
 const levelProperty = new Property<LevelId>("denver");
 const wallProperty = new Property<WallId>(DEFAULT_DESIGN.wall);
@@ -148,23 +138,10 @@ const breakdown = swatchKeys.map((k) => ({
 }));
 breakdown.forEach((b) => (b.row = new HBox({ spacing: 8, children: [b.swatch, b.text] })));
 
-const liveLines = new Set<RichText>();
-const setText = (t: RichText, text: string) => {
-  t.string = text;
-  t.innerContent = text;
-  // Hidden nodes leave the layout and the accessibility tree; live regions must stay so their first text is announced.
-  if (!liveLines.has(t)) t.visible = text !== "";
-};
-
 // LH-13: predict before playing; never required.
 const predictButtons = [1, 2, 3].map((n) => {
   const label = `${n} upgrade${n === 1 ? "" : "s"}`;
-  return new TextPushButton(label, {
-    font: new Font({ size: 16, family: "system-ui, sans-serif" }),
-    accessibleName: label,
-    positionInPDOM: true,
-    listener: () => (guessProperty.value = n),
-  });
+  return button(label, () => (guessProperty.value = n));
 });
 const predictFeedback = para("");
 const predict = new VBox({
@@ -177,12 +154,7 @@ const nextFeedback = para("");
 const nextButtonRow = new HBox({
   spacing: 8,
   children: ([["walls", "Walls"], ["windows", "Windows"], ["air", "Air leaks"]] as const).map(([key, label]) => {
-    return new TextPushButton(label, {
-      font: new Font({ size: 16, family: "system-ui, sans-serif" }),
-      accessibleName: label,
-      positionInPDOM: true,
-      listener: () => (nextGuessProperty.value = key),
-    });
+    return button(label, () => (nextGuessProperty.value = key));
   }),
 });
 const nextStep = new VBox({ align: "left", spacing: 8, children: [nextQuestion, nextButtonRow, nextFeedback] });
@@ -191,20 +163,13 @@ const change = para("", `italic ${FONT}`);
 const starsLine = para("", `bold ${FONT}`, "#166534");
 const debrief = para("");
 // LH-18: lines that change after a choice are announced without moving focus.
-for (const t of [change, starsLine, debrief, predictFeedback, nextFeedback, nextQuestion]) {
-  t.setPDOMAttribute("aria-live", "polite");
-  liveLines.add(t);
-}
+live(change, starsLine, debrief, predictFeedback, nextFeedback, nextQuestion);
 
-const statusBox = new Rectangle(0, 0, MAX_WIDTH, 44, { cornerRadius: 6 });
-const status = new RichText("", { font: `bold ${FONT}`, tagName: "p", ariaRole: "status", lineWrap: MAX_WIDTH - 32 });
-const statusNode = new Node({ children: [statusBox, status] });
+const status = createStatus();
 
 const content = new VBox({
       align: "left",
       spacing: 16,
-      x: MARGIN,
-      y: 24,
       children: [
         para("Leaky House", `bold 30px system-ui, sans-serif`, COLORS.ink, "h1"),
         new VBox({
@@ -216,32 +181,28 @@ const content = new VBox({
         }),
         soundToggle,
         para("Terms", `bold ${FONT}`, COLORS.ink, "h2"),
-        new VBox({ tagName: "ul", align: "left", spacing: 4, children: GLOSSARY.map((g) => para(g, "14px system-ui, sans-serif", COLORS.ink, "li")) }),
+        new VBox({ tagName: "ul", align: "left", spacing: 4, children: GLOSSARY.map((g) => para(g, SMALL, COLORS.ink, "li")) }),
         predict,
         nextStep,
         par,
         controls,
         bar,
         new VBox({ align: "left", spacing: 4, children: breakdown.map((b) => b.row) }),
-        para("The black line on the bar is the target.", "14px system-ui, sans-serif", COLORS.muted),
+        para("The black line on the bar is the target.", SMALL, COLORS.muted),
         houseView,
         change,
-        statusNode,
+        status.node,
         starsLine,
         debrief,
-        para(DISCLAIMER, "13px system-ui, sans-serif", COLORS.muted),
+        para(DISCLAIMER, TINY, COLORS.muted),
         new RichText('<a href="{{sources}}">Data sources</a>', {
-          font: "13px system-ui, sans-serif",
+          font: TINY,
           links: { sources: DATA_SOURCES_URL },
           linkFill: "#1d4ed8",
           tagName: "p",
         }),
       ],
     });
-const root = new Node({
-  renderer: "canvas", // no duplicate SVG text in the DOM; the accessible copy lives in the PDOM
-  children: [content],
-});
 
 function render() {
   const level = levelById(levelProperty.value);
@@ -274,48 +235,18 @@ function render() {
     breakdown[i]!.text.string = line;
     breakdown[i]!.text.innerContent = line;
   });
-  const text = outcomeText(r, level);
-  const win = r.outcome === "win";
-  status.string = text;
-  status.innerContent = text;
-  status.fill = win ? "#166534" : "#991b1b";
-  statusBox.fill = win ? "#f0fdf4" : "#fef2f2";
-  statusBox.setRect(0, 0, BAR_W, status.height + 24);
-  status.left = 16;
-  status.centerY = statusBox.centerY;
+  status.set(outcomeText(r, level), r.outcome === "win" ? "good" : "bad", BAR_W);
 }
-let layoutPending = true; // any change can rewrap the status text, so re-fit the canvas height next frame
+// Fit the layout to the window width (LH-9): the kit wraps text; the game sizes the bar and the groups.
+const { requestLayout } = mount(content, (w) => {
+  BAR_W = w;
+  barTrack.setRect(0, 0, w, BAR_H);
+  controls.preferredWidth = w;
+  render();
+});
 for (const p of [levelProperty, wallProperty, windowProperty, airProperty, guessProperty, nextGuessProperty] as Property<unknown>[]) {
   p.lazyLink(() => {
     render();
-    layoutPending = true;
+    requestLayout();
   });
 }
-render();
-
-const display = new Display(root, { width: MAX_WIDTH + 2 * MARGIN, height: 720, backgroundColor: "#ffffff", accessibility: true });
-document.body.appendChild(display.domElement);
-// The positioned PDOM is position:fixed; a no-op transform makes the display its containing block, so it scrolls with the page.
-display.domElement.style.transform = "translateZ(0)";
-display.initializeEvents();
-
-// Fit the layout to the window width (LH-9): wrap text and groups, resize the bar.
-function layout() {
-  const w = Math.max(240, Math.min(MAX_WIDTH, window.innerWidth - 2 * MARGIN));
-  BAR_W = w;
-  barTrack.setRect(0, 0, w, BAR_H);
-  for (const t of wrapped) t.lineWrap = w;
-  status.lineWrap = w - 32;
-  controls.preferredWidth = w;
-  render();
-  display.setWidthHeight(w + 2 * MARGIN, Math.ceil(content.bottom + 24));
-  display.updateDisplay();
-}
-window.addEventListener("resize", () => (layoutPending = true));
-layout();
-display.updateOnRequestAnimationFrame(() => {
-  if (layoutPending) {
-    layoutPending = false;
-    layout();
-  }
-});

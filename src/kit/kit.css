@@ -1,0 +1,12 @@
+/* Shared prototype styles (#17): page, buttons, status line, notes, live regions. */
+body { font: 16px/1.4 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1c1917; }
+.button-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.button-row[hidden] { display: none; }
+.button-row button { font: inherit; padding: 0.35rem 0.8rem; border-radius: 6px; border: 1px solid #a8a29e; background: #fff; cursor: pointer; }
+.button-row button:disabled { opacity: 0.5; cursor: default; }
+[role="status"] { font-weight: 600; padding: 0.75rem 1rem; border-radius: 6px; background: #fef2f2; color: #991b1b; }
+[role="status"][data-tone="good"] { background: #f0fdf4; color: #166534; }
+[role="status"][data-tone="neutral"] { background: #f5f5f4; color: #1c1917; }
+.note { font-size: 0.875rem; color: #57534e; }
+/* Empty live regions stay in the accessibility tree so their first text is announced. */
+[aria-live]:empty { margin: 0; }
