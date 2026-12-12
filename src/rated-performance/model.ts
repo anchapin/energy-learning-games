@@ -1,5 +1,6 @@
 // Rated Performance model: see specs/rated-performance.md. Pure and shared by both builds (RP-10).
 import { heatLoss, levelById, type Design as EnvelopeDesign } from "../leaky-house/model";
+import { T } from "./strings";
 
 const HDD = levelById("denver").hdd; // the cited 1991–2020 normal
 const FLOOR_AREA = 2000; // ft²
@@ -16,32 +17,32 @@ const f1 = (n: number) => n.toFixed(1);
 type Opt<T> = { readonly value: T; readonly label: string; readonly cost: number };
 const freeze = <T>(x: T): T => Object.freeze(x);
 export const GROUPS = freeze({
-  use: { name: "Building use", options: freeze([
-    { value: 10, label: "Light plug loads (10 MMBtu/yr)", cost: 0 },
-    { value: 20, label: "Typical plug loads (20 MMBtu/yr)", cost: 0 },
-    { value: 40, label: "Heavy plug loads (40 MMBtu/yr)", cost: 0 },
+  use: { name: T.groups.use.name, options: freeze([
+    { value: 10, label: T.groups.use.options[0]!, cost: 0 },
+    { value: 20, label: T.groups.use.options[1]!, cost: 0 },
+    { value: 40, label: T.groups.use.options[2]!, cost: 0 },
   ] as Opt<number>[]) },
-  wall: { name: "Walls", options: freeze([
-    { value: "r13", label: "R-13 (reference)", cost: 0 },
-    { value: "r21", label: "R-21 (+$3,000)", cost: 3000 },
+  wall: { name: T.groups.wall.name, options: freeze([
+    { value: "r13", label: T.groups.wall.options[0]!, cost: 0 },
+    { value: "r21", label: T.groups.wall.options[1]!, cost: 3000 },
   ] as Opt<string>[]) },
-  window: { name: "Windows", options: freeze([
-    { value: "double", label: "Double pane (reference)", cost: 0 },
-    { value: "triple", label: "Triple pane (+$5,000)", cost: 5000 },
+  window: { name: T.groups.window.name, options: freeze([
+    { value: "double", label: T.groups.window.options[0]!, cost: 0 },
+    { value: "triple", label: T.groups.window.options[1]!, cost: 5000 },
   ] as Opt<string>[]) },
-  air: { name: "Air sealing", options: freeze([
-    { value: "sealed", label: "Sealed, 0.5 ACH (reference)", cost: 0 },
-    { value: "tight", label: "Tight, 0.25 ACH (+$2,500)", cost: 2500 },
+  air: { name: T.groups.air.name, options: freeze([
+    { value: "sealed", label: T.groups.air.options[0]!, cost: 0 },
+    { value: "tight", label: T.groups.air.options[1]!, cost: 2500 },
   ] as Opt<string>[]) },
-  lpd: { name: "Lighting", options: freeze([
-    { value: 1.0, label: "1.0 W/ft² (reference)", cost: 0 },
-    { value: 0.7, label: "0.7 W/ft² (+$1,500)", cost: 1500 },
-    { value: 0.5, label: "0.5 W/ft² (+$3,000)", cost: 3000 },
+  lpd: { name: T.groups.lpd.name, options: freeze([
+    { value: 1.0, label: T.groups.lpd.options[0]!, cost: 0 },
+    { value: 0.7, label: T.groups.lpd.options[1]!, cost: 1500 },
+    { value: 0.5, label: T.groups.lpd.options[2]!, cost: 3000 },
   ] as Opt<number>[]) },
-  cop: { name: "Heat pump", options: freeze([
-    { value: 2.5, label: "COP 2.5 (reference)", cost: 0 },
-    { value: 3.0, label: "COP 3.0 (+$2,500)", cost: 2500 },
-    { value: 3.5, label: "COP 3.5 (+$5,000)", cost: 5000 },
+  cop: { name: T.groups.cop.name, options: freeze([
+    { value: 2.5, label: T.groups.cop.options[0]!, cost: 0 },
+    { value: 3.0, label: T.groups.cop.options[1]!, cost: 2500 },
+    { value: 3.5, label: T.groups.cop.options[2]!, cost: 5000 },
   ] as Opt<number>[]) },
 });
 export type GroupKey = keyof typeof GROUPS;
@@ -77,69 +78,60 @@ export const allChoices = (use: number): Choice[] =>
 export const bestPoints = (use: number): number => Math.max(...allChoices(use).map(points));
 
 export function statusText(c: Choice): string {
-  const head = costOf(c) > BUDGET ? "Over budget." : `${points(c)} of ${MAX_POINTS} points.`;
-  return `${head} Proposed ${f1(proposed(c).total)} MMBtu/yr vs baseline ${f1(baseline(c).total)}: ${f1(percentBetter(c))}% better. Cost ${usd(costOf(c))} of ${usd(BUDGET)} budget.`;
+  const head = costOf(c) > BUDGET ? T.overBudget : T.pointsHead(points(c), MAX_POINTS);
+  return T.status(head, f1(proposed(c).total), f1(baseline(c).total), f1(percentBetter(c)), usd(costOf(c)), usd(BUDGET));
 }
 export const statusTone = (c: Choice): "good" | "bad" => (points(c) > 0 ? "good" : "bad");
 
-const modelLine = (name: string, e: Energy) =>
-  `${name}: heating ${f1(e.heating)}, lighting ${f1(e.lighting)}, plug and process ${f1(e.plug)}, total ${f1(e.total)} MMBtu/yr.`;
-export const modelLines = (c: Choice): [string, string] => [modelLine("Baseline", baseline(c)), modelLine("Proposed", proposed(c))];
+const modelLine = (name: string, e: Energy) => T.modelLine(name, f1(e.heating), f1(e.lighting), f1(e.plug), f1(e.total));
+export const modelLines = (c: Choice): [string, string] => [modelLine(T.modelNames.baseline, baseline(c)), modelLine(T.modelNames.proposed, proposed(c))];
 
 export function unregulatedText(c: Choice): string {
   const plug = proposed(c).plug;
-  const head = `Plug and process loads: ${f1(plug)} MMBtu/yr in both models.`;
+  const head = T.unregulated(f1(plug));
   const pct = percentBetter(c);
   if (pct <= 0) return head;
   const [b, p] = [baseline(c).total - plug, proposed(c).total - plug];
-  return `${head} Without them this design would be ${f1(round1(((b - p) / b) * 100))}% better instead of ${f1(pct)}%.`;
+  return T.unregulatedWithout(head, f1(round1(((b - p) / b) * 100)), f1(pct));
 }
 
 export function bestText(c: Choice): string {
   const best = bestPoints(c.use);
   return points(c) === best && costOf(c) <= BUDGET && best > 0
-    ? `Most points possible here: ${best} of ${MAX_POINTS}. You reached the most points possible here.`
-    : `Most points possible here: ${best} of ${MAX_POINTS}.`;
+    ? T.bestReached(best, MAX_POINTS)
+    : T.best(best, MAX_POINTS);
 }
 
-export const POINTS_TEXT = "Points: 5% better earns 1 point, 10% 2, 15% 3, 20% 4, 25% or more 5.";
-export const INTRO =
-  "Rating systems often award energy points by comparing two models of one building: a baseline built by fixed rules, and your proposed design. First set up the baseline, then design to earn points within the budget.";
-export const DISCLAIMER =
-  "A simplified teaching version in the style of a performance-rating method, not any official method or rating system. It compares energy use, not energy cost, and counts heating, lighting and plug loads only. The heating degree-days are a real 1991–2020 climate normal (sources in the project's spec); every other value, including floor area, lighting hours, plug loads, reference values, efficiencies, costs and point thresholds, is illustrative.";
+export const POINTS_TEXT = T.pointsRule;
+export const INTRO = T.intro;
+export const DISCLAIMER = T.disclaimer;
 
 // ---- Part 1: baseline rules (RP-1)
 export type QuizAnswer = "reference" | "same";
-export const QUIZ_QUESTION = "What does the baseline model use?";
+export const QUIZ_QUESTION = T.quizQuestion;
 export const QUIZ = freeze([
-  { id: "walls", label: "Walls", answer: "reference" },
-  { id: "windows", label: "Windows", answer: "reference" },
-  { id: "air", label: "Air leakage", answer: "reference" },
-  { id: "lighting", label: "Lighting power", answer: "reference" },
-  { id: "heating", label: "Heating efficiency", answer: "reference" },
-  { id: "plug", label: "Plug and process loads", answer: "same" },
+  { id: "walls", label: T.quiz.walls.label, answer: "reference" },
+  { id: "windows", label: T.quiz.windows.label, answer: "reference" },
+  { id: "air", label: T.quiz.air.label, answer: "reference" },
+  { id: "lighting", label: T.quiz.lighting.label, answer: "reference" },
+  { id: "heating", label: T.quiz.heating.label, answer: "reference" },
+  { id: "plug", label: T.quiz.plug.label, answer: "same" },
 ] as const);
 export type QuizId = (typeof QUIZ)[number]["id"];
 export const QUIZ_BUTTONS: readonly { answer: QuizAnswer; label: string }[] = freeze([
-  { answer: "reference", label: "Reference value" },
-  { answer: "same", label: "Same as proposed" },
+  { answer: "reference", label: T.quizButtons.reference },
+  { answer: "same", label: T.quizButtons.same },
 ]);
 
 export function quizFeedback(id: QuizId, guess: QuizAnswer): string {
   const q = QUIZ.find((x) => x.id === id)!;
-  const name = q.label.toLowerCase();
-  if (q.answer === "reference") {
-    return guess === "reference"
-      ? `Right: this is a regulated input, so the baseline uses the method's fixed reference value for ${name} and every design is measured against the same yardstick.`
-      : `Not quite: this is a regulated input, so the baseline uses the method's fixed reference value for ${name}. Copying the design would let the design grade itself.`;
-  }
-  return guess === "same"
-    ? "Right: plug and process loads are unregulated, so both models use the same value, whatever the design."
-    : "Not quite: plug and process loads are unregulated, so both models use the same value. The design can't change them, so they can't earn or lose points.";
+  const name = T.quiz[q.id].mid;
+  if (q.answer === "reference") return guess === "reference" ? T.quizRegulatedRight(name) : T.quizRegulatedWrong(name);
+  return guess === "same" ? T.quizUnregulatedRight : T.quizUnregulatedWrong;
 }
 export const quizScoreText = (answers: Partial<Record<QuizId, QuizAnswer>>): string =>
-  `Baseline rules: ${QUIZ.filter((q) => answers[q.id] === q.answer).length} of ${QUIZ.length} right.`;
+  T.quizScore(QUIZ.filter((q) => answers[q.id] === q.answer).length, QUIZ.length);
 /** The quiz prompt for input `i` (0–5), or the closing line once all six are answered. */
 export const quizPrompt = (i: number): string =>
-  i < QUIZ.length ? `Input ${i + 1} of ${QUIZ.length}: ${QUIZ[i]!.label}. ${QUIZ_QUESTION}` : "Baseline set up: all six inputs answered.";
+  i < QUIZ.length ? T.quizPrompt(i + 1, QUIZ.length, QUIZ[i]!.label, QUIZ_QUESTION) : T.quizDone;
 

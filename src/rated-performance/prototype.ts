@@ -4,17 +4,22 @@ import {
   bestText, DISCLAIMER, GROUPS, INTRO, modelLines, POINTS_TEXT, QUIZ, QUIZ_BUTTONS, quizFeedback, quizPrompt, quizScoreText, START,
   statusText, statusTone, unregulatedText, type Choice, type GroupKey, type QuizAnswer, type QuizId,
 } from "./model";
+import { T } from "./strings";
 
 let choice: Choice = START;
 let quizIndex = 0;
 const answers: Partial<Record<QuizId, QuizAnswer>> = {};
 
+document.title = T.ui.prototypeTitle;
+$("title").textContent = T.ui.title;
+$("part1").textContent = T.ui.part1;
+$("part2").textContent = T.ui.part2;
 $("intro").textContent = INTRO;
 $("points-rule").textContent = POINTS_TEXT;
 $("note").textContent = DISCLAIMER;
 
 const answerButtons = buttonRow($("quiz-buttons"), QUIZ_BUTTONS.map((b) => ({ label: b.label, onPress: () => answer(b.answer) })));
-buttonRow($("quiz-next"), [{ label: "Next input", onPress: () => (quizIndex++, renderQuiz()) }]);
+buttonRow($("quiz-next"), [{ label: T.ui.nextInput, onPress: () => (quizIndex++, renderQuiz()) }]);
 const answered = () => QUIZ[quizIndex] !== undefined && answers[QUIZ[quizIndex]!.id] !== undefined;
 function answer(guess: QuizAnswer) {
   const q = QUIZ[quizIndex];

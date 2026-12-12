@@ -7,6 +7,7 @@ import {
   bestText, DISCLAIMER, GROUPS, INTRO, modelLines, POINTS_TEXT, QUIZ, QUIZ_BUTTONS, quizFeedback, quizPrompt, quizScoreText, START,
   statusText, statusTone, unregulatedText, type Choice, type GroupKey, type QuizAnswer, type QuizId,
 } from "./model";
+import { T } from "./strings";
 
 const H2 = "bold 20px system-ui, sans-serif";
 let width = 0;
@@ -20,7 +21,7 @@ const quizScoreLine = para("");
 live(quizPromptLine, quizFeedbackLine, quizScoreLine);
 const answerButtons = QUIZ_BUTTONS.map((b) => button(b.label, () => answer(b.answer)));
 const quizButtons = new HBox({ spacing: 8, children: answerButtons });
-const nextInputButton = button("Next input", () => {
+const nextInputButton = button(T.ui.nextInput, () => {
   quizIndex++;
   renderQuiz();
   requestLayout();
@@ -72,15 +73,15 @@ const content = new VBox({
   align: "left",
   spacing: 16,
   children: [
-    para("Rated Performance", "bold 30px system-ui, sans-serif", undefined, "h1"),
+    para(T.ui.title, "bold 30px system-ui, sans-serif", undefined, "h1"),
     para(INTRO),
-    para("Part 1: set up the baseline", H2, INK, "h2"),
+    para(T.ui.part1, H2, INK, "h2"),
     quizPromptLine,
     quizButtons,
     quizFeedbackLine,
     quizScoreLine,
     nextInputButton,
-    para("Part 2: design to earn points", H2, INK, "h2"),
+    para(T.ui.part2, H2, INK, "h2"),
     ...keys.map(groupNode),
     status.node,
     baselineLine,

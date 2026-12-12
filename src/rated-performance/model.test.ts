@@ -1,4 +1,5 @@
 // Rated Performance (specs/rated-performance.md). Expected values hand-copied from an independent oracle of the spec.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   allChoices, baseline, bestPoints, bestText, costOf, DISCLAIMER, GROUPS, modelLines, percentBetter, points, proposed, QUIZ,
@@ -69,7 +70,7 @@ describe("Rated Performance model", () => {
   });
 
   it("RP-7: names no rating system or standard and says what is illustrative", () => {
-    const text = JSON.stringify({ GROUPS, DISCLAIMER, QUIZ });
+    const text = readFileSync("src/rated-performance/strings.ts", "utf8"); // every player-facing string (#31)
     expect(text).not.toMatch(/LEED|ASHRAE|90\.1|Appendix G|ENERGY STAR|USGBC|IECC/i);
     expect(DISCLAIMER).toMatch(/not any official method or rating system/);
     expect(DISCLAIMER).toMatch(/illustrative/);

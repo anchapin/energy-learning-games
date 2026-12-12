@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Leaky House (prototype)</title>
+    <title></title>
     <style>
       .groups { display: flex; flex-wrap: wrap; gap: 1.5rem; }
       [role="radiogroup"] { display: flex; flex-direction: column; gap: 0.25rem; }
@@ -24,11 +24,11 @@
     </style>
   </head>
   <body>
-    <h1>Leaky House</h1>
-    <p id="intro">Bring the house's yearly heating load under the target without going over budget. Heat escapes through walls, windows and air leaks: look at where it goes before you spend.</p>
-    <p><label><input type="checkbox" id="sound" /> Sound</label></p>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+    <p><label><input type="checkbox" id="sound" /> <span id="sound-label"></span></label></p>
     <div id="record"></div>
-    <h2 class="terms-title">Terms</h2>
+    <h2 class="terms-title" id="terms-title"></h2>
     <ul class="terms" id="terms"></ul>
     <section class="predict" role="group" aria-labelledby="predict-q">
       <p id="predict-q" class="question"></p>
@@ -44,7 +44,7 @@
     <div class="groups" id="groups"></div>
     <div class="bars" id="bars" aria-hidden="true"></div>
     <ul class="breakdown" id="breakdown"></ul>
-    <p class="note">The black line on the bar is the target.</p>
+    <p class="note" id="bar-note"></p>
     <svg id="house" role="img" viewBox="0 0 320 275" width="320" height="275" style="max-width: 100%; height: auto; display: block;">
       <polygon points="80,155 160,95 240,155" fill="#a8a29e" />
       <rect x="90" y="155" width="140" height="110" fill="#e7e5e4" stroke="#1c1917" />
@@ -61,13 +61,13 @@
     <div role="status" id="status"></div>
     <div class="feedback"><p id="stars" aria-live="polite"></p><p id="debrief" aria-live="polite"></p></div>
     <section aria-labelledby="money-title">
-      <h2 class="terms-title" id="money-title">Money and carbon</h2>
+      <h2 class="terms-title" id="money-title"></h2>
       <ul class="breakdown" id="money" aria-live="polite"></ul>
       <p class="note" id="money-note"></p>
-      <p class="note"><a id="money-sources">Price and emission sources</a></p>
+      <p class="note"><a id="money-sources"></a></p>
     </section>
     <p class="note" id="note"></p>
-    <p class="note"><a id="sources">Data sources</a></p>
+    <p class="note"><a id="sources"></a></p>
     <script type="module" src="../../src/leaky-house/prototype.ts"></script>
   </body>
 </html>

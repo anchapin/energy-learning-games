@@ -5,6 +5,7 @@ import {
   CHOICES, choose, points, debriefText, DISCLAIMER, finalText, INTRO, isFinished, next, questionText, resultText, resultTone, ROUNDS,
   scoreText, START, TRAINING_TEXT, type ChoiceId, type State,
 } from "./model";
+import { T } from "./strings";
 
 let state: State = START;
 const rec = createRecorder("fast-or-right"); // opt-in, local only (FR-10, docs/analytics.md)
@@ -21,6 +22,8 @@ function again() {
   update(START);
 }
 
+document.title = T.ui.prototypeTitle;
+$("title").textContent = T.ui.title;
 $("intro").textContent = INTRO;
 $("training").textContent = TRAINING_TEXT;
 $("note").textContent = DISCLAIMER;
@@ -34,11 +37,11 @@ function update(s: State) {
   for (const b of choiceButtons) b.disabled = answered !== null;
   const r = ROUNDS[state.roundIndex]!;
   if (answered) setStatus($("status"), resultText(answered, r), resultTone(answered, r));
-  else setStatus($("status"), "Choose how to answer this question.", "neutral");
+  else setStatus($("status"), T.ui.choosePrompt, "neutral");
   $("score").textContent = scoreText(state.score);
   $("final").textContent = isFinished(state) ? finalText(state.score) : "";
   $("debrief").textContent = isFinished(state) ? debriefText() : "";
   $("next").hidden = answered === null;
-  nextButton!.textContent = isFinished(state) ? "Play again" : "Next question";
+  nextButton!.textContent = isFinished(state) ? T.ui.again : T.ui.next;
 }
 update(START);

@@ -6,6 +6,7 @@ import {
 import { $, buttonRow, optInControls, setStatus } from "../kit/dom";
 import { ANALYTICS_ENABLED, createRecorder } from "../kit/analytics";
 import { cueFor, playCue, soundOnByDefault } from "./sound";
+import { T } from "./strings";
 
 // House view (LH-17): same geometry as the SceneryStack build.
 const ARROW_MAX = 85;
@@ -39,13 +40,13 @@ let nextGuess: PathKey | null = null; // next-upgrade prediction (LH-15); cleare
 
 type Group = { name: string; key: "level" | keyof Design; path?: PathKey | "system"; options: readonly { id: string; label: string }[] };
 const GROUPS: Group[] = [
-  { name: "Level", key: "level", options: ALL_LEVELS.map((l) => ({ id: l.id, label: l.label ?? l.name })) },
-  { name: "Walls", key: "wall", path: "walls", options: WALLS },
-  { name: "Windows", key: "window", path: "windows", options: WINDOWS },
-  { name: "Air sealing", key: "air", path: "air", options: AIR_SEALING },
-  { name: "Roof", key: "roof", path: "roof", options: ROOFS },
-  { name: "Foundation", key: "foundation", path: "foundation", options: FOUNDATIONS },
-  { name: "System", key: "system", path: "system", options: SYSTEMS },
+  { name: T.ui.groups.level, key: "level", options: ALL_LEVELS.map((l) => ({ id: l.id, label: l.label ?? l.name })) },
+  { name: T.ui.groups.walls, key: "wall", path: "walls", options: WALLS },
+  { name: T.ui.groups.windows, key: "window", path: "windows", options: WINDOWS },
+  { name: T.ui.groups.air, key: "air", path: "air", options: AIR_SEALING },
+  { name: T.ui.groups.roof, key: "roof", path: "roof", options: ROOFS },
+  { name: T.ui.groups.foundation, key: "foundation", path: "foundation", options: FOUNDATIONS },
+  { name: T.ui.groups.system, key: "system", path: "system", options: SYSTEMS },
 ];
 const pathGroups = new Map<PathKey | "system", HTMLElement>(); // shown only on levels with that path or choice (LH-21)
 
@@ -83,17 +84,25 @@ for (const g of GROUPS) {
   }
   $("groups").append(box);
 }
+document.title = T.ui.prototypeTitle;
+$("title").textContent = T.ui.title;
+$("sound-label").textContent = T.ui.sound;
+$("terms-title").textContent = T.ui.terms;
+$("bar-note").textContent = T.ui.barNote;
+$("money-title").textContent = T.ui.moneyTitle;
+$("money-sources").textContent = T.ui.moneySources;
+$("sources").textContent = T.ui.dataSources;
 ($("sources") as HTMLAnchorElement).href = DATA_SOURCES_URL;
 $("predict-q").textContent = PREDICTION_QUESTION;
 buttonRow(
   $("predict-buttons"),
-  [1, 2, 3].map((n) => ({ label: `${n} upgrade${n === 1 ? "" : "s"}`, onPress: () => {
+  [1, 2, 3].map((n) => ({ label: T.upgrades(n), onPress: () => {
     guess = n;
     rec.record("predict", { level: levelId, guess: n, right: n === fewestUpgradesToWin(levelById(levelId)) });
     render();
   } })),
 );
-const NEXT_KEYS = [["walls", "Walls"], ["windows", "Windows"], ["air", "Air leaks"], ["roof", "Roof"], ["foundation", "Foundation"]] as const;
+const NEXT_KEYS = (["walls", "windows", "air", "roof", "foundation"] as const).map((k) => [k, T.paths[k].title] as const);
 const nextButtons = buttonRow(
   $("next-buttons"),
   NEXT_KEYS.map(([key, label]) => ({

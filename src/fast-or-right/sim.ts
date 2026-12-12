@@ -6,6 +6,7 @@ import {
   CHOICES, choose, points, debriefText, DISCLAIMER, finalText, INTRO, isFinished, next, questionText, resultText, resultTone,
   ROUNDS, scoreText, START, TRAINING_TEXT, type ChoiceId, type State,
 } from "./model";
+import { T } from "./strings";
 
 let state: State = START;
 const rec = createRecorder("fast-or-right"); // opt-in, local only (FR-10, docs/analytics.md)
@@ -27,8 +28,8 @@ const status = createStatus();
 const choiceButtons = CHOICES.map((c) => button(c.label, () => answer(c.id)));
 // Groups wrap onto new rows on narrow screens (FR-8).
 const choices = new FlowBox({ orientation: "horizontal", wrap: true, spacing: 8, lineSpacing: 8, justify: "left", children: choiceButtons });
-const nextButton = button("Next question", () => update(next(state)));
-const againButton = button("Play again", () => {
+const nextButton = button(T.ui.next, () => update(next(state)));
+const againButton = button(T.ui.again, () => {
   rec.record("restart", { finalScore: state.score });
   update(START);
 });
@@ -37,7 +38,7 @@ const content = new VBox({
   align: "left",
   spacing: 16,
   children: [
-    para("Fast or Right?", "bold 30px system-ui, sans-serif", undefined, "h1"),
+    para(T.ui.title, "bold 30px system-ui, sans-serif", undefined, "h1"),
     para(INTRO),
     para(TRAINING_TEXT),
     question,
@@ -59,7 +60,7 @@ function render() {
   setText(question, questionText(state.roundIndex));
   for (const b of choiceButtons) b.enabled = answered === null;
   if (answered) status.set(resultText(answered, r), resultTone(answered, r), width);
-  else status.set("Choose how to answer this question.", "neutral", width);
+  else status.set(T.ui.choosePrompt, "neutral", width);
   setText(score, scoreText(state.score));
   setText(final, isFinished(state) ? finalText(state.score) : "");
   setText(debrief, isFinished(state) ? debriefText() : "");

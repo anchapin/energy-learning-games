@@ -1,5 +1,6 @@
 // Fast or Right? model (specs/fast-or-right.md). Shared by the prototype and the SceneryStack build.
 import { levelById } from "../leaky-house/model";
+import { T } from "./strings";
 
 const WALL_AREA = 1600; // ft²
 const R_EXTRA = 1; // illustrative films and framing, h·ft²·°F/Btu
@@ -36,9 +37,9 @@ export const ROUNDS: readonly number[] = Object.freeze([13, 40, 17, 5, 19, 9]);
 
 export type ChoiceId = "full" | "confident" | "unsure";
 export const CHOICES = Object.freeze([
-  Object.freeze({ id: "full" as const, label: "Run full simulation" }),
-  Object.freeze({ id: "confident" as const, label: "Use surrogate, confident" }),
-  Object.freeze({ id: "unsure" as const, label: "Use surrogate, flag as unsure" }),
+  Object.freeze({ id: "full" as const, label: T.choices.full }),
+  Object.freeze({ id: "confident" as const, label: T.choices.confident }),
+  Object.freeze({ id: "unsure" as const, label: T.choices.unsure }),
 ]);
 
 const SCORES = { full: { right: 4, wrong: 4 }, confident: { right: 10, wrong: -30 }, unsure: { right: 5, wrong: -5 } } as const;
@@ -47,49 +48,42 @@ export const BEST_SCORE = ROUNDS.reduce((s, r) => s + Math.max(...CHOICES.map((c
 
 // Text uses a true minus sign for negatives.
 const signed = (v: number, digits = 0) => `${v < 0 ? "−" : ""}${Math.abs(v).toFixed(digits)}`;
-const pts = (p: number) => `${p > 0 ? "+" : ""}${signed(p)} points`;
+const pts = (p: number) => T.points(`${p > 0 ? "+" : ""}${signed(p)}`);
 const pct = (e: number) => `${(e * 100).toFixed(1)}%`;
 
-export const TRAINING_TEXT = `The surrogate was trained on walls from R-${TRAINING.min} to R-${TRAINING.max}.`;
+export const TRAINING_TEXT = T.training(TRAINING.min, TRAINING.max);
 /** roundIndex is zero-based (0..5). */
 export function questionText(roundIndex: number): string {
   const r = ROUNDS[roundIndex];
   if (!Number.isInteger(roundIndex) || r === undefined) throw new RangeError(`No round at index ${roundIndex}`);
-  return `Round ${roundIndex + 1} of ${ROUNDS.length}. The client asks: what is the yearly wall heat loss with R-${r} walls?`;
+  return T.question(roundIndex + 1, ROUNDS.length, r);
 }
 
 export function resultText(choice: ChoiceId, r: number): string {
   const p = points(choice, r);
   const right = isRight(r);
-  const offBy = `${pct(percentError(r))} off, ${right ? "within" : "not within"} 10%`;
+  const offBy = T.offBy(pct(percentError(r)), right);
   if (choice === "full") {
     // The surrogate's answer is still shown, so every round teaches whether it could have been trusted.
-    return `Full simulation: ${signed(full(r), 1)} MMBtu/yr. Exact, but slow: ${pts(p)}. The surrogate would have said ${signed(surrogate(r), 1)} MMBtu/yr, ${offBy}.`;
+    return T.resultFull(signed(full(r), 1), pts(p), signed(surrogate(r), 1), offBy);
   }
-  const who = choice === "confident" ? "Confident" : "Flagged as unsure";
-  return (
-    `Surrogate: ${signed(surrogate(r), 1)} MMBtu/yr. Full simulation: ${signed(full(r), 1)} MMBtu/yr. ` +
-    `${offBy}. ${who} and ${right ? "right" : "wrong"}: ${pts(p)}.`
-  );
+  return T.resultSurrogate(signed(surrogate(r), 1), signed(full(r), 1), offBy, T.who[choice], right, pts(p));
 }
 
 /** Colour of the result box; it repeats what the text says. */
 export const resultTone = (choice: ChoiceId, r: number): "good" | "bad" | "neutral" =>
   choice === "full" ? "neutral" : isRight(r) ? "good" : "bad";
 
-export const INTRO =
-  "A client asks six questions. For each, run the slow full simulation or ask the instant surrogate model, and say whether you trust it. A confident wrong answer costs the most.";
+export const INTRO = T.intro;
 
-export const scoreText = (score: number): string => `Score: ${signed(score)}`;
-export const finalText = (score: number): string => `Final score ${signed(score)} of ${BEST_SCORE}.`;
+export const scoreText = (score: number): string => T.score(signed(score));
+export const finalText = (score: number): string => T.final(signed(score), BEST_SCORE);
 
 const INSIDE = Array.from({ length: TRAINING.max - TRAINING.min + 1 }, (_, i) => TRAINING.min + i);
 export const debriefText = (): string =>
-  `Inside its training range the surrogate's CVRMSE is ${pct(cvrmse(INSIDE))}. ` +
-  `On this game's questions outside the range, it is ${pct(cvrmse(ROUNDS.filter((r) => !inRange(r))))}.`;
+  T.debrief(pct(cvrmse(INSIDE)), pct(cvrmse(ROUNDS.filter((r) => !inRange(r)))));
 
-export const DISCLAIMER =
-  "The full simulation here is a one-line heat-loss formula and the surrogate is a straight line fitted to it; neither is a real research model. Degree-days are a real climate normal; other values are illustrative.";
+export const DISCLAIMER = T.disclaimer;
 
 // ---- Game state (shared by both builds)
 
