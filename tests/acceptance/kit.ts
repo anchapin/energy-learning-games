@@ -6,7 +6,7 @@
 // - Expected text is a hand-written oracle copied from the spec's tables, never computed by the model under test,
 //   and each value is checked against the raw formula outside the code before it goes in.
 import { readFileSync } from "node:fs";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /** Real keyboard: Tab until the button has focus, then Enter. */
 export const keyboardPress = async (page: Page, label: string) => {
@@ -29,8 +29,9 @@ export const keyboardPress = async (page: Page, label: string) => {
  * Real pointer click at the centre of the accessible element. In the SceneryStack build that element is
  * positioned over the drawn control (positionInPDOM) and ignores the pointer, so the click lands on the canvas.
  */
-export const clickAt = async (page: Page, role: "radio" | "button" | "checkbox", label: string) => {
-  const el = page.getByRole(role, { name: label, exact: true });
+/** `root` narrows the search, e.g. to one radio group when several groups share option names. */
+export const clickAt = async (page: Page, role: "radio" | "button" | "checkbox", label: string, root: Page | Locator = page) => {
+  const el = root.getByRole(role, { name: label, exact: true });
   await el.scrollIntoViewIfNeeded();
   const box = await el.boundingBox();
   if (!box) throw new Error(`no visible ${role}: ${label}`);

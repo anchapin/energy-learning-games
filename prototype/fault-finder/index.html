@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+    <style>
+      [role="radiogroup"] { display: flex; flex-direction: column; gap: 0.25rem; margin: 0.5rem 0; }
+      .group-name { font-weight: 600; }
+      label { cursor: pointer; }
+      .trend { margin: 0; padding-left: 1.25rem; }
+      .note { font-size: 0.875rem; color: #57534e; }
+    </style>
+  </head>
+  <body>
+    <h1 id="title"></h1>
+    <p id="language"></p>
+    <p id="intro"></p>
+    <p role="status" id="status"></p>
+    <div id="cases"></div>
+    <p id="lesson" aria-live="polite"></p>
+    <p class="note" id="note"></p>
+    <script type="module" src="../../src/fault-finder/prototype.ts"></script>
+  </body>
+</html>
