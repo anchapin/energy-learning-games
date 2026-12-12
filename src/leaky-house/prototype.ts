@@ -1,6 +1,6 @@
 // Plain-DOM prototype of Leaky House. All numbers and text come from the shared model (LH-8).
 import {
-  AIR_SEALING, ALL_LEVELS, arrowFractions, barMax, barValues, disclaimerFor, introLines, MORE_TERMS, nextStepQuestion, SYSTEMS, breakdownLines, changeText, DATA_SOURCES_URL, FOUNDATIONS, houseViewLabel, debriefText, DISCLAIMER, evaluate, GLOSSARY, levelById, pathsOf, ROOFS, startDesign,
+  AIR_SEALING, ALL_LEVELS, arrowFractions, barMax, barValues, disclaimerFor, introLines, MONEY_NOTE, moneyLines, MORE_TERMS, nextStepQuestion, SYSTEMS, breakdownLines, changeText, DATA_SOURCES_URL, FOUNDATIONS, houseViewLabel, debriefText, DISCLAIMER, evaluate, GLOSSARY, levelById, pathsOf, ROOFS, startDesign,
   fewestUpgradesToWin, NEXT_STEP_QUESTION, nextStepBest, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS, type Design, type LevelId,
 } from "./model";
 import { $, buttonRow, optInControls, setStatus } from "../kit/dom";
@@ -105,6 +105,7 @@ const nextButtons = buttonRow(
     },
   })),
 );
+$("money-note").textContent = MONEY_NOTE;
 $("terms").replaceChildren(...[...GLOSSARY, ...MORE_TERMS].map((line) => Object.assign(document.createElement("li"), { textContent: line })));
 
 function render() {
@@ -142,6 +143,7 @@ function render() {
   $("change").textContent = changeText(previous, design, level);
   $("stars").textContent = starsText(r, level);
   $("debrief").textContent = debriefText(design, level);
+  $("money").replaceChildren(...moneyLines(design, level).map((line) => Object.assign(document.createElement("li"), { textContent: line })));
   $("predict-feedback").textContent = guess === null ? "" : predictionText(level, guess);
   const f = arrowFractions(r.loss, level);
   for (const [k, a] of Object.entries(ARROWS) as [PathKey, (typeof ARROWS)[PathKey]][]) {

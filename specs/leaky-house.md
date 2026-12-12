@@ -80,6 +80,40 @@ Rules every progression level meets, on top of LH-5 and LH-10 (unit-tested):
 - No two paths tie for the largest one-step saving (LH-15), on any design.
 - No two paths tie for the largest loss in the existing house, or in any winning design, so the debrief names one path.
 
+## Money and carbon (#21)
+
+Each level also shows what the design costs to run and emits, so the player can see that the cheapest design upfront is not always the cheapest over time.
+
+**Data.** Prices and emission rates are 2024 values from the U.S. Energy Information Administration (U.S. federal government data, public domain), downloaded 2026-12-11 and stored in [`data/eia-2024-prices-emissions.json`](../data/eia-2024-prices-emissions.json); a unit test keeps the model equal to that file. One state per level, by its station.
+- Electricity price: Electric Power Annual, Table 2.10, residential, 2024 (¢/kWh), `https://www.eia.gov/electricity/annual/html/epa_02_10.html`.
+- Gas price: Natural Gas Prices, residential price by state, annual 2024 ($ per thousand cubic feet), `https://www.eia.gov/dnav/ng/ng_pri_sum_a_EPG0_PRS_DMcf_a.htm`.
+- Electricity CO₂: State Electricity Profiles 2024, carbon dioxide (lb/MWh), `https://www.eia.gov/electricity/state/<state>/`.
+- Gas CO₂: Carbon Dioxide Emissions Coefficients, natural gas, 116.65 lb per million Btu and 120.85 lb per thousand cubic feet (so 1.036 million Btu per thousand cubic feet), `https://www.eia.gov/environment/emissions/co2_vol_mass.php`.
+
+| State (levels) | Electricity ¢/kWh | Gas $/Mcf | Electricity CO₂ lb/MWh |
+|---|---|---|---|
+| GA (Atlanta, Atlanta: summer) | 14.08 | 18.19 | 672 |
+| WA (Seattle) | 11.90 | 12.72 | 249 |
+| CO (Denver, Denver: basement, Denver: heat pump) | 14.92 | 10.58 | 958 |
+| MN (Minneapolis, Minneapolis: attic) | 15.45 | 10.65 | 766 |
+| AK (Fairbanks) | 24.82 | 11.73 | 1,196 |
+
+**Model.** On levels without the System choice, heating is a gas furnace, 80% efficient (illustrative), and cooling is the old AC (COP 2.5, as in the System table). On the heat-pump level, electricity is the model's electricity use. Gas used is `heating load ÷ 0.8` million Btu; electricity used is its million Btu × 1,000,000 ÷ 3,412 Btu/kWh.
+- Yearly bill: gas million Btu ÷ 1.036 × gas price + kWh × electricity price, rounded to the dollar.
+- Yearly CO₂: gas million Btu × 116.65 lb + MWh × the state's rate, in metric tons (× 0.45359237 ÷ 1,000), rounded to 0.1.
+- Simple payback: upgrade cost ÷ (existing house's bill − this bill), rounded to 0.1 year.
+- 20-year cost: upgrade cost + 20 × the yearly bill (prices held at 2024 levels, no discounting).
+
+**LH-22 Money and carbon (#21).** Under the outcome, a "Money and carbon" section lists, as text that updates with each choice (polite live region):
+- "Yearly energy bill: $749 (existing house $1,458)."
+- "Yearly CO₂: 3.9 metric tons (existing house 7.6)."
+- "No upgrades yet." with no upgrades; otherwise "Upgrades: $11,500, saving $709 a year: simple payback 16.2 years." (Every upgrade lowers the bill on every level, unit-tested, so payback always exists.)
+- "20-year cost (upgrades plus 20 years of bills at 2024 prices): $26,480."
+- After a win only: "Cheapest winning design over 20 years: R-13 walls, double pane windows and tight, 0.25 ACH air sealing, $14,000 upfront and $26,380 over 20 years." When par is also cheapest over 20 years it says "Par is also the cheapest winning design over 20 years."
+- A note: "Bills and CO₂ use 2024 state-average residential prices and power-plant emission rates (sources in the project's spec). The furnace and old AC efficiencies are illustrative, and prices are held at 2024 levels."
+
+The cheapest winning design over 20 years differs from par on at least one level (unit-tested; it does on six), and no two winning designs tie for it. Examples above are Denver: F1 (par) and the 20-year line after a win. Terms add "Simple payback".
+
 ## Acceptance criteria
 
 - **LH-1 Choices.** The player chooses a level and one option for each path, using four radio-button groups named Level, Walls, Windows and Air sealing (progression levels add the groups in LH-21). Each radio's accessible name is the option label from the model.

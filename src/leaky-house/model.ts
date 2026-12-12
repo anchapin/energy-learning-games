@@ -321,6 +321,7 @@ export function predictionText(level: Level, guess: number): string {
 export const MORE_TERMS: readonly string[] = Object.freeze([
   "Cooling degree-days: how much warmer than 65 °F it is, and for how long, over a year.",
   "COP: coefficient of performance, the heat a system moves per unit of electricity it uses; higher is better.",
+  "Simple payback: the years it takes for the yearly bill savings to repay the upgrade cost.",
 ]);
 
 const COOLING_DISCLAIMER =
@@ -406,3 +407,81 @@ export const barMax = (level: Level): number => metricOf(evaluate(startDesign(le
 
 export const houseViewLabel = (loss: HeatLoss, level?: Level): string =>
   `House view: ${level?.cdd ? "heat-flow arrows (heating and cooling)" : "heat-loss arrows"}. ${pathsIn(loss).map((p, i) => `${i ? PATH[p].title.toLowerCase() : PATH[p].title} ${mmbtu(loss[p]!)}`).join(", ")} MMBtu/yr.`;
+
+// ---- Money and carbon (LH-22, #21). Prices and emission rates: cited EIA 2024 data, equal to
+// data/eia-2024-prices-emissions.json (a unit test keeps them in step).
+
+export const PRICES = deepFreeze({
+  gas_co2_lb_per_mmbtu: 116.65,
+  gas_co2_lb_per_mcf: 120.85,
+  states: [
+    { station: "USW00013874", state: "GA", electricity_cents_per_kwh: 14.08, gas_dollars_per_mcf: 18.19, electricity_co2_lb_per_mwh: 672 },
+    { station: "USW00024233", state: "WA", electricity_cents_per_kwh: 11.9, gas_dollars_per_mcf: 12.72, electricity_co2_lb_per_mwh: 249 },
+    { station: "USW00003017", state: "CO", electricity_cents_per_kwh: 14.92, gas_dollars_per_mcf: 10.58, electricity_co2_lb_per_mwh: 958 },
+    { station: "USW00014922", state: "MN", electricity_cents_per_kwh: 15.45, gas_dollars_per_mcf: 10.65, electricity_co2_lb_per_mwh: 766 },
+    { station: "USW00026411", state: "AK", electricity_cents_per_kwh: 24.82, gas_dollars_per_mcf: 11.73, electricity_co2_lb_per_mwh: 1196 },
+  ],
+});
+const prices = PRICES;
+
+const FURNACE_EFFICIENCY = 0.8; // illustrative
+const OLD_AC_COP = SYSTEMS[0].copCool; // illustrative, as in the System table
+const BTU_PER_KWH = 3412;
+const MMBTU_PER_MCF = prices.gas_co2_lb_per_mcf / prices.gas_co2_lb_per_mmbtu; // 1.036, from the same EIA table
+const KG_PER_LB = 0.45359237;
+const YEARS = 20;
+
+export type Money = { bill: number; co2: number; cost: number; saving: number; payback: number | null; lifetime: number };
+
+function billAndCo2(d: Design, level: Level): { bill: number; co2: number } {
+  const state = prices.states.find((x) => x.station === level.station);
+  if (!state) throw new Error(`No price data for station ${level.station}`);
+  const r = evaluate(d, level);
+  const heating = r.loss.heating ?? r.loss.total;
+  const gas = r.energy === undefined ? heating / FURNACE_EFFICIENCY : 0; // million Btu of gas
+  const electricMMBtu = r.energy ?? (r.loss.cooling ?? 0) / OLD_AC_COP;
+  const kwh = (electricMMBtu * 1e6) / BTU_PER_KWH;
+  const bill = Math.round((gas / MMBTU_PER_MCF) * state.gas_dollars_per_mcf + (kwh * state.electricity_cents_per_kwh) / 100);
+  const lb = gas * prices.gas_co2_lb_per_mmbtu + (kwh / 1000) * state.electricity_co2_lb_per_mwh;
+  return { bill, co2: round1((lb * KG_PER_LB) / 1000) };
+}
+
+/** Yearly bill and CO₂, upgrade cost, saving against the existing house, simple payback and 20-year cost. */
+export function money(d: Design, level: Level): Money {
+  const { bill, co2 } = billAndCo2(d, level);
+  const cost = evaluate(d, level).cost;
+  const saving = billAndCo2(startDesign(level), level).bill - bill;
+  return { bill, co2, cost, saving, payback: cost > 0 && saving > 0 ? round1(cost / saving) : null, lifetime: cost + YEARS * bill };
+}
+
+const designWords = (d: Design, level: Level) =>
+  listWords([
+    ...pathsOf(level).map((p, i) => `${i ? lower(optionOf(p, d).label) : optionOf(p, d).label} ${PATH[p].noun}`),
+    ...(level.system ? [lower(systemOf(d).label)] : []),
+  ]);
+
+export const MONEY_NOTE =
+  "Bills and CO₂ use 2024 state-average residential prices and power-plant emission rates (sources in the project's spec). The furnace and old AC efficiencies are illustrative, and prices are held at 2024 levels.";
+
+export function moneyLines(d: Design, level: Level): string[] {
+  const m = money(d, level);
+  const start = money(startDesign(level), level);
+  const lines = [
+    `Yearly energy bill: ${usd(m.bill)} (existing house ${usd(start.bill)}).`,
+    `Yearly CO₂: ${m.co2.toFixed(1)} metric tons (existing house ${start.co2.toFixed(1)}).`,
+    m.cost === 0 ? "No upgrades yet." : `Upgrades: ${usd(m.cost)}, saving ${usd(m.saving)} a year: simple payback ${m.payback!.toFixed(1)} years.`,
+    `${YEARS}-year cost (upgrades plus ${YEARS} years of bills at 2024 prices): ${usd(m.lifetime)}.`,
+  ];
+  if (evaluate(d, level).outcome !== "win") return lines;
+  const best = winningDesigns(level).reduce((a, b) => (money(b, level).lifetime < money(a, level).lifetime ? b : a));
+  const par = parDesign(level);
+  const same = pathsOf(level).every((p) => best[PATH[p].key] === par[PATH[p].key]) && best.system === par.system;
+  const b = money(best, level);
+  lines.push(
+    same
+      ? `Par is also the cheapest winning design over ${YEARS} years.`
+      : `Cheapest winning design over ${YEARS} years: ${designWords(best, level)}, ${usd(b.cost)} upfront and ${usd(b.lifetime)} over ${YEARS} years.`,
+  );
+  return lines;
+}
+
