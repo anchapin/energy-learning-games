@@ -25,11 +25,12 @@ describe("Setback Showdown", () => {
     expect(row(H(8, 3))).toEqual([282, 0, 554]);
     expect(row(H(4, 3, "ramp"))).toEqual([237, 0, 15]);
     expect(row(H(4, 4, "ramp"))).toEqual([239, 189, 50]);
+    expect(row(H(8, 3, "ramp"))).toEqual([255, 265, 248]); // the strips let go each time the house catches the rising ramp
   });
 
   it("every plan's bill and cold steps match the oracle", () => {
     const furnace = [143, 0, 143, 0, 142, 0, 142, 0, 142, 0, 142, 155, 141, 217, 141, 465, 141, 0, 140, 155, 141, 0, 139, 465, 140, 186, 139, 775, 139, 496, 138, 1085, 141, 0, 138, 775, 140, 18, 137, 1085, 138, 430, 136, 1395, 137, 775, 134, 1705];
-    const heatPump = [259, 0, 237, 0, 258, 0, 239, 189, 257, 0, 238, 486, 256, 186, 238, 785, 282, 0, 261, 155, 281, 0, 260, 465, 279, 155, 259, 775, 278, 465, 256, 1085, 285, 0, 265, 775, 293, 0, 266, 1085, 300, 383, 265, 1395, 300, 725, 262, 1705];
+    const heatPump = [259, 0, 237, 0, 258, 0, 239, 189, 257, 0, 238, 486, 256, 186, 238, 785, 282, 0, 255, 265, 281, 0, 254, 592, 279, 155, 252, 909, 278, 465, 250, 1205, 285, 0, 253, 1117, 293, 0, 258, 1340, 300, 383, 258, 1622, 300, 725, 254, 1934];
     const flat = (equip: Plan["equip"]) =>
       ALL_PLANS.filter((p) => p.equip === equip && p.setback > 0).flatMap((p) => [evaluate(p).bill, evaluate(p).coldSteps]);
     expect(flat("furnace")).toEqual(furnace);
@@ -51,12 +52,14 @@ describe("Setback Showdown", () => {
     const ok = ALL_PLANS.filter((p) => p.equip === "heatpump" && p.setback > 0 && evaluate(p).coldSteps === 0);
     const jumps = ok.filter((p) => p.style === "jump");
     expect(jumps.map((p) => evaluate(p).bill)).toEqual([259, 258, 257, 282, 281, 285, 293]);
-    expect(jumps.every((p) => evaluate(p).bill >= none + 22)).toBe(true);
+    expect(jumps.every((p) => evaluate(p).bill >= none + 22)).toBe(true); // on rounded bills; the smallest exact gap is $21.96
+    const allJumps = ALL_PLANS.filter((p) => p.equip === "heatpump" && p.setback > 0 && p.style === "jump");
+    expect(allJumps).toHaveLength(12);
+    expect(allJumps.every((p) => evaluate(p).exact > evaluate(H(0)).exact)).toBe(true); // "every jump costs more", cold hours or not
     expect(ok.every((p) => evaluate(p).bill > none)).toBe(true);
     expect(ALL_PLANS.filter(isBest).filter((p) => p.equip === "heatpump")).toEqual([H(0, 3), H(0, 3, "ramp"), H(0, 4), H(0, 4, "ramp"), H(0, 5), H(0, 5, "ramp"), H(0, 6), H(0, 6, "ramp"), H(4, 3, "ramp")]);
-    const cop = evaluate(H(0)).hpCop;
-    expect(cop).toBeGreaterThan(2);
-    expect(cop).toBeLessThan(3);
+    expect(evaluate(H(0)).hpCop).toBeCloseTo(2.5795, 4);
+    expect(evaluate(H(8, 3)).hpCop).toBeCloseTo(2.5562, 4); // a run with strips: their heat and kWh stay out of the heat pump's COP
   });
 
   it("status and lesson text", () => {
@@ -72,8 +75,12 @@ describe("Setback Showdown", () => {
       "January electric bill $237, $2 more than no setback. Cold hours while awake: 0.0. Backup strips on for 1.5 hours. Lowest bill with no cold hours, within $2: you found it.",
     );
     expect(lessonText(START)).toBe("");
-    expect(lessonText(F(4, 4))).toMatch(/^With a furnace, a night setback saves/);
-    expect(lessonText(H(0))).toMatch(/^With a heat pump, a night setback doesn't pay/);
+    expect(lessonText(F(4, 4))).toBe(
+      "With a furnace, a night setback saves: the cooler house loses less heat, and the furnace has the power to recover quickly. Just start recovery early enough to be back at 68°F by 06:00.",
+    );
+    expect(lessonText(H(0))).toBe(
+      "With a heat pump, a night setback doesn't pay. Jumping back to 68°F turns on the backup strips, which use two to three times as much electricity for the same heat, so every jump costs more than no setback. A small setback with a slow ramp at best breaks even.",
+    );
     expect(lessonText(H(4, 4, "ramp"))).toBe(""); // the ramp is still rising after 06:00, so the family wakes up cold
   });
 });
