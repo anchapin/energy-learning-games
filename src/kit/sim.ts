@@ -13,6 +13,7 @@ export const MARGIN = 16;
 
 const wrapped: RichText[] = [];
 const liveLines = new Set<RichText>();
+const insets = new Map<RichText, number>(); // wrapped text that sits beside something, e.g. a checkbox's box
 
 /** Visible, wrapping text that is also in the accessibility tree as the given tag. */
 export function para(text: string, font = FONT, fill = INK, tagName = "p"): RichText {
@@ -90,7 +91,7 @@ export function mount(content: Node, onLayout: (width: number) => void): { reque
 
   const layout = () => {
     const w = Math.max(240, Math.min(MAX_WIDTH, window.innerWidth - 2 * MARGIN));
-    for (const t of wrapped) t.lineWrap = w;
+    for (const t of wrapped) t.lineWrap = w - (insets.get(t) ?? 0);
     onLayout(w);
     display.setWidthHeight(w + 2 * MARGIN, Math.ceil(content.bottom + 24));
     display.updateDisplay();
@@ -118,6 +119,8 @@ export function optInControls(rec: Recorder, filename: string, onChange: () => v
     onChange();
   });
   const label = para(OPT_IN_LABEL, FONT, INK, "span");
+  insets.set(label, 32); // the checkbox's box and spacing sit left of the label
+  label.lineWrap = MAX_WIDTH - 32;
   const box = new Checkbox(on, label, { accessibleName: OPT_IN_LABEL, positionInPDOM: true });
   return new VBox({ align: "left", spacing: 8, children: [box, download] });
 }
