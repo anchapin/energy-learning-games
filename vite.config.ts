@@ -15,6 +15,8 @@ export default defineConfig({
         "rated-performance-sim": resolve(__dirname, "sim/rated-performance/index.html"),
         "retrofit-plan-prototype": resolve(__dirname, "prototype/retrofit-plan/index.html"),
         "retrofit-plan-sim": resolve(__dirname, "sim/retrofit-plan/index.html"),
+        "portfolio-standard-prototype": resolve(__dirname, "prototype/portfolio-standard/index.html"),
+        "portfolio-standard-sim": resolve(__dirname, "sim/portfolio-standard/index.html"),
       },
     },
   },

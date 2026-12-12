@@ -63,6 +63,11 @@ export const nextStep = (s: PortfolioState, i: number): { to: Level; cost: numbe
   const cost = stepCost(BUILDINGS[i]!, lvl);
   return { to: (lvl + 1) as Level, cost, label: T.step(T.buildings[i]!, T.levels[lvl + 1]!, usd(cost)) };
 };
+/** Every step as a fixed button, in display order: each building's tune-up, then its deep retrofit. */
+export const ALL_STEPS = BUILDINGS.flatMap((b, i) =>
+  ([1, 2] as const).map((to) => ({ building: i, to, label: T.step(T.buildings[i]!, T.levels[to]!, usd(stepCost(b, (to - 1) as Level))) })),
+);
+export const isNext = (s: PortfolioState, building: number, to: Level) => nextStep(s, building)?.to === to;
 export const canBuy = (s: PortfolioState, i: number) => (nextStep(s, i)?.cost ?? Infinity) <= s.bank;
 export function buy(s: PortfolioState, i: number): PortfolioState {
   const step = nextStep(s, i);
@@ -129,7 +134,7 @@ const boughtWords = (from: readonly Level[], to: readonly Level[]): string => {
 };
 const planOf = (s: PortfolioState) => s.finished.map((f) => f.levels);
 const pctOf = (p: number) => Math.round(RULES.targets[p]! * 100);
-const fmt = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(2).replace(/0$/, ""));
+const fmt = (x: number) => String(Math.round(x * 100) / 100);
 
 export function statusText(s: PortfolioState): string {
   if (isDone(s)) return T.statusDone(usd(tenYearCost(planOf(s))), usd(bestPlan().total));

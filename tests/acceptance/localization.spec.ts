@@ -35,6 +35,14 @@ const GAMES = [
     choose: { role: "button" as const, name: "Paredes: R-13 (+$4,000)" },
     after: /^Año 1 de 3\. Dinero disponible: \$2,000\. Factura con las mejoras de este año: \$1,277 al año\.$/,
   },
+  {
+    path: "portfolio-standard/",
+    en: "Portfolio Standard",
+    es: "Estándar de cartera",
+    status: /^Periodo 1 de 3 \(años 1–3\)\. Dinero disponible: \$400,000\. Meta: 90% del consumo inicial de energía de cada edificio\. Facturas de \$446,974 y multas de \$188,500 al año con lo elegido en este periodo\.$/,
+    choose: { role: "button" as const, name: "Oficina en Atlanta: puesta a punto (+$50,000)" },
+    after: /^Periodo 1 de 3 \(años 1–3\)\. Dinero disponible: \$350,000\. Meta: 90% del consumo inicial de energía de cada edificio\. Facturas de \$430,601 y multas de \$148,500 al año con lo elegido en este periodo\.$/,
+  },
 ];
 const BUILDS = [
   { name: "prototype", dir: "prototype/", canvas: false },
@@ -110,7 +118,7 @@ for (const game of GAMES) {
       });
 
       test("L-3 switching language asks before dropping an unsaved record (regression)", async ({ page }) => {
-        test.skip(game.path === "rated-performance/" || game.path === "retrofit-plan/", "this game has no record");
+        test.skip(game.path === "rated-performance/" || game.path === "retrofit-plan/" || game.path === "portfolio-standard/", "this game has no record");
         await page.goto(`${build.dir}${game.path}`);
         await expect(page.getByRole("status")).not.toBeEmpty();
         const box = page.getByRole("checkbox", { name: "Record my choices on this device (nothing is sent anywhere)", exact: true });

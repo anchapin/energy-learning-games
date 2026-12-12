@@ -136,6 +136,6 @@ test("RP-7 no built file names a rating system or standard", () => {
   walk("dist");
   const hits = files
     .filter((f) => /\.(html|js|css)$/.test(f))
-    .filter((f) => /\bLEED\b|ASHRAE|90\.1-20|Appendix G|ENERGY STAR|USGBC|\bIECC\b/i.test(readFileSync(f, "utf8")));
+    .filter((f) => /\bLEED\b|ASHRAE|90\.1-20|Appendix G|ENERGY STAR|USGBC|\bIECC\b|Local Law 97|\bLL97\b|BERDO|Energize Denver|Clean Buildings|\bBEPS\b|Portfolio Manager|Building Emissions Reduction/i.test(readFileSync(f, "utf8")));
   expect(hits).toEqual([]);
 });

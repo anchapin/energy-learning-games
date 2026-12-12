@@ -14,6 +14,8 @@ async function load(locale: string) {
     rp: await import("../rated-performance/model"),
     plan: await import("../retrofit-plan/model"),
     planT: (await import("../retrofit-plan/strings")).T,
+    ps: await import("../portfolio-standard/model"),
+    psT: (await import("../portfolio-standard/strings")).T,
     lhT: (await import("../leaky-house/strings")).T,
     frT: (await import("../fast-or-right/strings")).T,
     rpT: (await import("../rated-performance/strings")).T,
@@ -23,7 +25,7 @@ async function load(locale: string) {
 type Loaded = Awaited<ReturnType<typeof load>>;
 
 /** Every string the three models generate, over every level and design, in a fixed order. */
-function generated({ lh, fr, rp, plan }: Loaded): string[] {
+function generated({ lh, fr, rp, plan, ps }: Loaded): string[] {
   const out: string[] = [];
   for (const level of lh.ALL_LEVELS) {
     const start = lh.startDesign(level);
@@ -52,6 +54,13 @@ function generated({ lh, fr, rp, plan }: Loaded): string[] {
     s = plan.finishYear(s);
   }
   out.push(...plan.ALL_STEPS.map((x) => x.label), ...plan.yearLines(s), ...plan.resultLines(s), plan.statusText(s), plan.INTRO, plan.DISCLAIMER);
+  let p = ps.START;
+  for (const buys of [[0, 1, 2, 3, 4, 4], [], [0]]) {
+    for (const i of buys) p = ps.buy(p, i);
+    out.push(ps.statusText(p), ...ps.buildingLines(p));
+    p = ps.finishPeriod(p);
+  }
+  out.push(...ps.ALL_STEPS.map((x) => x.label), ...ps.periodLines(p), ...ps.resultLines(p), ps.statusText(p), ps.INTRO, ps.DISCLAIMER);
   return out;
 }
 
@@ -82,7 +91,7 @@ describe("Spanish (#31)", () => {
 
   it("L-4 no English words remain in Spanish text or tables", async () => {
     const all = await load("es");
-    const text = [...generated(all), ...tableStrings(all.lhT), ...tableStrings(all.frT), ...tableStrings(all.rpT), ...tableStrings(all.planT), ...tableStrings(all.kit)];
+    const text = [...generated(all), ...tableStrings(all.lhT), ...tableStrings(all.frT), ...tableStrings(all.rpT), ...tableStrings(all.planT), ...tableStrings(all.psT), ...tableStrings(all.kit)];
     expect(text.filter((s) => ENGLISH.test(s) && !/^English$/.test(s))).toEqual([]);
   });
 
