@@ -10,6 +10,8 @@ The first game is **Leaky House**: choose wall insulation, windows and air seali
 
 **Play:** https://anchapin.github.io/energy-learning-games/ (deployed from `main` after CI passes).
 
+**Teachers:** [teacher pack](teacher/leaky-house.md) (learning goals, worksheet, embed snippet) and a [one-file offline copy](https://anchapin.github.io/energy-learning-games/leaky-house-offline.html), built by `npm run build` as `dist/leaky-house-offline.html`.
+
 See [PLAN.md](PLAN.md) for the roadmap and [specs/](specs/) for each game's spec.
 
 ## Develop
