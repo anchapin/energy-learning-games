@@ -99,3 +99,11 @@ export async function expectOptInFits(page: Page): Promise<void> {
   await expect.poll(() => inkIn(page, { x: bb.x + 32, y: bb.y, width: bb.width - 32, height: bb.height })).toBeGreaterThan(200);
   await expect.poll(() => rightMarginInk(page)).toBe(0);
 }
+
+/** Resize to a narrow screen and wait until the page has laid itself out for it (a canvas has shrunk to fit). */
+export async function narrowViewport(page: Page, width = 360): Promise<void> {
+  await page.setViewportSize({ width, height: 800 });
+  await expect
+    .poll(() => page.evaluate((w) => [...document.querySelectorAll("canvas")].every((c) => c.getBoundingClientRect().width <= w), width))
+    .toBe(true);
+}

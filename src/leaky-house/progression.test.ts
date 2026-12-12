@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import data from "../../data/noaa-normals-1991-2020.json";
 import {
-  ALL_LEVELS, allDesigns, arrowFractions, breakdownLines, changeText, costOf, debriefText, evaluate, fewestUpgradesToWin, FOUNDATIONS,
+  ALL_LEVELS, allDesigns, heatLoss, arrowFractions, breakdownLines, changeText, costOf, debriefText, evaluate, fewestUpgradesToWin, FOUNDATIONS,
   houseViewLabel, LEVELS, levelById, nextStepSavings, nextStepText, parDesign, pathsOf, PROGRESSION, ROOFS, startDesign, stars, type Design,
 } from "./model";
 
@@ -34,6 +34,14 @@ describe("progression levels (LH-21)", () => {
     expect(startDesign(attic)).toEqual({ wall: "r7", window: "single", air: "leaky", roof: "r11" });
     expect(startDesign(basement)).toEqual({ wall: "r7", window: "single", air: "leaky", roof: "r11", foundation: "none" });
     expect(startDesign(levelById("denver"))).toEqual({ wall: "r7", window: "single", air: "leaky" });
+  });
+
+  it("loss and cost follow the design's paths, and a level counts only its own", () => {
+    const d: Design = { wall: "r7", window: "single", air: "leaky", roof: "r30", foundation: "r10" };
+    expect(heatLoss(d, basement.hdd).total).toBe(evaluate(d, basement).loss.total);
+    expect(costOf(d)).toBe(5500);
+    expect(evaluate(d, levelById("denver")).cost).toBe(0);
+    expect(evaluate(d, attic).cost).toBe(2500);
   });
 
   it("enumerate every combination of their paths once", () => {
