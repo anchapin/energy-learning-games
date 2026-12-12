@@ -37,6 +37,8 @@ function interp(pts: readonly (readonly [number, number])[], t: number): number 
 }
 export const loadAt = (t: number) => Math.max(0, UA * (BASE - t));
 export const capacityAt = (size: number, t: number) => size * interp(CAP_PTS, t);
+/** COP at full output (Setback Showdown reuses the curves). */
+export const copFullAt = (t: number) => interp(COP_PTS, t);
 
 /** One hour at temperature t: kWh used and heat not delivered (Btu). */
 function hour(t: number, size: number, kw: number): [number, number] {
