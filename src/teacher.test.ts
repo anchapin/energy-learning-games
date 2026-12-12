@@ -35,6 +35,11 @@ describe("teacher pack (#15)", () => {
     expect(levelById("fairbanks").hdd / levelById("atlanta").hdd).toBeCloseTo(5.3, 1);
   });
 
+  it("the embed snippet is responsive", () => {
+    expect(pack).toMatch(/<iframe [^>]*style="width: 100%; max-width: 820px;/);
+    expect(pack).not.toMatch(/<iframe [^>]*\swidth="/);
+  });
+
   it("the embed snippet and the offline link point at the deployed builds", () => {
     expect(pack).toContain('<iframe src="https://anchapin.github.io/energy-learning-games/sim/leaky-house/" title="Leaky House"');
     expect(pack).toContain("https://anchapin.github.io/energy-learning-games/leaky-house-offline.html");
