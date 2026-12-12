@@ -13,11 +13,14 @@ $("intro").textContent = INTRO;
 $("points-rule").textContent = POINTS_TEXT;
 $("note").textContent = DISCLAIMER;
 
-buttonRow($("quiz-buttons"), QUIZ_BUTTONS.map((b) => ({ label: b.label, onPress: () => answer(b.answer) })));
+const answerButtons = buttonRow($("quiz-buttons"), QUIZ_BUTTONS.map((b) => ({ label: b.label, onPress: () => answer(b.answer) })));
+buttonRow($("quiz-next"), [{ label: "Next input", onPress: () => (quizIndex++, renderQuiz()) }]);
+const answered = () => QUIZ[quizIndex] !== undefined && answers[QUIZ[quizIndex]!.id] !== undefined;
 function answer(guess: QuizAnswer) {
-  const q = QUIZ[quizIndex]!;
+  const q = QUIZ[quizIndex];
+  if (!q || answers[q.id]) return; // one answer per input: a double-click must not answer the next one
   answers[q.id] = guess;
-  quizIndex++;
+  if (quizIndex === QUIZ.length - 1) quizIndex++;
   $("quiz-feedback").textContent = quizFeedback(q.id, guess);
   $("quiz-score").textContent = quizScoreText(answers);
   renderQuiz();
@@ -25,6 +28,8 @@ function answer(guess: QuizAnswer) {
 function renderQuiz() {
   $("quiz-prompt").textContent = quizPrompt(quizIndex);
   $("quiz-buttons").hidden = quizIndex >= QUIZ.length;
+  for (const b of answerButtons) b.disabled = answered();
+  $("quiz-next").hidden = !answered();
 }
 
 for (const key of Object.keys(GROUPS) as GroupKey[]) {

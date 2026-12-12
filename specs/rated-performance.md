@@ -8,7 +8,7 @@ This is a simplified teaching version in the style of a performance-rating metho
 
 ## Model
 
-The building is the Leaky House house (walls, windows, air leaks; same areas, U-values and heating-load formula, `specs/leaky-house.md`) in Denver (heating degree-days 5,862.0, the cited 1991–2020 normal), with 2,000 ft² of floor. All values other than the climate are illustrative. Energy use is in MMBtu/yr; this version compares energy use, not energy cost.
+The building is the Leaky House house (walls, windows, air leaks; same areas, U-values and heating-load formula, `specs/leaky-house.md`) in Denver (heating degree-days 5,862.0, the cited 1991–2020 normal), with 2,000 ft² of floor. All values other than the climate are illustrative, and the screen says so (RP-7). Energy use is in MMBtu/yr; this version compares energy use, not energy cost.
 
 - Heating: the Leaky House heating load ÷ the heat pump's COP, rounded to 0.1.
 - Lighting: lighting power (W/ft²) × 2,000 ft² × 3,000 h/yr, in kWh, × 3,412 Btu/kWh, rounded to 0.1.
@@ -34,7 +34,7 @@ Baseline totals: 54.0 (light), 64.0 (typical), 84.0 (heavy) MMBtu/yr. The most p
 
 ## Acceptance criteria
 
-- **RP-1 Baseline rules.** Part 1 asks about six inputs in turn (walls, windows, air leakage, lighting power, heating efficiency, plug and process loads): "Input 1 of 6: Walls. What does the baseline model use?", with two buttons, "Reference value" and "Same as proposed". Answering shows whether it is right and why (the model's `quizFeedback`), a running "Baseline rules: N of 6 right.", and the next input; after the sixth, "Baseline set up: all six inputs answered." and the buttons go. Regulated inputs use the reference value; plug and process loads use the same value as the proposed design. Part 2 never waits for the quiz.
+- **RP-1 Baseline rules.** Part 1 asks about six inputs in turn (walls, windows, air leakage, lighting power, heating efficiency, plug and process loads): "Input 1 of 6: Walls. What does the baseline model use?", with two buttons, "Reference value" and "Same as proposed". Answering shows whether it is right and why (the model's `quizFeedback`) and a running "Baseline rules: N of 6 right.", and disables both answer buttons, so a double-click answers once; a "Next input" button moves to the next input. After the sixth answer, "Baseline set up: all six inputs answered." and the buttons go. Regulated inputs use the reference value; plug and process loads use the same value as the proposed design. Part 2 never waits for the quiz.
 - **RP-2 Proposed design.** Part 2 has six radio groups named Building use, Walls, Windows, Air sealing, Lighting and Heat pump, with the option labels above. It opens on typical plug loads and the reference design.
 - **RP-3 Score.** A status line (`role="status"`) shows "N of 5 points. Proposed P MMBtu/yr vs baseline B: X% better. Cost $C of $6,000 budget.", or starts with "Over budget." instead of the points when the cost is over $6,000 (which earns no points).
 - **RP-4 Both models.** Two text lines give each model's heating, lighting, plug and process, and total.
