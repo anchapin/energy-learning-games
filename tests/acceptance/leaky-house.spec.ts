@@ -431,6 +431,23 @@ for (const driver of DRIVERS) {
       ]);
     });
 
+    test("LH-22 money and carbon update with each choice, with the 20-year line after a win (F1)", async ({ page }) => {
+      await expect(page.getByRole("heading", { name: "Money and carbon" })).toHaveCount(1);
+      await expect(page.getByText("Yearly energy bill: $1,458 (existing house $1,458).", { exact: true })).toBeVisible();
+      await expect(page.getByText("No upgrades yet.", { exact: true })).toBeVisible();
+      for (const label of ["R-13", "Double pane", "Sealed, 0.5 ACH"]) await driver.keyboardChoose(page, label);
+      for (const line of [
+        "Yearly energy bill: $749 (existing house $1,458).",
+        "Yearly CO₂: 3.9 metric tons (existing house 7.6).",
+        "Upgrades: $11,500, saving $709 a year: simple payback 16.2 years.",
+        "20-year cost (upgrades plus 20 years of bills at 2024 prices): $26,480.",
+        "Cheapest winning design over 20 years: R-13 walls, double pane windows and tight, 0.25 ACH air sealing, $14,000 upfront and $26,380 over 20 years.",
+      ]) {
+        await expect(page.getByText(line, { exact: true })).toBeVisible();
+      }
+      await expect(page.getByText(/^Bills and CO₂ use 2024 state-average residential prices/)).toBeVisible();
+    });
+
     test("LH-7 states the simplifications", async ({ page }) => {
       await expect(page.getByText(DISCLAIMER, { exact: true })).toHaveCount(1);
     });

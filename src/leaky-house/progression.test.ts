@@ -248,6 +248,7 @@ describe("cooling and the heat pump (spec: Cooling and the heat pump)", () => {
     expect(MORE_TERMS).toEqual([
       "Cooling degree-days: how much warmer than 65 °F it is, and for how long, over a year.",
       "COP: coefficient of performance, the heat a system moves per unit of electricity it uses; higher is better.",
+      "Simple payback: the years it takes for the yearly bill savings to repay the upgrade cost.",
     ]);
     expect(GLOSSARY).toHaveLength(5);
   });

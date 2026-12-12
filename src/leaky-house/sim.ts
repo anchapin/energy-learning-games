@@ -9,7 +9,7 @@ import { button, createStatus, FONT, INK, live, MAX_WIDTH, mount, MUTED, optInCo
 import { ANALYTICS_ENABLED, createRecorder } from "../kit/analytics";
 import {
   AIR_SEALING, ALL_LEVELS, arrowFractions, breakdownLines, changeText, DATA_SOURCES_URL, FOUNDATIONS, houseViewLabel, debriefText, DEFAULT_DESIGN, DISCLAIMER, evaluate, GLOSSARY,
-  barMax, barValues, disclaimerFor, introLines, MORE_TERMS, nextStepQuestion, pathsOf, ROOFS, startDesign, SYSTEMS, type FoundationId, type RoofId, type SystemId,
+  barMax, barValues, disclaimerFor, introLines, MONEY_NOTE, moneyLines, MORE_TERMS, nextStepQuestion, pathsOf, ROOFS, startDesign, SYSTEMS, type FoundationId, type RoofId, type SystemId,
   fewestUpgradesToWin, levelById, NEXT_STEP_QUESTION, nextStepBest, nextStepSavings, nextStepText, outcomeText, parText, PREDICTION_QUESTION, type PathKey, predictionText, starsText, WALLS, WINDOWS,
   type AirId, type Design, type LevelId, type WallId, type WindowId,
 } from "./model";
@@ -213,8 +213,9 @@ const par = para("", `bold ${FONT}`);
 const change = para("", `italic ${FONT}`);
 const starsLine = para("", `bold ${FONT}`, "#166534");
 const debrief = para("");
+const moneyRows = [0, 1, 2, 3, 4].map(() => para("")); // LH-22: up to five lines
 // LH-18: lines that change after a choice are announced without moving focus.
-live(change, starsLine, debrief, predictFeedback, nextFeedback, nextQuestion);
+live(change, starsLine, debrief, predictFeedback, nextFeedback, nextQuestion, ...moneyRows);
 
 const status = createStatus();
 const intro = introLines(levelById("denver")).map((line) => para(line)); // per level: what to bring under the target
@@ -247,6 +248,9 @@ const content = new VBox({
         status.node,
         starsLine,
         debrief,
+        para("Money and carbon", `bold ${FONT}`, COLORS.ink, "h2"),
+        new VBox({ align: "left", spacing: 4, children: moneyRows }),
+        para(MONEY_NOTE, TINY, COLORS.muted),
         disclaimer,
         new RichText('<a href="{{sources}}">Data sources</a>', {
           font: TINY,
@@ -277,6 +281,8 @@ function render() {
   setText(change, changeText(previous, d, level));
   setText(starsLine, starsText(r, level));
   setText(debrief, debriefText(d, level));
+  const money = moneyLines(d, level);
+  moneyRows.forEach((row, i) => setText(row, money[i] ?? ""));
   setText(predictFeedback, guessProperty.value === null ? "" : predictionText(level, guessProperty.value));
   const max = barMax(level); // fixed scale per level so the target line stays put
   const values = barValues(r, level);
